@@ -2,10 +2,11 @@
 import { ABO_PAKETE, KOMPLETTPAKET, EINMALIG_DAZU, LAUFZEIT_MONATE, MWST_SATZ, SEITEN_MAX, WARUM_24, paketById, einmalSumme, komplettZeile, kombiPreise, kombiZeile, type AboPaket } from './pakete-abo';
 
 /**
- * Gelbe "Fehlt: …"-Hinweise auf der Website anzeigen.
- * Vor dem offiziellen Start auf false setzen – dann verschwinden alle Hinweise und Platzhalter-Bereiche.
+ * Gelbe "Fehlt: …"-Hinweise auf der Website anzeigen (nur Vorschau).
+ * Im Live-Build automatisch aus – dann verschwinden alle Hinweise und Platzhalter-Bereiche.
  */
-export const SHOW_HINTS = true;
+// Hinweise nur in der Vorschau (GitHub Pages), im Live-Build nie: so kann kein „Fehlt: …“ versehentlich online gehen.
+export const SHOW_HINTS = import.meta.env.PUBLIC_PREVIEW === 'true';
 
 /** Ein Wert gilt als fehlend, wenn er leer ist oder mit "TODO" beginnt. */
 export const isMissing = (v?: string | null) => !v || v.trim().startsWith('TODO');

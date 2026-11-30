@@ -38,7 +38,7 @@ import J6Prozess from '../components/start6176/J6Prozess.astro';
 import J6Referenzen from '../components/start6176/J6Referenzen.astro';
 import J6Vertrauen from '../components/start6176/J6Vertrauen.astro';
 import J6Abschluss from '../components/start6176/J6Abschluss.astro';
-import { ALT_ZEIGEN, PAKETE_ZEIGEN } from '../config/start-6176';
+import { ALT_ZEIGEN, PAKETE_ZEIGEN, KISS } from '../config/start-6176';
 import SnWege from '../components/startneu/SnWege.astro';
 import SnProblem from '../components/startneu/SnProblem.astro';
 import SnPhasen from '../components/startneu/SnPhasen.astro';
@@ -62,6 +62,7 @@ import '../styles/start-neu.css';
 import jakartaLatin from '@fontsource-variable/plus-jakarta-sans/files/plus-jakarta-sans-latin-wght-normal.woff2?url'; // Preload gegen Hero-CLS
 import '../styles/start-6176.css'; // Jamil #6176: Hero, Problem, Lösung
 import '../styles/start-farben.css'; // neue Farben + Plus Jakarta Sans nur Startseite (Jamil #5899/#5900/#5903)
+import '../styles/wow.css'; // Motion: goldener Schein, Unterstreichung, Lichtkante, Scroll-Leiste (30.11.2026)
 
 const kontakt = (paket: string) => href(`/kontakt/?paket=${encodeURIComponent(paket)}`);
 
@@ -84,20 +85,24 @@ const V_SERVICE = `Website-Abo für kleine und mittlere Unternehmen: Wir erstell
 >
   <link slot="head" rel="preload" href={jakartaLatin} as="font" type="font/woff2" crossorigin />
   <!-- Jamil #6176 (16.11.2026): 1 Hero · 2 Problem · 3 Lösung -->
+  {/* KISS + AIDA (30.11.2026, Schalter KISS in config/start-6176.ts):
+      A Aufmerksamkeit: Hero · I Interesse: Problem → Lösung, Website + Web-App
+      D Wunsch: echtes Projekt, mit der Website anfangen, erst sehen, Preise · A Handlung: Abschluss mit Formular + WhatsApp */}
+  <div class="wow-fortschritt" aria-hidden="true"></div>
   <J6Hero />
-  {/* Jamil #7250/#7251 (24.11.2026): direkt nach dem Hero die zwei Leistungen Website + Web-App (grafisch) */}
+  <J6Problem />
+  {/* Jamil #7250/#7251 (24.11.2026): die zwei Leistungen Website + Web-App (grafisch) */}
   <J6Leistungen />
-  {/* Jamil #7255/#7256/#7258 (24.11.2026): Website + Web-App zusammen (warum neu, Zusammenspiel, Wachstum) mit Animation */}
-  <J6Kombi />
+  {/* Jamil #7255/#7256/#7258: Website + Web-App zusammen – seit KISS ausgeblendet (wiederholt J6Leistungen) */}
+  {KISS.kombiAbschnitt && <J6Kombi />}
+  {/* Beweis: echtes Projekt (Wechsler, Bauwelt Handwerk); alte Fassung über ALT_ZEIGEN.loesungAlt */}
+  {ALT_ZEIGEN.loesungAlt ? <J6Loesung /> : <J6Wechsler />}
   {/* Jamil #7260/#7261 (24.11.2026): mit der Website anfangen (Agentur-Qualität), wächst mit, Änderungen animiert */}
   <J6Starten />
-  <J6Problem />
-  {/* 3. Lösung: seit Jamil #6378/#6379 (19.11.2026) „Websites und Software nach Maß“ mit Wechsler; alte Fassung über ALT_ZEIGEN.loesungAlt */}
-  {ALT_ZEIGEN.loesungAlt ? <J6Loesung /> : <J6Wechsler />}
-  {/* 4. Jamil #6388 (19.11.2026): „Kein Lastenheft. Kein Risiko. Erst sehen, dann entscheiden.“ direkt nach dem Wechsler */}
+  {/* Jamil #6388 (19.11.2026): „Kein Aufwand vorab. Kein Risiko. Erst sehen, dann entscheiden.“ */}
   <J6Erstsehen />
-  {/* 5. Jamil #6391 (19.11.2026): „Keine Angst vor dem Umstieg – wir nehmen Ihr Team mit“ (Sorglos-Matrix) */}
-  <J6Umstieg />
+  {/* Jamil #6391: „Keine Angst vor dem Umstieg“ – seit KISS ausgeblendet (Einwände auf /fragen/) */}
+  {KISS.umstiegAbschnitt && <J6Umstieg />}
   {/* 6. Jamil #6400 (19.11.2026): „Klare Monatspreise. Keine bösen Überraschungen.“ – ersetzt die Paketkarten (PAKETE_ZEIGEN = false) */}
   <J6Preise />
   <!-- Jamil #6179 (16.11.2026): 4 Anders · 5 Wachsen · 6 Prozessberatung · 7 Referenzen · 8 Vertrauen · Pakete · Abschluss -->

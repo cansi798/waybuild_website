@@ -18,8 +18,8 @@ import { ANLIEGEN } from '../../config/startseite';
 import { href } from '../../lib/paths';
 import { company } from '../../config/site';
 import SchnellFelder from './SchnellFelder.astro';
-const formKey = import.meta.env.PUBLIC_WEB3FORMS_KEY ?? '';
-const endpoint = formKey ? 'https://api.web3forms.com/submit' : '';
+import { FORM_ENDPOINT } from '../../lib/formular';
+const endpoint = FORM_ENDPOINT;
 const zeigeSchnell = ALT_ZEIGEN.heroSchnell && !ALT_ZEIGEN.abschlussCtaAlt; // Absende-Skript steckt in J6Start
 // Jamil #6968: Knopf springt zum Abschluss „Bereit zu sehen …“ (#kontakt-start, J6Start) – sanft per scroll-behavior: smooth (global.css),
 // ohne JS normaler Anker. Nur wenn der alte Abschluss-CTA aktiv ist, wie früher zur Kontaktseite.
@@ -41,7 +41,7 @@ const kontakt = ALT_ZEIGEN.abschlussCtaAlt ? href(`/kontakt/?paket=${encodeURICo
       {/* Jamil #6927: Schnellstart als schlanke Zeile. Ohne JS: GET zum großen Formular (#start-schnell). Mit JS: Skript in J6Start (data-js7, data-mehr) */}
       {zeigeSchnell && (
         <form class="jh-schnell" id="hero-schnell" action={`${href('/')}#start-schnell`} method="get" data-js7 data-betreff={JS.schnell.betreff} data-weg="schnell"
-          data-endpoint={endpoint} data-key={formKey} data-mailto={company.email} data-thanks={href('/danke/')} novalidate aria-label={HS.formular}>
+          data-endpoint={endpoint} data-mailto={company.email} data-thanks={href('/danke/')} novalidate aria-label={HS.formular}>
           {/* Zeile über dem Feld (#7011) und Kleinschrift darunter (#7010) seit Jamil 22.11.2026 entfernt */}
           <div class="jh-schnell__zeile">
             <input class="jh-schnell__url" name="website_url" type="text" inputmode="url" autocomplete="url" placeholder={HS.platzhalter} aria-label={HS.label} required data-art="url" />

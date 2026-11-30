@@ -53,3 +53,15 @@
 #kontakt-bereich .js7-karte { border: 1px solid #ECE7DA; box-shadow: 0 18px 40px -32px rgb(17 24 39 / 30%); }
 #kontakt-bereich .js7-vertrauen p { color: #374151; }
 #kontakt-bereich .js7-foto { border-color: #FFFEFB; }
+
+/* KISS/AIDA 30.11.2026: „Lieber direkt?“ – WhatsApp + Anruf unter den Formularen */
+.js7-direkt { margin-top: 20px; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px 12px; }
+.js7-direkt__text { color: var(--ink-soft); font-weight: 600; font-size: var(--fs-body); }
+.js7-direkt__btn { display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 10px 20px; border-radius: 999px;
+  border: 1.5px solid var(--line, #E5E7EB); background: #fff; color: var(--ink); font-weight: 600; font-size: var(--fs-body); text-decoration: none;
+  transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease; }
+.js7-direkt__btn:hover { transform: translateY(-2px); box-shadow: 0 10px 24px -12px rgba(17, 24, 39, .35); border-color: var(--gold); }
+.js7-direkt__btn:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
+.js7-direkt__btn--wa { background: #25D366; border-color: #25D366; color: #0B2E13; }
+.js7-direkt__btn--wa:hover { border-color: #1EBE5A; }
+@media (prefers-reduced-motion: reduce) { .js7-direkt__btn, .js7-direkt__btn:hover { transition: none; transform: none; } }

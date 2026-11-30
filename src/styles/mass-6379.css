@@ -236,3 +236,6 @@
 .jm-vgl__zelle--mass .jm-vgl__mark { background: #EFBF04; color: #111827; }
 .jm-vgl__zelle--mass .jm-vgl__txt { color: var(--ink); }
 @media (max-width: 460px) { .jm-vgl__zelle { padding: 12px 13px; gap: 9px; } }
+/* KISS 30.11.2026: ohne Kachel-Raster (KISS.baukastenStart = false) folgt das Projekt direkt auf die Kopfzeile – ohne Linie und Lücke */
+.jm__kopf + .jm-beispiel { margin-top: 0; padding-top: 0; border-top: 0; }
+.jm__kopf + .jm-beispiel .jm { margin-top: clamp(24px, 3vw, 40px); }

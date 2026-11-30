@@ -6,9 +6,10 @@ import Icon from '../Icon.astro';
 import { href } from '../../lib/paths';
 
 const punkte = [
-  { titel: 'Agentur-Qualität, ohne den Agenturpreis', text: 'Professionell gestaltet und sauber gebaut – im festen Monatsabo statt mit den hohen Einmalkosten, die klassische Agenturen oft aufrufen.' },
-  { titel: 'Wächst mit Ihrem Unternehmen', text: 'Starten Sie mit der Website. Später erweitern Sie Stück für Stück zur Web-App – genau dann, wenn Ihr Betrieb es braucht.' },
-  { titel: 'Änderungen? Eine Nachricht genügt', text: 'Schicken Sie uns Ihren Wunsch per Sprachnachricht, Text oder Screenshot. Wir setzen ihn um – ohne Ticketsystem, ohne Aufwand.' },
+  // KISS 30.11.2026: Texte gekürzt
+  { titel: 'Agentur-Qualität im Monatsabo', text: 'Professionell gestaltet und sauber gebaut – ohne hohe Einmalkosten.' },
+  { titel: 'Wächst mit Ihnen', text: 'Heute die Website, später Schritt für Schritt die Web-App.' },
+  { titel: 'Änderungen? Eine Nachricht genügt', text: 'Per Sprachnachricht, Text oder Screenshot. Ohne Ticketsystem.' },
 ];
 ---
 
@@ -17,7 +18,7 @@ const punkte = [
     <div class="js__text">
       <div class="sn-kopf">
         <h2 id="js-h" class="sn-h2 sn-h2--klein">Fangen Sie mit Ihrer Website an</h2>
-        <p class="sn-lead">Agentur-Qualität im Monatsabo – und wenn Sie mehr brauchen, wächst alles mit Ihnen mit.</p>
+        <p class="sn-lead">Klein starten, jederzeit wachsen.</p>
       </div>
       <ul class="js-punkte">
         {punkte.map((p) => (

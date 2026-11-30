@@ -22,8 +22,6 @@ jobs:
       BASE: /waybuild_website
       # GitHub Pages ist nur die VORSCHAU: noindex, robots.txt sperrt alles, Vorschau-Banner
       PUBLIC_PREVIEW: 'true'
-      # Formular-Versand: Web3Forms-Access-Key als Repository-Variable WEB3FORMS_KEY hinterlegen
-      PUBLIC_WEB3FORMS_KEY: ${{ vars.WEB3FORMS_KEY }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -38,13 +36,18 @@ jobs:
         with:
           path: dist
 
-  # Live-Version für den eigenen Server (waybuild.de) – zum Herunterladen unter Actions → Artifacts
+  # Live-Version für den eigenen Server (webgold.io bei ALL-INKL):
+  # 1. immer als Artifact zum Herunterladen (Actions → Artifacts → webgold-server-upload)
+  # 2. automatischer Upload per FTPS, sobald diese Repository-Secrets gesetzt sind
+  #    (GitHub → Settings → Secrets and variables → Actions → New repository secret):
+  #    FTP_SERVER (z. B. w0123456.kasserver.com), FTP_USERNAME, FTP_PASSWORD, FTP_SERVER_DIR (z. B. /webgold.io/)
+  #    Zugangsdaten am besten als eigenen FTP-Zugang im ALL-INKL-KAS anlegen, beschränkt auf den Domain-Ordner.
   server-build:
     runs-on: ubuntu-latest
     env:
-      SITE: https://waybuild.de
+      SITE: https://webgold.io
       BASE: /
-      PUBLIC_WEB3FORMS_KEY: ${{ vars.WEB3FORMS_KEY }}
+      HAS_FTP: ${{ secrets.FTP_SERVER != '' && secrets.FTP_SERVER_DIR != '' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -52,14 +55,29 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      # Formular-Skript auf Syntaxfehler prüfen (PHP ist auf den GitHub-Runnern vorinstalliert)
+      - run: php -l server/anfrage.php
       - run: npm run build
       - run: npm run seo
       - uses: actions/upload-artifact@v4
         with:
-          name: waybuild-server-upload
+          name: webgold-server-upload
           path: dist
           include-hidden-files: true
           retention-days: 30
+      - name: Upload zu ALL-INKL (FTPS)
+        if: env.HAS_FTP == 'true'
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ftps
+          local-dir: ./dist/
+          server-dir: ${{ secrets.FTP_SERVER_DIR }}
+      - name: Hinweis ohne FTP-Zugang
+        if: env.HAS_FTP != 'true'
+        run: echo "::notice::Kein FTP-Zugang hinterlegt – Live-Build nur als Artifact. Secrets FTP_SERVER, FTP_USERNAME, FTP_PASSWORD, FTP_SERVER_DIR setzen."
 
   deploy:
     needs: build

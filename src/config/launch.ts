@@ -60,16 +60,16 @@ const manual: Todo[] = [
   },
   {
     title: 'Datenschutzerklärung prüfen lassen',
-    detail: 'Web3Forms und WhatsApp sind jetzt beschrieben (Oktober 2026). Vor dem Start prüfen lassen: Anbieterangaben/AV-Vertrag Web3Forms und Abschnitt Hosting nach Umzug auf den eigenen Server.',
+    detail: 'Eigener Formular-Versand (server/anfrage.php, ohne Drittanbieter), WhatsApp, Hosting ALL-INKL, Speicherdauer und Beschwerderecht sind beschrieben (30.11.2026). Vor dem Start anwaltlich prüfen lassen und AV-Vertrag mit ALL-INKL im KAS abschließen.',
     where: 'src/pages/datenschutz.astro',
     done: false,
     priority: 'pflicht',
   },
   {
-    title: 'Kontaktformular mit unserem CRM verbinden',
-    detail: 'Jamil #6055 Fr. 3: Das Formular wird mit unserem CRM verbunden. Bis dahin bleibt der Versand wie er ist (ohne Web3Forms-Key öffnet sich das E-Mail-Programm). Danach eine echte Test-Anfrage bis ins CRM verfolgen.',
-    where: 'GitHub → Settings → Secrets and variables → Actions → Variables',
-    done: Boolean(import.meta.env.PUBLIC_WEB3FORMS_KEY),
+    title: 'Kontaktformular live testen (und später mit dem CRM verbinden)',
+    detail: 'Versand läuft über das eigene PHP-Skript auf dem Webspace an service@webgold.io (Web3Forms entfernt, 30.11.2026). Nach dem ersten Upload je eine Test-Anfrage über Kontaktseite, Hero und Abschluss senden und im Postfach prüfen. CRM-Anschluss (Jamil #6055 Fr. 3) später direkt in anfrage.php.',
+    where: 'server/anfrage.php',
+    done: false,
     priority: 'wichtig',
   },
   {

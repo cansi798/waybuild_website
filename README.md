@@ -4,7 +4,7 @@ Website der **Waybuild UG (haftungsbeschränkt)** – „Wir bauen keine Website
 Gebaut mit [Astro](https://astro.build) als rein statische Seite, deployed per GitHub Actions auf GitHub Pages.
 
 **Vorschau (nur Ansicht, nicht für Google):** https://cansi798.github.io/waybuild_website/
-**Live (später):** eigener Server unter https://waybuild.de
+**Live (später):** eigener Server unter https://webgold.io
 **CI-Handbuch:** nur lokal unter `intern/Waybuild-CI-Handbuch.pdf` (Ordner `intern/` wird nicht gepusht)
 
 ## Inhalte pflegen
@@ -63,32 +63,34 @@ npm run build    # statischer Build nach dist/
 Jeder Push auf `main` aktualisiert automatisch die **Vorschau**. Sie ist bewusst für Suchmaschinen gesperrt
 (`noindex`, `robots.txt: Disallow`) und zeigt oben ein „Vorschau“-Banner – so gibt es später keinen Duplicate Content.
 
-### Live gehen (eigener Server)
-Die Live-Version wird bei **jedem Push automatisch mitgebaut**:
-GitHub → Actions → letzter Lauf → *Artifacts* → **`waybuild-server-upload`** herunterladen und entpacken.
+### Live gehen (ALL-INKL, https://webgold.io)
+Jeder Push auf `main` baut auch die **Live-Version** und lädt sie **automatisch per FTPS** auf den Webspace,
+sobald diese Repository-Secrets gesetzt sind (GitHub → Settings → Secrets and variables → Actions):
 
-Oder lokal:
-```bash
-cp .env.example .env     # Web3Forms-Key eintragen
-npm run build            # erzeugt dist/ für https://waybuild.de (inkl. .htaccess)
-```
+| Secret | Beispiel |
+|---|---|
+| `FTP_SERVER` | `w0123456.kasserver.com` |
+| `FTP_USERNAME` | eigener FTP-Zugang aus dem ALL-INKL-KAS, nur für den Domain-Ordner |
+| `FTP_PASSWORD` | … |
+| `FTP_SERVER_DIR` | Ordner der Domain auf dem Webspace, mit `/` am Ende, z. B. `/webgold.io/` |
 
-Dann den **Inhalt** von `dist/` (inkl. der versteckten Datei `.htaccess`) per SFTP/FTP in das Web-Verzeichnis
-des Servers laden (z. B. `htdocs/` oder `/var/www/waybuild`).
+Ohne Secrets liegt der Live-Build nur zum Herunterladen bereit: Actions → letzter Lauf → *Artifacts* → **`webgold-server-upload`**.
+Lokal: `npm run build` erzeugt `dist/` (inkl. `.htaccess` und `anfrage.php`).
 
 | Server | Konfiguration |
 |---|---|
-| Apache (IONOS, Strato, all-inkl …) | `.htaccess` liegt automatisch im Build: HTTPS, 404, Caching, Sicherheits-Header |
+| Apache (ALL-INKL) | `.htaccess` liegt automatisch im Build: HTTPS, 404, Caching, Sicherheits-Header |
 | nginx (VPS) | Vorlage: [`server/nginx.conf.example`](server/nginx.conf.example) |
 
-Vor dem Live-Gang: Hoster in `src/config/site.ts → company.hoster` eintragen (Datenschutz), `SHOW_HINTS = false`.
-Andere Domain als waybuild.de? → `SITE` beim Build setzen und die Domain in `server/.htaccess` anpassen.
+Gelbe „Fehlt: …“-Hinweise erscheinen nur in der Vorschau, im Live-Build nie.
+Andere Domain als webgold.io? → `SITE` beim Build setzen, Domain in `server/.htaccess` und `server/anfrage.php` (`DOMAINS`) anpassen.
 
 ### Kontaktformular
 
-Ohne Konfiguration öffnet das Formular das E-Mail-Programm (`mailto:`).
-Für echten Versand einen Dienst wie Web3Forms oder Formspree nutzen und den Access-Key als
-Repository-Variable `WEB3FORMS_KEY` (GitHub) bzw. in `.env` (lokal) setzen – danach Datenschutzerklärung um den Dienst ergänzen.
+Alle Formulare (Kontaktseite, Hero, Abschluss) senden an **`/anfrage.php`** auf dem eigenen Webspace
+([`server/anfrage.php`](server/anfrage.php)), das die Anfrage als E-Mail an `service@webgold.io` schickt. Kein Drittanbieter.
+Schutz: nur eigene Domain, Honeypot, Feld- und Größenlimits, höchstens 5 Anfragen je 10 Minuten und IP (nur als Hash).
+In der GitHub-Pages-Vorschau gibt es kein PHP – dort öffnet das Formular das E-Mail-Programm.
 
 ## Qualität (Lighthouse, mobil)
 

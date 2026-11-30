@@ -13,9 +13,9 @@ const blogEntwuerfe = existsSync(blogDir)
   ? readdirSync(blogDir).filter((f) => f.endsWith('.md') && /^draft:\s*true\s*$/m.test(readFileSync(new URL(f, blogDir), 'utf8').split(/^---\s*$/m)[1] ?? '')).map((f) => f.replace(/\.md$/, ''))
   : [];
 
-// Standard = Live-Version für den eigenen Server (waybuild.de, Pfad "/").
+// Standard = Live-Version für den eigenen Server (webgold.io, Pfad "/").
 // Die GitHub-Pages-VORSCHAU setzt SITE, BASE und PUBLIC_PREVIEW=true im Workflow.
-const site = process.env.SITE ?? 'https://waybuild.de';
+const site = process.env.SITE ?? 'https://webgold.io';
 const base = process.env.BASE ?? '/';
 
 // Weiterleitungsseiten gelöschter Adressen nie in die Sitemap (Jamil, Talk qh87y3sj #5322, Q6/Q7): alte Leistungsseiten

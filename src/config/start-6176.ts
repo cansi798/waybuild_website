@@ -46,6 +46,15 @@ export const ALT_ZEIGEN = {
   vertrauenAbschnitt: false, // „Verlässlichkeit statt Überraschungen.“ (J6Vertrauen) // bisheriger Abschluss-CTA #6179 (J6Abschluss, „Kostenlose Erstberatung vereinbaren“) → true = wieder statt Abschnitt 7
   weiterentwickelnAbschnitt: false, // seit Jamil #6412 aus; false = „Wir entwickeln uns mit Ihrem Unternehmen weiter.“ (J_ANDERS) ausblenden
 };
+/** KISS + AIDA (30.11.2026): Startseite kürzer und klar nach Aufmerksamkeit → Interesse → Wunsch → Handlung.
+ *  Reihenfolge: Hero · Problem→Lösung · Website + Web-App · echtes Projekt · Mit der Website anfangen · Erst sehen · Preise · Abschluss.
+ *  Ausgeblendet (nicht gelöscht, true = wieder da): */
+export const KISS = {
+  kombiAbschnitt: false, // „Website und Web-App – perfekt aufeinander abgestimmt“ (J6Kombi): sagt dasselbe wie J6Leistungen
+  umstiegAbschnitt: false, // „Keine Angst vor dem Umstieg“ (J6Umstieg, ~3000 px): Einwände stehen auf /fragen/
+  baukastenStart: false, // „Was Ihre Web-App alles kann“ (10 Kacheln) im Wechsler: steht auf /leistungen/software/
+};
+
 /** Pakete kompakt (SnAngebot) bleiben sichtbar, zwischen 8 Vertrauen und Abschluss-CTA (Vertrauen endet mit „Fester Monatspreis“). */
 export const PAKETE_ZEIGEN = false; // seit Jamil #6400 ersetzt durch Abschnitt 6 „Klare Monatspreise“ (J_PREISE, J6Preise); true = alte Paketkarten wieder
 
@@ -71,7 +80,9 @@ export const J_HERO = {
   // kein System dahinter. Wir entwickeln Webauftritte und Software, die nahtlos ineinandergreifen – für begeisterte Kunden und produktive Teams.'
   // Satz 1 seit Jamil #6429 („2a“); vorher 'Standard-Tools passen selten zum echten Arbeitsalltag.'
   // seit Jamil #6485 nur noch Satz 2 (Satz 1 „Fertige Standard-Programme passen selten zu Ihrem echten Arbeitsalltag.“ entfernt)
-  unter: 'Wir entwickeln Ihren individuellen Webauftritt und maßgeschneiderte Software – und verbinden beides zu einem System, das exakt so funktioniert, wie Ihr Betrieb arbeitet.',
+  // KISS 30.11.2026 (vorher: 'Wir entwickeln Ihren individuellen Webauftritt und maßgeschneiderte Software – und verbinden beides zu einem
+  // System, das exakt so funktioniert, wie Ihr Betrieb arbeitet.')
+  unter: 'Ihre Website und Ihre Software aus einer Hand – verbunden zu einem System, das so arbeitet wie Ihr Betrieb.',
   zeile: 'Keine Tickets. Kein CMS. Keine Technikkenntnisse.',
   /** Jamil #6959 (22.11.2026): dezente Zeile direkt über der H1 – ohne Superlativ */
   hinweis: 'Für Gründer und etablierte Betriebe', // Jamil #7015 (vorher „Ideal für Gründer und Betriebe, die sich neu aufstellen“)
@@ -129,10 +140,11 @@ export const J_PROBLEM = {
 export const J_PROBLEM_NEU = {
   titel: 'Wo Betriebe heute ==Kunden und Zeit== verlieren', // Jamil #6483 „A“ (vorher „Wo im Arbeitsalltag oft unnötig Zeit liegen bleibt“)
   karten: [
-    { icon: 'brief', titel: 'Die Website ist nur eine digitale Visitenkarte', text: 'Kunden finden zwar Ihre Telefonnummer, aber Anfragen landen als unvollständige E-Mails im Postfach oder gehen im Trubel unter.' },
-    { icon: 'puzzle', titel: 'Sie verbiegen Ihren Alltag für fertige Programme', text: 'Standard-Software zwingt Sie in starre Abläufe. Was das Programm nicht kann, wird am Ende doch wieder mit Excel-Listen und Notizzetteln irgendwie drumherum gebastelt.' },
-    { icon: 'pfeile', titel: 'Alles wird doppelt und dreifach abgetippt', text: 'Kundendaten wandern von der E-Mail in eine Excel-Liste, von dort in den Kalender und irgendwann ins Rechnungsprogramm – das kostet Nerven und führt zu Fehlern.' },
-    { icon: 'lupe', titel: 'Jeder sucht nach der aktuellen Info', text: 'Absprachen liegen mal im Chat, mal in Ordnern auf dem Server und mal auf einem Notizzettel. Neue Mitarbeiter brauchen Wochen, um durchzublicken.' },
+    // KISS 30.11.2026: Texte gekürzt (Kern unverändert, frühere Fassung im Git-Verlauf)
+    { icon: 'brief', titel: 'Die Website ist nur eine Visitenkarte', text: 'Anfragen kommen unvollständig per E-Mail – oder gehen im Trubel unter.' },
+    { icon: 'puzzle', titel: 'Fertige Programme passen nicht', text: 'Was die Software nicht kann, landet wieder in Excel und auf Notizzetteln.' },
+    { icon: 'pfeile', titel: 'Alles wird mehrfach abgetippt', text: 'Von der E-Mail in Excel, in den Kalender, ins Rechnungsprogramm. Das kostet Zeit und bringt Fehler.' },
+    { icon: 'lupe', titel: 'Jeder sucht die aktuelle Info', text: 'Mal im Chat, mal im Ordner, mal auf dem Zettel. Neue Mitarbeiter blicken wochenlang nicht durch.' },
   ],
 } as const;
 
@@ -147,17 +159,18 @@ export const J_PROBLEM_WEG = {
   loesungen: [
     // Karte 1: eigener Text seit Jamil #6984/#6989 (22.11.2026), WÖRTLICH; J_MASS bleibt unverändert (vorher J_MASS.schritte[0] „Ein individueller
     // Online-Kalkulator auf der Website“ / zeigt).
-    { schritt: 0, text: 'zeigt', titel: 'Mehr als eine Visitenkarte: der Eingang zu Ihrem System', // Jamil #6989 (ohne Kalkulator; ersetzt #6984)
-      inhalt: 'Ihre Website ist der erste Eindruck, der zählt – deshalb ist sie bei uns mehr als eine Visitenkarte. Sie ist funktional gebaut und der Eingang in Ihr eigenes System: Was Kunden dort anfragen, kommt direkt in Ihrer Software an. Und wenn Ihr Auftritt besonders hochwertig wirken soll, ist auch das möglich: Auf Wunsch gestalten wir Ihre Website als Premium-Lösung – mit individuellem Design, das Ihre Marke erstklassig präsentiert.' }, // „Software“ statt „Web-App“: Jamil #6991; Premium-Hinweis: Jamil #7237
+    // KISS 30.11.2026: Lösungstexte auf einen Satz gekürzt (frühere Fassungen Jamil #6984–#6993/#7237 im Git-Verlauf)
+    { schritt: 0, text: 'zeigt', titel: 'Ihre Website wird zum Eingang',
+      inhalt: 'Anfragen kommen vollständig an – direkt in Ihrer Software. Auf Wunsch im Premium-Design.' },
     // Karte 2: eigener Text seit Jamil #6985 (22.11.2026), WÖRTLICH (vorher J_MASS.schritte[3] / warum)
-    { schritt: 3, text: 'warum', titel: 'Software, die sich nach Ihrem Betrieb richtet – nicht umgekehrt',
-      inhalt: 'Egal wie speziell Ihre Abläufe sind: Wir bauen Ihnen die Software, die genau dazu passt. Von der Kundenverwaltung über die Terminbuchung bis zu Funktionen, die es nur bei Ihnen gibt.' },
+    { schritt: 3, text: 'warum', titel: 'Software nach Ihren Abläufen',
+      inhalt: 'Wir bauen genau das, was Ihr Betrieb braucht. Von der Kundenverwaltung bis zur Terminbuchung.' },
     // Karte 3 (doppelt abtippen): eigener Text seit Jamil #6988 (22.11.2026), WÖRTLICH (vorher J_MASS.schritte[1] / zeigt)
-    { schritt: 1, text: 'zeigt', titel: 'Ein abgestimmtes System, in dem alles zusammenpasst',
-      inhalt: 'Anfragen landen direkt in Ihrer Software. Dort weisen Sie sie einem Mitarbeiter zu, machen daraus weitere Aufgaben – oder lassen genau die Abläufe einbauen, die Sie sich für Ihren Betrieb vorstellen.' },
+    { schritt: 1, text: 'zeigt', titel: 'Einmal eingeben. Fertig.',
+      inhalt: 'Aus der Anfrage wird direkt ein Auftrag mit Aufgaben – ohne Abtippen.' },
     // Karte 4 (aktuelle Info suchen): eigener Text seit Jamil #6992/#6993 (22.11.2026), WÖRTLICH (vorher J_MASS.schritte[2] / zeigt)
-    { schritt: 2, text: 'zeigt', titel: 'Alle Infos an einem Ort – für das ganze Team',
-      inhalt: 'Absprachen, Dokumente und der aktuelle Stand jedes Auftrags liegen gesammelt in Ihrer Software. Jeder im Team sieht sofort, was zu tun ist – und neue Mitarbeiter finden sich schnell zurecht.' },
+    { schritt: 2, text: 'zeigt', titel: 'Alles an einem Ort',
+      inhalt: 'Absprachen, Dokumente, Auftragsstand: Jeder im Team sieht sofort, was zu tun ist.' },
   ],
 } as const;
 
@@ -200,9 +213,11 @@ export const J_BAUKASTEN = {
  *  Team wirklich Arbeit abnehmen. Ohne überflüssigen Ballast, dafür zu 100 % auf Ihre Abläufe zugeschnitten.'
  *  Darunter der 3-Schritte-Wechsler (J6Wechsler.astro): Tab = Kundenproblem (Zitat), Panel = Mockup (nur HTML/CSS) + Begründungszeile. */
 export const J_MASS = {
-  titel: 'Websites und Software ==nach Maß== – statt Kompromisse von der Stange',
+  // KISS 30.11.2026: auf der Startseite der Beweis (echtes Projekt). Vorher: 'Websites und Software ==nach Maß== – statt Kompromisse von der Stange'
+  titel: 'So sieht das ==in echt== aus',
   // seit Jamil #6488 (passt auch auf Websites); vorher: 'Wir bauen genau die Werkzeuge, die in Ihrem Betrieb bisher gefehlt haben. Ohne 100 unnötige Funktionen, dafür exakt auf Ihre echten Abläufe zugeschnitten.'
-  unter: 'Ob Website oder Software: Wir bauen genau das, was Ihr Betrieb wirklich braucht – ohne unnötige Funktionen, dafür exakt auf Ihre Kunden und Ihre Abläufe zugeschnitten.',
+  // vorher: 'Ob Website oder Software: Wir bauen genau das, was Ihr Betrieb wirklich braucht – ohne unnötige Funktionen, dafür exakt auf Ihre Kunden und Ihre Abläufe zugeschnitten.'
+  unter: 'Ein echtes Projekt für Bauwelt Handwerk: vom Preisrechner auf der Website bis zum Kundenportal.',
   /** „Von der Stange vs. nach Maß“ (Jamil #7149/#7153, 24.11.2026): allgemeine, belegbare Gegenüberstellung – keine Produkt-/Anbieternamen,
    *  keine Superlative, keine erfundenen Zahlen. Links die typischen Nachteile von der Stange (gedämpft), rechts der Vorteil nach Maß (gold).
    *  Seit Jamil #7240 (24.11.2026): in zwei Gruppen – 8 Punkte zur Website, 8 zur Software. */
@@ -260,15 +275,15 @@ export const J_MASS = {
     { kurz: 'Kalkulator', problem: '„Kunden fragen immer das Gleiche – und wir rechnen alles per Hand aus.“',
       titel: 'Ein individueller Online-Kalkulator auf der Website',
       zeigt: 'Der Kunde wählt auf der Website Maße, Material oder Leistung aus, sieht sofort eine grobe Preisspanne und schickt die Anfrage ab.',
-      warum: 'Kein Standard-Kontaktformular! Ein interaktives Werkzeug, das genau nach den Regeln und Preisen des Betriebs rechnet. Aus jeder Anfrage auf der Website wird direkt ein Auftrag in der Software angelegt.' },
+      warum: 'Rechnet nach den Preisen des Betriebs. Jede Anfrage wird direkt zum Auftrag in der Software.' },
     { kurz: 'Auftrag', problem: '„Standard-Programme passen nicht zu unseren Aufträgen.“',
       titel: 'Eine maßgeschneiderte Auftrags-Maske',
       zeigt: 'Genau 5 relevante Felder statt 50 überladene Reiter. Aus der Website-Anfrage entsteht automatisch ein Auftrag mit passender Materialliste und Status-Ampel.',
-      warum: 'Man sieht sofort: Hier gibt es keinen überflüssigen Ballast wie in großen Standard-CRMs – nur exakt das, was dieses Team braucht.' },
+      warum: 'Kein Ballast wie in großen Standard-Programmen – nur, was dieses Team braucht.' },
     { kurz: 'Portal', problem: '„Kunden rufen ständig an, um nach dem Stand zu fragen.“',
       titel: 'Ein eigenes Kundenportal mit Login',
       zeigt: 'Eine aufgeräumte Ansicht für den Endkunden: „Ihr Auftrag ist in Fertigung“, dazu alle Angebote, Pläne und Rechnungen an einem Ort zum Download.',
-      warum: 'Ein eigenes Portal im Design der Firma – das gibt es nicht von der Stange und lässt das Unternehmen extrem professionell wirken.' },
+      warum: 'Ein eigenes Portal im Design der Firma. Kunden sehen ihren Stand – und rufen seltener an.' },
     // 4. Tab (Jamil #6427): nahezu jeder Wunsch umsetzbar – Wortlaut von uns, sachlich formuliert
     { kurz: 'Individuell', problem: '„Unser Ablauf ist besonders – dafür gibt es keine fertige Lösung.“',
       titel: 'Software, die sich nach Ihrem Betrieb richtet',
@@ -282,35 +297,36 @@ export const J_MASS = {
 export const J_ERST = {
   titel: 'Kein ==Aufwand== vorab. Kein ==Risiko==. Erst sehen, dann entscheiden.', // Jamil #6494 „C“ (davor #6491 „Keine Vorarbeit …“, ursprünglich „Kein Lastenheft …“)
   // seit Jamil #6429 („2a“); vorher: 'Sie müssen weder seitenlange Konzepte schreiben noch die Katze im Sack kaufen. Wir denken uns in Ihren Betrieb hinein und liefern Ihnen kostenlos einen echten ersten Entwurf.'
-  unter: 'Sie benötigen weder ein umfangreiches Konzept noch gehen Sie ein Risiko ein. Wir arbeiten uns in Ihre Abläufe ein und erstellen Ihnen kostenlos einen ersten konkreten Entwurf.',
+  // KISS 30.11.2026 (vorher: 'Sie benötigen weder ein umfangreiches Konzept noch gehen Sie ein Risiko ein. Wir arbeiten uns in Ihre Abläufe ein und erstellen Ihnen kostenlos einen ersten konkreten Entwurf.')
+  unter: 'Kein Konzept nötig. Sie bekommen kostenlos einen ersten Entwurf – und entscheiden danach.',
   karten: [
     { nr: '01', titel: 'Wir verstehen Ihren Betrieb', // Zusatz „(oder starten direkt)“ seit Jamil #6495 entfernt
       varianten: [
         // Labels „Für Website & Software:“ (#6496) und „Nur für Ihre Website (Schnellstart):“ (#6498) entfernt, Absatz 2 neu (#6498)
         // Jamil #7231 (24.11.2026): Texte gekürzt, Kernbotschaft erhalten.
-        { name: '', text: 'In einem lockeren Gespräch lernen wir Ihren Betrieb kennen – und bringen als Prozess-Experten gleich eigene Ideen für Ihren Alltag ein.' },
-        { name: '', text: 'Lieber erst unverbindlich schauen? Schicken Sie uns Ihre Website-Adresse und Kontaktdaten – das reicht für den Start.' },
+        { name: '', text: 'Ein kurzes Gespräch – wir bringen gleich eigene Ideen mit.' },
+        { name: '', text: 'Oder ohne Termin: Website-Adresse schicken, fertig.' },
       ],
       pills: ['Gespräch: Unternehmens-DNA', 'Schnellstart: Nur URL senden'], oder: 'oder', // Pills seit #6500 ersetzt durch:
       knoepfe: ['Kostenloses Erstgespräch vereinbaren', 'Website-Vorschau anfordern'] }, // Jamil #6500
     { nr: '02', titel: 'Kostenlose Vorschau schon am nächsten Werktag', // Jamil #7231: gekürzt + Grammatik korrigiert
-      einleitung: 'Keine trockene Theorie, sondern greifbare Ergebnisse zum Durchklicken:',
+      einleitung: 'Zum Anklicken statt Theorie:',
       punkte: [
         { name: 'Neue Website-Startseite:', text: 'bereits am nächsten Werktag' },
         { name: 'Erster Software-Prototyp:', text: 'bereits 3 Werktage später' },
       ],
-      schluss: 'Kostenlos und unverbindlich – Sie sehen sofort, wie Ihr Betrieb digital aussehen und laufen kann.',
+      schluss: 'Kostenlos und unverbindlich.',
       zeiten: ['Website: Nächster Werktag', 'Software: In 3 Werktagen'],
       /** Kennzahl-Leiste statt Zeit-Badges und Aufzählung (Jamil #6502); Inhalt wie vorher „bereits am nächsten Werktag / 3 Werktage später“ */
       kennzahlen: [{ wert: '1 Werktag', text: 'bis zur neuen Website-Startseite' }, { wert: '3 Werktage', text: 'bis zum ersten Software-Prototyp' }] },
     { nr: '03', titel: 'Feinschliff in Ihrem Tempo',
-      text: 'Gefällt Ihnen die Vorschau, starten wir gemeinsam durch – in Ihrem Tempo. Anpassungen schicken Sie einfach per Sprachnachricht, Screenshot oder Text.', // Jamil #7231: gekürzt
+      text: 'Gefällt Ihnen die Vorschau, legen wir los. Wünsche schicken Sie per Sprachnachricht, Screenshot oder Text.', // KISS 30.11.2026
       sprache: '0:12',
       /** Chat-Grafik statt Sprachnachrichten-Blase (Jamil #6503), nur Deko (aria-hidden) */
       chat: { text: 'Bitte Telefonnummer oben ergänzen', status: 'Umgesetzt' } },
     // 4. Karte (Jamil #6518), Text wörtlich; Verlauf-Grafik nur Deko (aria-hidden)
     { nr: '04', titel: 'Ihre Lösung wächst mit Ihnen',
-      text: 'Auch nach dem Start entwickeln wir Ihre Website oder Software laufend weiter – genau dann, wenn Sie etwas brauchen. Eine Sprachnachricht, ein Text oder ein Screenshot genügt.', // Jamil #7231: gekürzt
+      text: 'Auch nach dem Start entwickeln wir weiter – immer dann, wenn Sie etwas brauchen.', // KISS 30.11.2026
       // Jamil #6913: Kreislauf-Grafik statt Verlaufs-Karte „Weiterentwicklung“ (eigene SVG, Textalternative in `beschreibung`)
       kreis: { stationen: ['Wunsch schicken', 'Wir setzen um', 'Online', 'Wirkung prüfen'],
         mitte: ['ganz einfach –', 'per Sprachnachricht,', 'Text oder Screenshot'],
@@ -318,16 +334,16 @@ export const J_ERST = {
   ],
 } as const;
 
-/** 7. Abschluss „Bereit zu sehen …“ (Jamil #6402, 19.11.2026). Texte WÖRTLICH. Versand wie das Kontaktformular (Web3Forms-Key
- *  PUBLIC_WEB3FORMS_KEY, sonst E-Mail-Programm), Honeypot, Datenschutz-Häkchen. `betreff` unterscheidet die Karten im Postfach. */
+/** 7. Abschluss „Bereit zu sehen …“ (Jamil #6402, 19.11.2026). Texte WÖRTLICH. Versand wie das Kontaktformular (eigenes
+ *  PHP-Skript server/anfrage.php, in der Vorschau E-Mail-Programm), Honeypot, Datenschutz-Häkchen. `betreff` unterscheidet die Karten im Postfach. */
 export const J_START = {
   titel: 'Bereit zu sehen, was in Ihrem Betrieb ==möglich== ist?',
-  unter: 'Wählen Sie Ihren Weg zur kostenlosen Vorschau – komplett unverbindlich und ohne Vorbereitung.',
+  unter: 'Zwei Wege zur kostenlosen Vorschau. Unverbindlich, ohne Vorbereitung.',
   gespraech: {
     art: 'Der persönliche Weg (Website & Software)',
     badge: 'Empfohlen für individuelle Abläufe',
-    titel: 'Unternehmens-DNA aufnehmen (20 Min.)',
-    text: 'Wir lernen Ihren Betrieb in einem lockeren Gespräch kennen, bringen eigene Optimierungsvorschläge ein und bauen Ihnen eine kostenlose Vorschau (Website morgen / Software in 3 Werktagen).',
+    titel: '20 Minuten Gespräch', // KISS 30.11.2026 (vorher „Unternehmens-DNA aufnehmen (20 Min.)“)
+    text: 'Wir lernen Ihren Betrieb kennen und bauen Ihnen eine kostenlose Vorschau: Website am nächsten Werktag, Software in 3 Werktagen.',
     name: 'Ihr Name',
     kontakt: 'Telefonnummer oder E-Mail',
     grob: 'Worum geht es?',
@@ -340,7 +356,7 @@ export const J_START = {
     art: 'Der Schnellstart (Nur Website)',
     badge: 'Ohne Gespräch vorab',
     titel: 'Direkte Website-Vorschau für morgen',
-    text: 'Sie möchten erst mal ohne Termin sehen, wie Ihre neue Startseite aussehen könnte? Senden Sie uns einfach Ihre aktuelle Website-Adresse – schon am nächsten Werktag liegt Ihr Entwurf bereit.',
+    text: 'Ohne Termin: Website-Adresse schicken – am nächsten Werktag liegt Ihr Entwurf bereit.',
     url: 'Ihre aktuelle Website-URL',
     urlBeispiel: 'z. B. www.webgold.io', // Jamil #7094
     email: 'Ihre E-Mail-Adresse',
@@ -354,7 +370,7 @@ export const J_START = {
     knopf: 'Kostenlose Vorschau für morgen anfordern',
     betreff: 'Website-Vorschau morgen',
   },
-  vertrauen: 'Kein Callcenter, keine Verkäufer-Floskeln – Sie sprechen direkt mit den Machern. Wir freuen uns auf Ihr Projekt!',
+  vertrauen: 'Kein Callcenter. Sie sprechen direkt mit den Machern.',
 } as const;
 
 /** 6. „Klare Monatspreise“ (Jamil #6400, 19.11.2026). Texte WÖRTLICH; Preise, Namen, „Ideal für“ und ✓-Listen aus pakete-abo.ts
@@ -370,14 +386,16 @@ export const AGENTUR_ABO = 'Agentur-Qualität im Monatsabo';
 export const J_PREISE = {
   titel: '==Klare Monatspreise==. Keine bösen Überraschungen.',
   // Satz 1 seit Jamil #7019 = PREIS_WERT (vorher „Starten Sie ohne fünfstellige Vorab-Investition.“)
-  unter: `${PREIS_WERT} Alle Pakete sind monatlich planbar, flexibel kombinierbar – und Sie entscheiden erst, nachdem Sie unsere kostenlose Vorschau gesehen haben.`,
+  // KISS 30.11.2026 (vorher: PREIS_WERT + ' Alle Pakete sind monatlich planbar, flexibel kombinierbar – und Sie entscheiden erst, nachdem Sie unsere kostenlose Vorschau gesehen haben.')
+  unter: 'Fester Monatspreis, keine Einrichtungsgebühr. Sie entscheiden erst nach der kostenlosen Vorschau.',
   rolle: { basis: 'Basis', plus: 'Beliebt / Empfehlung', software: 'Erweiterung / Maßarbeit' },
   badge: { plus: 'Unsere Empfehlung', software: '+ Kombinierbar oder einzeln' },
   alles: 'Alles aus dem Profi-Website-Paket',
   monat: '/ Monat',
   kombinierbar: '', // seit Jamil #6415 weg: „kombinierbar“ steht schon im Badge (vorher '(kombinierbar)')
   knopf: { basis: 'Kostenlose Vorschau starten', plus: 'Kostenlose Vorschau starten', software: 'Software-Idee besprechen' },
-  hinweis: 'Alle Preise zzgl. MwSt. Keine versteckten Einrichtungsgebühren für den Start. Die erste Vorschau ist zu 100 % kostenlos und unverbindlich.',
+  // Abmahn-Check 30.11.2026: „netto“ + B2B-Hinweis (PAngV gilt nur gegenüber Verbrauchern), kein „versteckt“ (unterstellt Mitbewerbern etwas)
+  hinweis: 'Alle Preise netto zzgl. gesetzlicher MwSt. Angebot für Unternehmen und Selbstständige. Die erste Vorschau ist kostenlos und unverbindlich.',
 } as const;
 
 /** 5. „Keine Angst vor dem Umstieg“ (Jamil #6391, 19.11.2026) als ruhige „Sorglos-Matrix“ 2 × 2: Kundenfrage (Einwand) als

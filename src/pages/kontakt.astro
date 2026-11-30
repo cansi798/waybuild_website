@@ -34,14 +34,12 @@ const kombiDaten = Object.fromEntries(ABO_PAKETE.map((p) => [p.id, {
 }]));
 const paketText = (p: (typeof ABO_PAKETE)[number]) => `${p.name} (${euro(p.preis)} / Monat netto)`;
 
-// Versand: Jamil #6055 Fr. 3 – das Formular wird später mit unserem CRM verbunden. Bis dahin bleibt der Versand wie er ist
-// (Web3Forms, falls ein Key gesetzt ist, sonst E-Mail-Programm). Beim CRM-Anschluss hier endpoint/Versand im Skript unten umstellen.
-// Versand über Web3Forms (kostenlos, ohne eigenen Server). Der Access-Key ist laut Anbieter öffentlich nutzbar.
-// Ohne Key öffnet sich als Rückfall das E-Mail-Programm. Key setzen: GitHub → Settings → Variables → WEB3FORMS_KEY
+// Versand über das eigene PHP-Skript auf dem Webspace (server/anfrage.php, Web3Forms entfernt am 30.11.2026).
+// In der Vorschau (GitHub Pages, kein PHP) öffnet sich als Rückfall das E-Mail-Programm. CRM-Anschluss später in anfrage.php.
 // Neues Aussehen im Stil der Startseite (Jamil Talk qh87y3sj #5892, 14.11.2026): Formular funktional unverändert
 // (Felder, name-Attribute, IDs, data-*, Skript), nur der Rahmen und die Optik sind neu. Stil: src/styles/seite-kontakt.css (.sk-).
-const formKey = import.meta.env.PUBLIC_WEB3FORMS_KEY ?? '';
-const endpoint = formKey ? 'https://api.web3forms.com/submit' : '';
+import { FORM_ENDPOINT } from '../lib/formular';
+const endpoint = FORM_ENDPOINT;
 import '../styles/start-neu.css';
 import '../styles/seite-kontakt.css';
 ---
@@ -73,7 +71,7 @@ import '../styles/seite-kontakt.css';
         <!-- Kostenlose Vorschau (Jamil #6061), Text zentral in config/vorschau.ts -->
         <p class="sk-vorschau"><strong>{VORSCHAU.titel}</strong><span>{vorschauText()}</span></p>
       </div>
-      <form class="form card sk-form" id="contact-form" data-kombi={JSON.stringify(kombiDaten)} data-nur-mit-website={KOMPLETTPAKET.nurMitWebsite ? "1" : ""} data-ab={KOMPLETTPAKET.kombiAb ? '1' : ''} data-kombi-gruender={KOMPLETTPAKET.kombiMitGruenderpaket ? '1' : ''} data-komplett-name={KOMPLETTPAKET.name} data-endpoint={endpoint} data-key={formKey} data-mailto={company.email} data-absenden={BUCHEN.absenden} data-thanks={href('/danke/')} data-website-slugs={websiteSlugs.join(',')} data-anliegen={JSON.stringify(anliegenWerte)} novalidate>
+      <form class="form card sk-form" id="contact-form" data-kombi={JSON.stringify(kombiDaten)} data-nur-mit-website={KOMPLETTPAKET.nurMitWebsite ? "1" : ""} data-ab={KOMPLETTPAKET.kombiAb ? '1' : ''} data-kombi-gruender={KOMPLETTPAKET.kombiMitGruenderpaket ? '1' : ''} data-komplett-name={KOMPLETTPAKET.name} data-endpoint={endpoint} data-mailto={company.email} data-absenden={BUCHEN.absenden} data-thanks={href('/danke/')} data-website-slugs={websiteSlugs.join(',')} data-anliegen={JSON.stringify(anliegenWerte)} novalidate>
         <label>Worum geht es?
           <select name="interesse">
             <option value="">Noch unsicher – bitte beraten Sie mich</option>
@@ -126,8 +124,8 @@ import '../styles/seite-kontakt.css';
           <li><strong>20 Min.</strong> Erstberatung</li>{/* Jamil #6055 Fr. 15 */}
         </ol>
         {!endpoint && (
-          <Hint label="Formular-Versand (Anbindung an unser CRM folgt, Jamil #6055 Fr. 3)" where="src/pages/kontakt.astro (Versand) bzw. GitHub → Variables → WEB3FORMS_KEY">
-            {' '}– aktuell öffnet sich nur das E-Mail-Programm.
+          <Hint label="Formular-Versand nur live (eigener Server mit PHP)" where="server/anfrage.php">
+            {' '}– in der Vorschau öffnet sich nur das E-Mail-Programm.
           </Hint>
         )}
         <p class="form__status" role="status" aria-live="polite"></p>
@@ -368,7 +366,6 @@ import '../styles/seite-kontakt.css';
           headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
           body: JSON.stringify({
             ...data,
-            access_key: form.dataset.key,
             subject: `${buchen ? 'Buchung' : 'Anfrage'}: ${interessText(data)}${data.paket ? ` – ${data.paket}` : ''}${data.branche ? ` (${data.branche})` : ''}`,
             from_name: 'webgold Website',
             replyto: data.email,

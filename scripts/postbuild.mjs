@@ -5,9 +5,13 @@ if (process.env.PUBLIC_PREVIEW === 'true') {
   console.log('postbuild: Vorschau-Build – keine Server-Dateien.');
 } else {
   copyFileSync('server/.htaccess', 'dist/.htaccess');
+  // Formular-Versand (eigenes PHP-Skript statt Drittanbieter)
+  copyFileSync('server/anfrage.php', 'dist/anfrage.php');
   // Interne Launch-Checkliste gehört nicht auf die öffentliche Domain
   rmSync('dist/checkliste', { recursive: true, force: true });
   // Zweite Startseite /neu/ ist nur Vorschau und gehört nicht ins Live-Paket
   rmSync('dist/neu', { recursive: true, force: true });
-  console.log('postbuild: dist/.htaccess hinzugefügt, interne Checkliste entfernt.');
+  // Entwurf /geschichte/ (noindex, nirgends verlinkt) ebenfalls nur in der Vorschau – keine ungeprüften Inhalte live (30.11.2026)
+  rmSync('dist/geschichte', { recursive: true, force: true });
+  console.log('postbuild: dist/.htaccess und dist/anfrage.php hinzugefügt, interne Checkliste entfernt.');
 }

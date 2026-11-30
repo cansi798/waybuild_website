@@ -6,7 +6,7 @@
   RewriteEngine On
   RewriteCond %{HTTPS} !=on [OR]
   RewriteCond %{HTTP_HOST} ^www\. [NC]
-  RewriteRule ^ https://waybuild.de%{REQUEST_URI} [L,R=301]
+  RewriteRule ^ https://webgold.io%{REQUEST_URI} [L,R=301]
 
   # Ordner-URLs immer mit abschließendem Slash (passt zu den Canonicals)
   RewriteCond %{REQUEST_FILENAME} -d
