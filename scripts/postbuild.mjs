@@ -13,5 +13,6 @@ if (process.env.PUBLIC_PREVIEW === 'true') {
   rmSync('dist/neu', { recursive: true, force: true });
   // Entwurf /geschichte/ (noindex, nirgends verlinkt) ebenfalls nur in der Vorschau – keine ungeprüften Inhalte live (30.11.2026)
   rmSync('dist/geschichte', { recursive: true, force: true });
+  rmSync('dist/grafik-test', { recursive: true, force: true }); // interne Vorschau der Motion-Grafiken (30.11.2026)
   console.log('postbuild: dist/.htaccess und dist/anfrage.php hinzugefügt, interne Checkliste entfernt.');
 }

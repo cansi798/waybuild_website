@@ -31,7 +31,24 @@ const WEGE = {
 <BaseLayout title="Vielen Dank für Ihre Anfrage" description="Ihre Anfrage ist bei uns angekommen." noindex hideMobileCta ohneKontaktkopf>
   <section class="section thanks" data-wege={JSON.stringify(WEGE)}>
     <div class="wrap">
-      <span class="thanks__icon" aria-hidden="true">✓</span>
+      {/* 30.11.2026 (hell und edel): goldenes Häkchen auf Champagner, das sich zeichnet (clip-path); Ring mit Metallgold-Kante, Schein
+          geht auf. reduced-motion = fertiges Häkchen. Vorher grüner Kreis mit „✓“. */}
+      <span class="thanks__gold" aria-hidden="true">
+        <span class="thanks__schein"></span>
+        <svg viewBox="0 0 64 64" width="88" height="88" focusable="false">
+          <defs>
+            <linearGradient id="dk-metall" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#B8901C" /><stop offset=".32" stop-color="#EFBF04" /><stop offset=".5" stop-color="#FFE9A0" />
+              <stop offset=".68" stop-color="#D4AF37" /><stop offset="1" stop-color="#9E7A12" />
+            </linearGradient>
+            <linearGradient id="dk-haken" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#9E7A12" /><stop offset=".5" stop-color="#B8901C" /><stop offset="1" stop-color="#8A6A00" />
+            </linearGradient>
+          </defs>
+          <circle class="thanks__ring" cx="32" cy="32" r="30" />
+          <path class="thanks__haken" d="M19 33.5l8.5 8.5L45.5 23" />
+        </svg>
+      </span>
       <h1>Danke<span data-name></span>! Ihre Anfrage <mark class="hl">ist da</mark>.</h1>
       <p class="lead">Wir melden uns persönlich, in der Regel bis <strong data-deadline>zum nächsten Werktag</strong>.</p>
 
@@ -92,7 +109,19 @@ const WEGE = {
 <style>
   .thanks { text-align: center; }
   .thanks .lead { margin-inline: auto; }
-  .thanks__icon { display: inline-grid; place-items: center; width: 64px; height: 64px; border-radius: 50%; background: var(--ok); color: #fff; font-size: 2rem; font-weight: 800; margin-bottom: 20px; }
+  .thanks__gold { position: relative; display: inline-grid; place-items: center; width: 88px; height: 88px; margin-bottom: 20px; }
+  .thanks__schein { position: absolute; inset: -40%; border-radius: 50%; background: radial-gradient(closest-side, rgb(239 191 4 / 38%), rgb(239 191 4 / 0)); filter: blur(6px); }
+  .thanks__gold svg { position: relative; display: block; width: 88px; height: 88px; filter: drop-shadow(0 14px 22px rgb(140 109 18 / 28%)); }
+  .thanks__ring { fill: #FBF6E6; stroke: url(#dk-metall); stroke-width: 1.5; }
+  .thanks__haken { fill: none; stroke: url(#dk-haken); stroke-width: 4.5; stroke-linecap: round; stroke-linejoin: round; clip-path: inset(0 0 0 0); }
+  @media (prefers-reduced-motion: no-preference) {
+    .thanks__gold svg { animation: dk-ring 700ms cubic-bezier(0.34, 1.56, 0.64, 1) both; }
+    .thanks__haken { animation: dk-haken 650ms cubic-bezier(0.65, 0, 0.35, 1) 450ms both; }
+    .thanks__schein { animation: dk-schein 1800ms ease-out 700ms both; }
+  }
+  @keyframes dk-ring { from { opacity: 0; transform: scale(0.6); } to { opacity: 1; transform: none; } }
+  @keyframes dk-haken { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+  @keyframes dk-schein { 0% { opacity: 0; transform: scale(0.6); } 40% { opacity: 1; } 100% { opacity: 0.55; transform: scale(1); } }
   .thanks h1 { font-size: clamp(2rem, 5vw, 3.2rem); }
   .next { list-style: none; padding: 0; margin: 40px auto; display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
   @media (min-width: 800px) { .next { grid-template-columns: repeat(4, 1fr); } }

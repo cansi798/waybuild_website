@@ -3,15 +3,16 @@
 // Entwürfe (draft: true) erscheinen mit Hinweis „Entwurf“, damit nichts endgültig wirkt.
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import PageHeader from '../../components/PageHeader.astro';
-import { SEITEN_FOTO } from '../../config/bilder';
 import { getCollection } from 'astro:content';
 import { href } from '../../lib/paths';
-import SnAbschluss from '../../components/startneu/SnAbschluss.astro';
+import NaechsterSchritt from '../../components/NaechsterSchritt.astro'; // 30.11.2026 Customer Journey (nächster Schritt)
+import { SCHRITT_SATZ } from '../../config/naechster-schritt';
 import Icon from '../../components/Icon.astro';
 import '../../styles/start-neu.css';
+import '../../styles/seite-rhythmus.css';
 import '../../styles/seite-wissen.css';
-// Neues Aussehen im Stil der Startseite (Jamil Talk qh87y3sj #5892, 14.11.2026): ruhiges Karten-Raster, Abschluss wie auf der
-// Startseite. Stil: src/styles/seite-wissen.css (.swi-).
+// KISS-Runde 2 (30.11.2026): ein Abschnitt (Kennzeile + H2 + Karten-Raster), dann Nächster Schritt.
+// Stil: seite-rhythmus.css + seite-wissen.css (.swi-).
 
 const beitraege = (await getCollection('blog')).sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
 const datum = (d: Date) => d.toLocaleDateString('de-DE', { day: 'numeric', month: 'long', year: 'numeric' });
@@ -22,9 +23,13 @@ const datum = (d: Date) => d.toLocaleDateString('de-DE', { day: 'numeric', month
   description="Der webgold-Blog: Gedanken und Einordnungen rund um Websites, Sichtbarkeit bei Google und in der KI-Suche für kleine und mittlere Unternehmen."
   breadcrumb={[{ name: 'Blog', path: '/blog/' }]}
 >
-  <PageHeader eyebrow="Blog" title="Gedanken aus der ==Praxis==." foto={SEITEN_FOTO.blog} lead="Wie wir arbeiten, was sich gerade ändert und was das für Ihr Unternehmen bedeutet." />
-  <section class="section sn swi swi--papier" aria-label="Alle Blog-Beiträge">
+  <PageHeader eyebrow="Blog" title="Gedanken aus der ==Praxis==." grafik="blog" lead="Wie wir arbeiten, was sich gerade ändert und was das für Ihr Unternehmen bedeutet." />
+  <section class="section sn swi" aria-labelledby="swi-blog-h">
     <div class="wrap">
+      <div class="sn-kopf sn-kopf--mitte">
+        <p class="sn-kenn">Alle Beiträge</p>
+        <h2 id="swi-blog-h" class="sn-h2">Neu <mark class="hl">im Blog</mark>.</h2>
+      </div>
       <ul class="swi-raster swi-raster--artikel">
         {beitraege.map((b) => (
           <li>
@@ -33,7 +38,7 @@ const datum = (d: Date) => d.toLocaleDateString('de-DE', { day: 'numeric', month
                 <time datetime={b.data.date.toISOString()}>{datum(b.data.date)}</time>
                 {b.data.draft && <span class="swi-entwurf">Entwurf</span>}
               </span>
-              <h2 class="sn-h4">{b.data.title}</h2>
+              <h3 class="sn-h4">{b.data.title}</h3>
               <p>{b.data.description}</p>
               <span class="swi-artikel__mehr">Lesen <Icon name="arrow" size={18} /></span>
             </a>
@@ -43,6 +48,6 @@ const datum = (d: Date) => d.toLocaleDateString('de-DE', { day: 'numeric', month
     </div>
   </section>
 
-  <SnAbschluss />
+  <NaechsterSchritt satz={SCHRITT_SATZ.wissen} />
 </BaseLayout>
 

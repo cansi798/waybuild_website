@@ -1,0 +1,124 @@
+---
+// /branchen/<slug>/ – Branchen-Landingpage (Can, 30.11.2026). Daten: src/config/branchen.ts.
+// Runde 2 (30.11.2026): gleiche Abschnittsfolge und Optik wie die Leistungsseiten (Bausteine src/components/leistungen/Ls*.astro,
+// Stil src/styles/leistung-seite.css), damit alles aus einem Guss ist:
+//   1 Seitenkopf (H1, Unterzeile, Knopf „Kostenlose Vorschau anfragen“ → /kontakt/?branche=…, WhatsApp, Ab-Preis)
+//   2 LsProblem  drei Schmerzpunkte, die beim Scrollen zur Lösung „kippen“
+//   3 LsLoesung  „Was Ihre Website für Sie tut“ (Icon-Kacheln) + Zeile Web-App + drei weitere Branchen
+//   4 LsBeweis   drei echte Projekte
+//   5 LsPreis    Ab-Preis aus pakete-abo.ts
+//   6 LsFragen   drei Branchenfragen + Preisfrage (FAQPage)
+//   7 NaechsterSchritt (Hauptknopf mit ?branche=)
+// Entfernt (Runde 2): eigener Web-App-Abschnitt mit Beispielfenster, Preisliste, lange Kacheltexte, Liste aller Branchen.
+// Strukturierte Daten: Service (areaServed DE/AT/CH, Ab-Preis netto) + FAQPage; Brotkrumen über BaseLayout.
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import Icon from '../../components/Icon.astro';
+import NaechsterSchritt from '../../components/NaechsterSchritt.astro';
+import LsProblem from '../../components/leistungen/LsProblem.astro';
+import LsLoesung from '../../components/leistungen/LsLoesung.astro';
+import LsBeweis from '../../components/leistungen/LsBeweis.astro';
+import LsPreis from '../../components/leistungen/LsPreis.astro';
+import LsFragen from '../../components/leistungen/LsFragen.astro';
+import { SCHRITT_KNOPF, SCHRITT_WA } from '../../config/naechster-schritt';
+import { BRANCHEN, brancheFragen, type Branche } from '../../config/branchen';
+import { KOMPLETTPAKET, aboPreisAb, euro, komplettPreis, komplettEinrichtung, LAUFZEIT_HINWEIS } from '../../config/pakete-abo';
+import { whatsappLink } from '../../config/site';
+import { href, absolute } from '../../lib/paths';
+import '../../styles/start-neu.css';
+import '../../styles/seite-rhythmus.css'; // gemeinsamer Abschnittsrhythmus aller Unterseiten
+import '../../styles/leistung-seite.css';
+
+export function getStaticPaths() {
+  return BRANCHEN.map((b) => ({ params: { slug: b.slug }, props: { b } }));
+}
+
+const { b } = Astro.props as { b: Branche };
+const pfad = `/branchen/${b.slug}/`;
+const url = absolute(pfad, Astro.site);
+const kontaktPfad = `/kontakt/?branche=${encodeURIComponent(b.name)}`;
+const wa = whatsappLink(`Hallo webgold, ich hätte gern eine kostenlose Vorschau für meine Website (Branche: ${b.name}).`);
+const fragen = brancheFragen(b).slice(-4);
+const ab = aboPreisAb();
+// drei weitere Branchen (die nächsten in der Liste, ringförmig) + „Alle Branchen“
+const i = BRANCHEN.findIndex((x) => x.slug === b.slug);
+const andere = [1, 2, 3].map((n) => BRANCHEN[(i + n) % BRANCHEN.length]);
+const weiter = [
+  ...andere.map((x) => ({ href: href(`/branchen/${x.slug}/`), text: x.name, icon: x.icon })),
+  { href: href('/branchen/'), text: 'Alle Branchen' },
+];
+
+const schema = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Service',
+    name: `Website-Abo für ${b.fuer}`,
+    serviceType: 'Website-Abo mit Hosting, Pflege und Betreuung, optional individuelle Web-App',
+    description: b.description,
+    url,
+    provider: { '@id': `${absolute('/', Astro.site)}#organization` },
+    areaServed: [{ '@type': 'Country', name: 'Deutschland' }, { '@type': 'Country', name: 'Österreich' }, { '@type': 'Country', name: 'Schweiz' }],
+    audience: { '@type': 'BusinessAudience', name: `${b.name} (${b.beispiele})` },
+    offers: {
+      '@type': 'Offer',
+      url: absolute('/preise/', Astro.site),
+      priceCurrency: 'EUR',
+      price: ab,
+      eligibleCustomerType: 'http://purl.org/goodrelations/v1#Business',
+      priceSpecification: {
+        '@type': 'UnitPriceSpecification', price: ab, minPrice: ab, priceCurrency: 'EUR', valueAddedTaxIncluded: false,
+        unitCode: 'MON', referenceQuantity: { '@type': 'QuantitativeValue', value: 1, unitCode: 'MON' },
+      },
+    },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: fragen.map((f) => ({ '@type': 'Question', name: f.frage, acceptedAnswer: { '@type': 'Answer', text: f.antwort } })),
+  },
+];
+---
+
+<BaseLayout title={b.seoTitle} description={b.description} schema={schema}
+  breadcrumb={[{ name: 'Branchen', path: '/branchen/' }, { name: b.name, path: pfad }]}>
+
+  <PageHeader eyebrow={`Website-Abo für ${b.fuer}`} title={b.h1} unter={b.unter} lead={`Für ${b.beispiele}.`} grafik={b.motiv}>
+    <div class="ls-kopf__knopf ls-kopf__knopf--kurz">{/* Runde 3: mobil Grafik vor den Knöpfen, Lead ausgeblendet (leistung-seite.css) */}
+      <a class="btn btn--lg" href={href(kontaktPfad)}>{SCHRITT_KNOPF}</a>
+      <a class="btn btn--lg btn--ghost ls-wa" href={wa} target="_blank" rel="noopener">
+        <Icon name="whatsapp" size={20} /> {SCHRITT_WA}<span class="sr-only"> (öffnet in neuem Tab)</span>
+      </a>
+    </div>
+    <p class="ls-kopf__preiszeile"><a href="#preis">ab {euro(ab)} netto im Monat</a> · ohne Einrichtungskosten</p>
+  </PageHeader>
+
+  <LsProblem karten={b.schmerz} titel="Was heute bremst und ==wie es leichter wird==" kenn="Kennen Sie das?" />
+
+  <LsLoesung kacheln={b.tut.map((t) => ({ icon: t.icon, text: t.titel }))} kenn="Ihre Website" titel="Was Ihre Website ==für Sie tut=="
+    weiterTitel="Weitere Branchen" weiter={weiter}>
+    <div class="ls-plus">
+      <span class="ls-siegel" aria-hidden="true"><Icon name="portal" size={22} /></span>
+      <div>
+        <p class="ls-plus__kenn">Auf Wunsch dazu: individuelle Web-App</p>
+        <p class="ls-plus__titel">{b.webApp}</p>
+      </div>
+      <a class="sn-link" href={href('/leistungen/software/')}>Mehr zur Web-App <Icon name="arrow" size={18} /></a>
+    </div>
+  </LsLoesung>
+
+  <LsBeweis />
+
+  <LsPreis
+    satz="Ihre Website mit Hosting, Pflege und Betreuung zum festen Monatspreis."
+    betrag={`ab ${euro(ab)}`}
+    einheit="netto im Monat"
+    zusatz={`Websites ohne Einrichtungskosten. Web-App (${KOMPLETTPAKET.name}) ${komplettPreis()} netto im Monat, ${komplettEinrichtung()}.`}
+    knopf={{ href: href(kontaktPfad), text: SCHRITT_KNOPF }}
+    link={{ href: href('/preise/'), text: 'Alle Preise ansehen' }}
+    fein={`Alle Preise netto zzgl. MwSt. ${LAUFZEIT_HINWEIS}`}
+  />
+
+  <LsFragen fragen={fragen} />
+
+  <NaechsterSchritt satz={b.schritt} kontaktHref={kontaktPfad} />
+</BaseLayout>

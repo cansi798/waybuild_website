@@ -1,51 +1,111 @@
 ---
-// /leistungen/software/ – eigene Leistungsseite „Individuelle Software (Web-App)“ (Jamil #7242/#7246, 24.11.2026).
-// Trägt den Vergleich „Von der Stange / nach Maß“, Gruppe „Ihre Software“ (von der Startseite hierher verschoben).
-// Bewusst schlank gehalten; weitere Inhalte nach Bedarf. Stil wie die neue Startseite.
+// /leistungen/software/ – Leistungsseite „Individuelle Software (Web-App)“ (Jamil #7242/#7246, 24.11.2026).
+// Runde 2 (30.11.2026, Can: KISS, alles aus einem Guss): gleiche Abschnittsfolge wie alle Leistungsseiten (Bausteine
+// src/components/leistungen/Ls*.astro, Stil src/styles/leistung-seite.css):
+//   Kopf → Problem (drei Punkte „von der Stange“ aus J_MASS, Gruppe „Ihre Software“) → Lösung (Leistungen der Software-Karte, KOMPLETTPAKET)
+//   → Beweis (echte Bildschirmfotos Bauwelt Handwerk, J_MASS.bauwelt) → Preis kompakt (pakete-abo.ts) → Fragen → nächster Schritt.
+// Entfernt (Runde 2): Fließtext „Nach Maß statt von der Stange“ und die Vergleichstabelle (JVergleich); die Gegenüberstellung steckt jetzt
+// in Problem (von der Stange) und Lösung (nach Maß).
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import PageHeader from '../../../components/PageHeader.astro';
-import JVergleich from '../../../components/JVergleich.astro';
-import SnAbschluss from '../../../components/startneu/SnAbschluss.astro';
+import NaechsterSchritt from '../../../components/NaechsterSchritt.astro';
+import LsProblem from '../../../components/leistungen/LsProblem.astro';
+import LsLoesung from '../../../components/leistungen/LsLoesung.astro';
+import LsBeweis from '../../../components/leistungen/LsBeweis.astro';
+import LsPreis from '../../../components/leistungen/LsPreis.astro';
+import LsFragen from '../../../components/leistungen/LsFragen.astro';
+import type { IconName } from '../../../config/site';
+import { SCHRITT_SATZ } from '../../../config/naechster-schritt';
 import { J_MASS } from '../../../config/start-6176';
-import { href } from '../../../lib/paths';
+import { KOMPLETTPAKET, komplettPreis, komplettEinrichtung, komplettPreisArt, LAUFZEIT_HINWEIS } from '../../../config/pakete-abo';
 import { ERSTBERATUNG_PFAD } from '../../../config/startseite';
+import { HERO_KNOPF } from '../../../config/variante';
+import { href, absolute } from '../../../lib/paths';
 import '../../../styles/start-neu.css';
+import '../../../styles/seite-rhythmus.css'; // gemeinsamer Abschnittsrhythmus aller Unterseiten
+import '../../../styles/leistung-seite.css';
 
+const pfad = '/leistungen/software/';
 const gruppe = J_MASS.vergleich.gruppen.find((g) => g.titel === 'Ihre Software')!;
+// Problem: drei Punkte „von der Stange“ (wörtlich aus J_MASS), je mit kurzem Titel
+const PROBLEM: { icon: IconName; titel: string }[] = [
+  { icon: 'layers', titel: 'Zu viel und doch zu wenig' },
+  { icon: 'users', titel: 'Ihr Team passt sich an' },
+  { icon: 'folder', titel: 'Daten liegen verstreut' },
+];
+const probleme = [gruppe.paare[0], gruppe.paare[1], gruppe.paare[3]].map((p, i) => ({ ...PROBLEM[i], text: p.stange }));
+// Lösung: Leistungen der Software-Karte (KOMPLETTPAKET.software, Jamil #6400 wörtlich)
+const LOESUNG_ICONS: IconName[] = ['code', 'globe', 'portal', 'database', 'clock'];
+const kacheln = KOMPLETTPAKET.software.map((text, i) => ({ icon: LOESUNG_ICONS[i] ?? 'check', text }));
+// Beweis: echte Bildschirmfotos Bauwelt Handwerk (Alt-Texte aus J_MASS.bauwelt)
+const NAMEN = ['Projekt-Rechner', 'Auftragsübersicht', 'Kundenportal'];
+const SAETZE = [
+  'Kunden sehen online eine erste Preisspanne für ihre Badsanierung.',
+  'Jeder Auftrag mit Status von der Anfrage bis zur Abrechnung.',
+  'Kunden sehen Projektverlauf, nächsten Termin und Ansprechpartner.',
+];
+const ETIKETTEN = ['Online', 'Testdaten', 'Testdaten'];
+const beweise = J_MASS.bauwelt.bilder.slice(0, 3).map((b, i) => ({
+  bild: b.bild, alt: b.alt, name: NAMEN[i], unter: 'Bauwelt Handwerk · Norderstedt', satz: SAETZE[i], etikett: ETIKETTEN[i],
+}));
+// Fragen: nur aus belegten Angaben (KOMPLETTPAKET, pakete-abo.ts)
+const fragen = [
+  { frage: 'Muss ich dafür etwas installieren?', antwort: 'Nein. Die Web-App läuft im Browser, am PC, auf dem Tablet und am Handy. Ihr Team meldet sich an und arbeitet direkt los.' },
+  { frage: 'Was passiert mit meinen bisherigen Daten?', antwort: 'Den Daten-Umzug aus Ihren bisherigen Programmen übernehmen wir. Was sich übernehmen lässt, klären wir vorab gemeinsam.' },
+  { frage: 'Wann sehe ich einen ersten Stand?', antwort: 'Einen ersten Prototyp zeigen wir Ihnen in der Regel nach 3 Werktagen. Danach entwickeln wir die Web-App mit Ihnen weiter.' },
+  { frage: 'Brauche ich dafür auch eine Website von webgold?', antwort: `Nein. ${KOMPLETTPAKET.name} ist ${komplettPreisArt()} buchbar: ${komplettPreis()} netto im Monat, ${komplettEinrichtung()}.` },
+];
+
+const schema = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Service',
+    name: 'Individuelle Software (Web-App)',
+    serviceType: 'Individuelle Web-App nach Ihren Abläufen',
+    description: 'Software nach Maß als Web-App im Browser, auf PC, Tablet und Handy, ohne Installation.',
+    audience: { '@type': 'BusinessAudience', name: 'Unternehmen' },
+    provider: { '@id': `${absolute('/', Astro.site)}#organization` },
+    areaServed: [{ '@type': 'Country', name: 'Deutschland' }, { '@type': 'Country', name: 'Österreich' }, { '@type': 'Country', name: 'Schweiz' }],
+    url: absolute(pfad, Astro.site),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: fragen.map((f) => ({ '@type': 'Question', name: f.frage, acceptedAnswer: { '@type': 'Answer', text: f.antwort } })),
+  },
+];
 ---
 
 <BaseLayout
   title="Individuelle Software (Web-App) für Ihren Betrieb"
   description="Software nach Maß von webgold: genau die Funktionen, die Ihre Abläufe brauchen – als Web-App im Browser, auf PC, Tablet und Handy, ohne Installation."
+  schema={schema}
+  breadcrumb={[{ name: 'Leistungen', path: '/leistungen/' }, { name: 'Individuelle Software', path: pfad }]}
 >
-  <PageHeader
-    eyebrow="Leistung"
-    title="Individuelle Software (Web-App)"
-    lead="Software, die genau zu Ihren Abläufen passt – statt fertige Programme, die Sie zu Kompromissen zwingen. Als Web-App läuft sie im Browser, auf PC, Tablet und Handy, ganz ohne Installation."
-  >
-    <p class="ls-soft-cta"><a class="btn btn--primary" href={href(ERSTBERATUNG_PFAD)}>Kostenlose Erstberatung</a> <a class="btn btn--ghost" href={href('/preise/')}>Preis ansehen</a></p>
+  <PageHeader eyebrow="Anfragen und Abläufe" title="Individuelle Software (Web-App)" lead="Software, die zu Ihren Abläufen passt, als Web-App im Browser ohne Installation." grafik="software">
+    <div class="ls-kopf__knopf">
+      <a class="btn btn--lg" href={href(ERSTBERATUNG_PFAD)}>{HERO_KNOPF}</a>
+      <a class="ls-kopf__preis" href="#preis">{komplettPreis()} netto im Monat</a>
+    </div>
   </PageHeader>
 
-  <section class="section sn" aria-labelledby="ls-soft-intro-h">
-    <div class="wrap ls-soft-intro">
-      <h2 id="ls-soft-intro-h" class="sn-h2 sn-h2--klein">Nach Maß statt von der Stange</h2>
-      <p>Viele Betriebe arbeiten mit Programmen von der Stange: viele Funktionen, die niemand nutzt – und ausgerechnet die eine, die fehlt, ist nicht dabei. Wir drehen das um. Wir sehen uns Ihre Abläufe an und bauen die Software, die dazu passt: von der Kundenverwaltung über die Terminbuchung bis zu Funktionen, die es nur bei Ihnen gibt.</p>
-      <p>Ihre Software läuft als Web-App im Browser. Ihr Team meldet sich an und arbeitet sofort – am Büro-PC, auf dem Tablet in der Werkstatt oder unterwegs am Handy. Keine komplizierte Installation, keine Updates auf einzelnen Rechnern.</p>
-    </div>
-  </section>
+  <LsProblem karten={probleme} titel="Software ==von der Stange==?" />
 
-  <section class="section sn" aria-label="Von der Stange oder nach Maß">
-    <div class="wrap">
-      <JVergleich titel={J_MASS.vergleich.titel} stange={J_MASS.vergleich.stange} mass={J_MASS.vergleich.mass}
-        gruppe={gruppe.titel} paare={gruppe.paare} />
-    </div>
-  </section>
+  <LsLoesung kacheln={kacheln} titel="Software ==nach Maß==" />
 
-  <SnAbschluss />
+  <LsBeweis karten={beweise} titel="Aus ==echten Projekten==" fein="Auftragsübersicht und Kundenportal mit Testdaten." />
+
+  <LsPreis
+    satz={`${KOMPLETTPAKET.kurz} Kombinierbar oder einzeln buchbar.`}
+    betrag={komplettPreis()}
+    einheit="netto im Monat"
+    zusatz={komplettEinrichtung()}
+    knopf={{ href: href(ERSTBERATUNG_PFAD), text: HERO_KNOPF }}
+    link={{ href: href('/preise/#komplettpaket'), text: 'Alle Preise ansehen' }}
+    fein={`Alle Preise netto zzgl. MwSt. ${LAUFZEIT_HINWEIS}`}
+  />
+
+  <LsFragen fragen={fragen} />
+
+  <NaechsterSchritt satz={SCHRITT_SATZ.software} />
 </BaseLayout>
-
-<style>
-  .ls-soft-cta { margin-top: 20px; display: flex; flex-wrap: wrap; gap: 12px; }
-  .ls-soft-intro { max-width: 68ch; display: grid; gap: 14px; }
-  .ls-soft-intro p { color: var(--ink-soft); line-height: 1.7; }
-</style>

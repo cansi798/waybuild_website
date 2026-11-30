@@ -46,31 +46,26 @@ const leistungen = defineCollection({
     description: z.string().min(70).max(165),
     /** Paket-Hinweis nur wie auf der Startseite belegt, sonst „auf Anfrage“ */
     paket: z.string(),
-    fragen: z.array(z.object({ frage: z.string(), antwort: z.string() })).min(1),
-    // Einheitlicher Aufbau aller Leistungsseiten im Stil der neuen Startseite (Jamil, Talk qh87y3sj #5892, 14.11.2026).
-    // Alle Felder optional: fehlt eines, lässt LeistungSeite.astro den Teil weg bzw. nutzt einen ruhigen Standardtext.
-    // In Texten sind **fett** und [Link](/pfad/) erlaubt (einfache Umwandlung in LeistungSeite.astro, Basis-Pfad über href()).
-    /** „Kennen Sie das?“: drei typische Probleme */
-    probleme: z.array(z.object({ titel: z.string(), text: z.string() })).max(4).optional(),
-    /** „Was Sie bekommen“: Leistungsumfang; `gruppe` = optionale Zwischenzeile (z. B. „Im Paket Basis“) */
-    umfang: z.array(z.object({ titel: z.string().optional(), text: z.string(), gruppe: z.string().optional() })).optional(),
-    /** Satz unter dem Leistungsumfang (Hinweise, Verweise) */
+    fragen: z.array(z.object({ frage: z.string(), antwort: z.string() })).min(1).max(4), // KISS: höchstens 4 Fragen
+    // KISS-Vorlage aller Leistungsseiten (30.11.2026, Can: „keep it simple“, mehr Icons statt Text; LeistungSeite.astro):
+    // Kopf → Problem (3 Karten) → Lösung (Icon-Kacheln) → Beispiele → Preis kompakt → Fragen (max. 4) → nächster Schritt.
+    // `icon` = Name aus IconName (src/config/site.ts). Keine Preise in diesen Dateien, Preise nur aus pakete-abo.ts.
+    /** „Kennen Sie das?“: genau drei Probleme, je Icon, kurzer Titel und EIN Satz */
+    probleme: z.array(z.object({ icon: z.string(), titel: z.string(), text: z.string() })).length(3),
+    /** „Was Sie bekommen“: 4–6 Kacheln, je Icon + 3–6 Wörter; `gruppe` = kleines Paket-Etikett (z. B. „ab Website + Google & KI“) */
+    umfang: z.array(z.object({ icon: z.string(), text: z.string(), gruppe: z.string().optional() })).min(4).max(6),
+    /** Optional EINE feine Zeile unter den Kacheln, nur für nötige Hinweise (Recht, „nicht enthalten“) */
     umfangHinweis: z.string().optional(),
-    /** „So läuft es ab“: 3–5 Schritte, Zeitangaben nur „in der Regel“ */
-    schritte: z.array(z.object({ titel: z.string(), text: z.string() })).min(2).max(5).optional(),
-    /** „Passendes Paket“: Paket-IDs aus src/config/pakete-abo.ts; leer = auf Anfrage */
+    /** Preis kompakt: Paket-IDs aus src/config/pakete-abo.ts; leer (und ohne extras/komplett) = auf Anfrage */
     pakete: z.array(z.enum(['basis', 'plus'])).optional(),
-    /** true = im Paketteil die einmaligen Extras (EINMALIG_DAZU aus pakete-abo.ts) mit Festpreis zeigen */
+    /** true = Preis kompakt zeigt die einmaligen Extras (EINMALIG_DAZU aus pakete-abo.ts) */
     extras: z.boolean().optional(),
-    /** true = im Paketteil der buchbare Kasten „Individuelle Software“ (KOMPLETTPAKET aus pakete-abo.ts, Kombipreise, Knöpfe buchen/Beratung);
-     *  Jamil #6011, Audit #5953 L1 (15.11.2026) */
+    /** true = Preis kompakt zeigt „Individuelle Software“ (KOMPLETTPAKET aus pakete-abo.ts); Jamil #6011, Audit #5953 L1 */
     komplett: z.boolean().optional(),
-    /** Erklärung zum Paket (ohne Preise; Preise kommen nur aus pakete-abo.ts) */
-    paketText: z.string().optional(),
-    /** „Passt das zu Ihnen?“ */
-    passt: z.string().optional(),
-    /** Verwandte Leistungen (Slugs), gezeigt unter „Was Sie bekommen“ */
-    verwandt: z.array(z.string()).optional(),
+    /** EIN Satz zum Paket (ohne Preise; Preise kommen nur aus pakete-abo.ts) */
+    paketText: z.string(),
+    /** Verwandte Leistungen (Slugs), höchstens 3, als schlanke Linkzeile unter der Lösung */
+    verwandt: z.array(z.string()).max(3).optional(),
   }),
 });
 

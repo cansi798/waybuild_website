@@ -7,14 +7,20 @@ import Logo from './Logo.astro';
 import Icon from './Icon.astro';
 import MobileMenu from './MobileMenu.astro';
 import { ANLIEGEN, ERSTBERATUNG_PFAD } from '../config/startseite';
+import Sprachwahl from './en/Sprachwahl.astro'; // Sprachumschalter DE | EN (30.11.2026, Can)
+import type { Sprache } from '../config/i18n';
+import { NAV_EN, UI_EN } from '../config/i18n/en';
 
 // thema 'besucherreise' (neue Startseite, Jamil Talk 4753): Knopf mit Jamils Wortlaut „Kostenlose Erstberatung“.
 // Logo C auf allen Seiten, auch auf der Startseite statt der Text-Marke „rethink.website“
 // (Jamil, Talk qh87y3sj #5226/#5227 „Ja logo c auf der seite überall“).
-interface Props { thema?: 'besucherreise' }
-const { thema } = Astro.props;
-const ctaHref = href(ERSTBERATUNG_PFAD); // überall mit Anliegen (MKT-011)
-const ctaText = ANLIEGEN.erstberatung.label;
+// lang (30.11.2026): 'en' = englische Navigation und Knopf (Texte config/i18n/en.ts); Deutsch unverändert.
+interface Props { thema?: 'besucherreise'; lang?: Sprache }
+const { thema, lang = 'de' } = Astro.props;
+const en = lang === 'en';
+const nav = en ? NAV_EN : NAV;
+const ctaHref = href(en ? UI_EN.ctaPfad : ERSTBERATUNG_PFAD); // überall mit Anliegen (MKT-011)
+const ctaText = en ? UI_EN.cta : ANLIEGEN.erstberatung.label;
 
 const current = Astro.url.pathname;
 const isCurrent = (path?: string) => path && current === href(path);
@@ -22,11 +28,11 @@ const isCurrent = (path?: string) => path && current === href(path);
 
 <header class="hdr" id="siteHeader">
   <div class="wrap hdr__inner">
-    <a href={href('/')} class="hdr__logo" aria-label="webgold, zur Startseite"><Logo /></a>
+    <a href={href(en ? '/en/' : '/')} class="hdr__logo" aria-label={en ? UI_EN.logo : 'webgold, zur Startseite'}><Logo /></a>
 
-    <nav class="hdr__nav" aria-label="Hauptnavigation">
+    <nav class="hdr__nav" aria-label={en ? UI_EN.nav : 'Hauptnavigation'}>
       <ul>
-        {NAV.map((item) =>
+        {nav.map((item) =>
           item.children ? (
             <li class:list={['dd', { 'dd--mega': item.children.some((c) => c.group) }]}>
               <button class="hdr__link dd__btn" type="button" aria-expanded="false">
@@ -81,14 +87,16 @@ const isCurrent = (path?: string) => path && current === href(path);
 
     <div class="hdr__actions">
       {/* Telefon- und WhatsApp-Symbol aus der Kopfzeile entfernt (Jamil #5121–#5124); bleiben im Handy-Menü, in der Handy-Leiste und im Footer */}
+      <Sprachwahl lang={lang} />{/* PC: dezent vor dem Knopf; Handy: im Menü */}
       <a class="btn btn--primary btn--sm hdr__cta" href={ctaHref}>{ctaText}</a>
-      <button class="hdr__iconbtn hdr__burger" type="button" aria-expanded="false" aria-controls="mobileMenu" aria-label="Menü öffnen">
+      <button class="hdr__iconbtn hdr__burger" type="button" aria-expanded="false" aria-controls="mobileMenu" aria-label={en ? UI_EN.menueAuf : 'Menü öffnen'}
+        data-label-auf={en ? UI_EN.menueAuf : 'Menü öffnen'} data-label-zu={en ? UI_EN.menueZu : 'Menü schließen'}>
         <Icon name="menu" size={26} class="hdr__burger-open" />
         <Icon name="close" size={26} class="hdr__burger-close" />
       </button>
     </div>
   </div>
-  <MobileMenu />
+  <MobileMenu lang={lang} />
 </header>
 
 <style>
@@ -231,7 +239,7 @@ const isCurrent = (path?: string) => path && current === href(path);
   burger.addEventListener('click', () => {
     const open = menu?.classList.toggle('open') ?? false;
     burger.setAttribute('aria-expanded', String(open));
-    burger.setAttribute('aria-label', open ? 'Menü schließen' : 'Menü öffnen');
+    burger.setAttribute('aria-label', (open ? burger.dataset.labelZu : burger.dataset.labelAuf) ?? (open ? 'Menü schließen' : 'Menü öffnen')); // Texte je Sprache (data-label-*)
     document.body.style.overflow = open ? 'hidden' : '';
   });
   menu?.addEventListener('click', (e) => {

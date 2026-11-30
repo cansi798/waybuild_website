@@ -1,0 +1,39 @@
+---
+// Abschnitt „Problem“ (AIDA: Aufmerksamkeit) der Leistungs- und Branchenseiten: höchstens drei Karten, je Icon, kurzer Titel und EIN Satz.
+// Branchenseiten geben zusätzlich `wende` mit: unter einer Metallgold-Kante „kippt“ die Karte beim Scrollen zur Lösung
+// (scroll-getrieben, nur wo animation-timeline unterstützt wird; sonst und bei reduzierter Bewegung ruhig im Endzustand).
+import Icon from '../Icon.astro';
+import LsKopf from './LsKopf.astro';
+import type { ProblemKarte } from './typen';
+
+interface Props {
+  karten: ProblemKarte[];
+  kenn?: string;
+  titel?: string;
+}
+const { karten, kenn = 'Ausgangslage', titel = 'Kennen Sie ==das==?' } = Astro.props;
+---
+
+<section class="section sn ls-band ls-problem" aria-labelledby="ls-problem-h">
+  <div class="wrap">
+    <LsKopf id="ls-problem-h" kenn={kenn} titel={titel} />
+    <ul class="ls-probleme">
+      {karten.slice(0, 3).map((k) => (
+        <li class:list={['ls-pkarte', { 'ls-pkarte--wende': k.wende }]}>
+          <span class="ls-siegel ls-siegel--still" aria-hidden="true"><Icon name={k.icon} size={22} /></span>
+          <h3 class="ls-pkarte__titel">{k.titel}</h3>
+          {k.text && <p class="ls-pkarte__text">{k.text}</p>}
+          {k.wende && (
+            <>
+              <span class="ls-pkarte__kante" aria-hidden="true"></span>
+              <p class="ls-pkarte__wende">
+                <span class="ls-pkarte__haken" aria-hidden="true"><Icon name="check" size={18} /></span>
+                <span><span class="sr-only">Mit webgold: </span>{k.wende}</span>
+              </p>
+            </>
+          )}
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>

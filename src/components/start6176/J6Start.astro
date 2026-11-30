@@ -5,20 +5,25 @@ import "../../styles/start-6402.css";
 // Dunkle Abschluss-Box, zwei weiße Karten mit Mini-Formular. Versand GENAU wie das Kontaktformular (src/pages/kontakt.astro):
 // eigenes PHP-Skript (server/anfrage.php), in der Vorschau E-Mail-Programm; Honeypot-Feld „website“, Datenschutz-Häkchen,
 // Erfolg → /danke/, Fehler → Meldung mit E-Mail-Adresse. Betreff je Karte („Gespräch anfragen“ / „Website-Vorschau morgen“).
-// Anker #kontakt-start (bisherige Links + Footer-Regel), #start-gespraech, #start-schnell. Fotos Can + Jamil aus src/assets/bilder/team/.
+// Anker #kontakt-start (bisherige Links + Footer-Regel), #start-gespraech, #start-schnell. (Gründerfotos seit 30.11.2026 entfernt.)
 import { J_START as T } from '../../config/start-6176';
 import { company, phoneTel, whatsappLink } from '../../config/site';
 import Icon from '../Icon.astro';
 import { href } from '../../lib/paths';
-import Bild from '../Bild.astro';
 import SchnellFelder from './SchnellFelder.astro';
 import { FORM_ENDPOINT } from '../../lib/formular';
 const endpoint = FORM_ENDPOINT;
 const G = T.gespraech, S = T.schnell;
 const ds = href('/datenschutz/');
+// 30.11.2026 (Can: „heller, passend zum Logo, edel – eben wie Gold“): Abschluss als helle, edle Bühne (Klammer zum Hero) – Champagner-
+// Verlauf, goldenes „Feierabend-Licht“ geht beim Hereinscrollen auf, Formulare mit Metallgold-Kante (start-6402.css, „edel“).
+// Kunde 30.11.2026: Schnellstart auch ohne bestehende Website (Umschalter „Ich habe noch keine Website“, Anker #start-ohne-website,
+// ?ohne=1). Ohne JS (und mit :has) blendet CSS das Adressfeld aus und die Betriebsfelder ein; die Pflicht prüft das Skript unten.
+const O = S.ohne;
 ---
 
-<section class="section sn js7" id="kontakt-bereich" aria-labelledby="js7-h">
+<section class="section sn js7 js7--edel" id="kontakt-bereich" aria-labelledby="js7-h">
+  <div class="js7-licht" aria-hidden="true"><span class="js7-licht__sonne"></span><span class="js7-licht__horizont"></span></div>
   <div class="wrap">
     <div class="sn-kopf js7__kopf">
       <h2 id="js7-h" class="sn-h2 sn-h2--klein"><Fragment set:html={hl(T.titel)} /></h2>
@@ -53,23 +58,26 @@ const ds = href('/datenschutz/');
         <h3 id="js7-s-h" class="js7-karte__titel">{S.titel}</h3>
         <p class="js7-karte__text">{S.text}</p>
         {/* type=text statt url: „www.webgold.io“ ohne https:// soll gehen; Prüfung im Skript */}
-        <label class="js7-feld"><span>{S.url}*</span><input name="website_url" type="text" inputmode="url" autocomplete="url" placeholder={S.urlBeispiel} required data-art="url" /></label>
+        <label class="js7-feld js7-feld--url"><span>{S.url}*</span><input name="website_url" type="text" inputmode="url" autocomplete="url" placeholder={S.urlBeispiel} required data-art="url" /></label>
+        {/* Kunde 30.11.2026: ohne bestehende Website anfragen. Feldnamen nur a–z/_ (server/anfrage.php), Betreff-Zusatz aus data-betreff-zusatz */}
+        <div class="js7-ohne" id="start-ohne-website" data-ohne data-betreff-zusatz={O.betreff}>
+          <label class="js7-schalter"><input type="checkbox" name="keine_website" value="ja" data-ohne-schalter /><span>{O.schalter}</span></label>
+          <div class="js7-ohne__felder">
+            <label class="js7-feld"><span>{O.firma}*</span><input name="firma" type="text" autocomplete="organization" data-ohne-pflicht data-fehler={O.firmaFehler} /></label>
+            <label class="js7-feld"><span>{O.branche}*</span><input name="branche" type="text" placeholder={O.brancheBeispiel} data-ohne-pflicht data-fehler={O.brancheFehler} /></label>
+            <label class="js7-feld"><span>{O.ort} <small>{S.optional}</small></span><input name="ort" type="text" autocomplete="address-level2" /></label>
+            <label class="js7-feld"><span>{O.wunsch} <small>{S.optional}</small></span><textarea name="wunsch" rows="3" maxlength="800" placeholder={O.wunschBeispiel}></textarea></label>
+          </div>
+        </div>
         <SchnellFelder />
         <button class="btn btn--lg js7-btn" type="submit">{S.knopf}</button>
         <p class="js7-status" role="status" aria-live="polite"></p>
       </form>
     </div>
 
-    <div class="js7-vertrauen">
-      <span class="js7-fotos">
-        <Bild name="team/can-siebert" alt="Can Siebert" widths={[96, 192]} sizes="48px" class="js7-foto" />
-        <Bild name="team/jamil-iqbal" alt="Jamil Iqbal" widths={[96, 192]} sizes="48px" class="js7-foto" />
-      </span>
-      <p>{T.vertrauen}</p>
-    </div>
-    {/* KISS/AIDA 30.11.2026: direkter Abschluss ohne Formular – WhatsApp und Anruf (gleiche Links wie Footer und Handy-Leiste) */}
+    {/* 30.11.2026 (Sichtprüfung): Vertrauenssatz und „Lieber direkt?“ zu EINER Zeile zusammengefasst (Gründerfotos entfallen) */}
     <div class="js7-direkt">
-      <span class="js7-direkt__text">Lieber direkt?</span>
+      <span class="js7-direkt__text">{T.vertrauen}</span>
       <a class="js7-direkt__btn js7-direkt__btn--wa" href={whatsappLink()} target="_blank" rel="noopener"><Icon name="whatsapp" size={20} /> WhatsApp schreiben<span class="sr-only"> (öffnet in neuem Tab)</span></a>
       <a class="js7-direkt__btn" href={`tel:${phoneTel()}`}><Icon name="phone" size={20} /> {company.phone}</a>
     </div>
@@ -93,12 +101,13 @@ const ds = href('/datenschutz/');
   if (vorgabe && grosses && !grosses.value) grosses.value = vorgabe;
   document.querySelectorAll<HTMLFormElement>('form[data-js7]').forEach((form) => {
     const status = form.querySelector<HTMLElement>('.js7-status')!;
-    const felder = [...form.querySelectorAll<HTMLInputElement>('input[required], input[data-art="telefon"]')];
+    const felder = [...form.querySelectorAll<HTMLInputElement>('input[required], input[data-art="telefon"], input[data-ohne-pflicht]')];
     const meldung = (f: HTMLInputElement): string => {
       const v = f.value.trim();
       if (!f.required) return ''; // Telefon ist nur bei WhatsApp/Beides Pflicht
       if (f.dataset.art === 'telefon') return !v ? f.dataset.fehler! : TEL.test(v) ? '' : f.dataset.pruefen!;
       if (f.type === 'checkbox') return f.checked ? '' : 'Bitte stimmen Sie der Datenschutzerklärung zu.';
+      if (!v && f.hasAttribute('data-ohne-pflicht')) return f.dataset.fehler!; // ohne Website: Betrieb + Angebot
       if (!v) return f.name === 'name' ? 'Bitte geben Sie Ihren Namen an.' : f.name === 'website_url' ? 'Bitte geben Sie Ihre Website-Adresse an.' : f.name === 'kontakt' ? 'Bitte geben Sie eine Telefonnummer oder E-Mail-Adresse an.' : 'Bitte geben Sie Ihre E-Mail-Adresse an.';
       if (f.dataset.art === 'kontakt' && !MAIL.test(v) && !TEL.test(v)) return 'Bitte prüfen Sie die Angabe (Telefonnummer oder E-Mail, zum Beispiel name@firma.de).';
       if (f.dataset.art === 'url' && !URL_OK(v)) return 'Bitte prüfen Sie die Adresse (zum Beispiel www.webgold.io).';
@@ -125,6 +134,23 @@ const ds = href('/datenschutz/');
       if (!pflicht) zeige(tel); else if (tel.hasAttribute('aria-invalid')) zeige(tel);
     }));
     felder.forEach((f) => f.addEventListener(f.type === 'checkbox' ? 'change' : 'input', () => { if (f.hasAttribute('aria-invalid')) zeige(f); }));
+    // Kunde 30.11.2026: „Ich habe noch keine Website“ – Adresse nicht mehr Pflicht (und nicht gesendet), dafür Betrieb + Angebot Pflicht
+    const ohne = form.querySelector<HTMLElement>('[data-ohne]');
+    const schalter = ohne?.querySelector<HTMLInputElement>('[data-ohne-schalter]');
+    const urlFeld = form.querySelector<HTMLInputElement>('input[name="website_url"]');
+    if (ohne && schalter && urlFeld) {
+      const setze = () => {
+        const an = schalter.checked;
+        form.classList.toggle('ist-ohne', an);
+        urlFeld.required = !an; urlFeld.disabled = an; if (urlFeld.hasAttribute('aria-invalid')) zeige(urlFeld);
+        ohne.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('.js7-ohne__felder input, .js7-ohne__felder textarea').forEach((f) => {
+          f.disabled = !an;
+          if (f.hasAttribute('data-ohne-pflicht')) { (f as HTMLInputElement).required = an; if (f.hasAttribute('aria-invalid')) zeige(f as HTMLInputElement); }
+        });
+      };
+      schalter.addEventListener('change', setze);
+      setze();
+    }
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
       // Hero-Zeile (Jamil #6927): erst nur die Website-Adresse prüfen, dann klappt der Rest auf; gesendet wird erst im zweiten Schritt
@@ -142,7 +168,7 @@ const ds = href('/datenschutz/');
       if (data.kontakt) { if (MAIL.test(data.kontakt.trim())) data.email = data.kontakt.trim(); else data.telefon = data.kontakt.trim(); }
       if (data.website_url && !/^https?:\/\//i.test(data.website_url.trim())) data.website_url = `https://${data.website_url.trim()}`;
       if (!data.paket) delete data.paket;
-      const betreff = `${form.dataset.betreff}${data.thema ? ` (${data.thema})` : ''}${data.informiert_per ? ` – Info per ${data.informiert_per}` : ''}${data.paket ? ` – Paket: ${data.paket}` : ''}`;
+      const betreff = `${form.dataset.betreff}${data.keine_website ? ` – ${ohne?.dataset.betreffZusatz ?? 'ohne Website'}` : ''}${data.thema ? ` (${data.thema})` : ''}${data.informiert_per ? ` – Info per ${data.informiert_per}` : ''}${data.paket ? ` – Paket: ${data.paket}` : ''}`;
       data.anliegen = betreff;
       const endpoint = form.dataset.endpoint;
       if (!endpoint) {
@@ -171,5 +197,24 @@ const ds = href('/datenschutz/');
         status.textContent = `Das hat leider nicht geklappt. Bitte schreiben Sie uns direkt an ${form.dataset.mailto}.`;
       }
     });
+  });
+  // Kunde 30.11.2026: Anker #start-ohne-website bzw. ?ohne=1 schaltet „Ich habe noch keine Website“ ein und führt zum Formular
+  // (auch beim Klick auf den Link im Hero, der auf derselben Seite nur den Anker ändert).
+  const zumOhne = () => {
+    const box = document.getElementById('start-ohne-website');
+    const s = box?.querySelector<HTMLInputElement>('[data-ohne-schalter]');
+    const form = box?.closest('form');
+    if (!box || !s || !form) return;
+    if (!s.checked) { s.checked = true; s.dispatchEvent(new Event('change')); }
+    const ruhig = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    form.scrollIntoView({ behavior: ruhig ? 'auto' : 'smooth', block: 'start' });
+    const feld = box.querySelector<HTMLInputElement>('input[name="firma"]');
+    setTimeout(() => feld?.focus({ preventScroll: true }), ruhig ? 0 : 650);
+  };
+  if (location.hash === '#start-ohne-website' || new URLSearchParams(location.search).get('ohne') === '1') requestAnimationFrame(zumOhne);
+  addEventListener('hashchange', () => { if (location.hash === '#start-ohne-website') zumOhne(); });
+  document.addEventListener('click', (e) => {
+    const a = (e.target as Element | null)?.closest?.('a[href$="#start-ohne-website"]');
+    if (a && location.hash === '#start-ohne-website') { e.preventDefault(); zumOhne(); } // gleicher Anker: kein hashchange
   });
 </script>

@@ -1,10 +1,19 @@
 ---
-// Seitenkopf der Unterseiten. Seit 20.11.2026 hell wie der Startseiten-Hero (Jamil #6521). Vorher seit 14.11.2026 im Stil des Startseiten-Heros (Jamil Talk qh87y3sj #5892: „Unterseiten im selben Stil
-// wie die Hauptseite“): türkiser Verlauf mit weichen Farbflächen, weiße Schrift, links ausgerichtet. Optional ein Stockfoto (Jamil, Talk qh87y3sj #5362): PC Text links, Foto rechts;
-// Handy Foto unter dem Text. Ohne `foto` bleibt der Kopf wie bisher.
+// Seitenkopf der Unterseiten (30.11.2026, Can: „Farblich heller, passend zum webgold-Logo, edel – eben wie Gold. Websites, die veredelt
+// werden.“; docs/superpowers/specs/2026-11-30-wow-redesign-design.md). Helle, edle Bühne: Champagner-Verlauf, goldenes Licht oben rechts,
+// das sehr langsam treibt, zartes Gold-Linienraster, Schrift Anthrazit, Kennzeile #8A6A00, Marker-Zug im Metallgold-Verlauf, Metallgold-
+// Haarlinie als Horizont. Unten läuft der Kopf weich in Weiß aus (erster Abschnitt danach ist Weiß, global.css) – keine harte Kante.
+// Einblende-Sequenz: Kennzeile → H1 → Marker → Unterzeile → Lead → Knöpfe → Bild (Glanz wischt einmal darüber) → Horizont.
+// Bild rechts (PC) bzw. unter dem Text (Handy): `grafik` = Motion-Grafik (src/components/grafik/MotionGrafik.astro, Motiv-Schlüssel aus
+// config/bilder.ts); `foto` = Stockfoto nur, solange es die Motion-Grafik noch nicht gibt.
 import Foto from './Foto.astro';
 import { hl } from '../lib/hl';
 import type { FotoId } from '../config/bilder';
+
+// Motion-Grafik optional laden (fehlt die Datei, bleibt es beim Foto bzw. ohne Bild)
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+const grafikModule = import.meta.glob<{ default: any }>('./grafik/MotionGrafik.astro', { eager: true });
+const MotionGrafik = grafikModule['./grafik/MotionGrafik.astro']?.default;
 
 interface Props {
   eyebrow: string;
@@ -13,13 +22,20 @@ interface Props {
   /** Unterzeile direkt unter der H1 (vor dem Lead) */
   unter?: string;
   foto?: FotoId;
+  /** Motiv der Motion-Grafik (Schlüssel wie in config/bilder.ts, z. B. 'website', 'wissen', 'blog') */
+  grafik?: string;
+  /** Eigener aria-label-Text der Motion-Grafik (z. B. englisch auf /en/-Seiten, 30.11.2026); sonst Standardtext je Motiv */
+  grafikLabel?: string;
 }
-const { eyebrow, title, lead, foto, unter } = Astro.props;
+const { eyebrow, title, lead, foto, unter, grafik, grafikLabel } = Astro.props;
+const zeigeGrafik = !!(grafik && MotionGrafik);
+const zeigeFoto = !!(foto && !zeigeGrafik);
+const mitBild = zeigeGrafik || zeigeFoto;
 ---
 
 <section class="ph">
   <div class="ph__flaechen" aria-hidden="true"><span></span><span></span><span></span></div>
-  <div class:list={['wrap', { 'ph__raster': foto }]}>
+  <div class:list={['wrap', { 'ph__raster': mitBild }]}>
     <div class="ph__text">
       <span class="eyebrow">{eyebrow}</span>
       <h1 set:html={hl(title)} />{/* ==Wort== = goldener Marker (Jamil #7016, lib/hl.ts) */}
@@ -27,44 +43,115 @@ const { eyebrow, title, lead, foto, unter } = Astro.props;
       {lead && <p class="lead">{lead}</p>}
       <slot />
     </div>
-    {foto && <Foto id={foto} loading="eager" sizes="(min-width: 1200px) 460px, (min-width: 900px) 38vw, calc(100vw - 32px)" class="ph__foto" />}
+    {zeigeGrafik && <div class="ph__grafik"><MotionGrafik motiv={grafik} label={grafikLabel} /></div>}
+    {zeigeFoto && foto && <Foto id={foto} loading="eager" sizes="(min-width: 1200px) 460px, (min-width: 900px) 38vw, calc(100vw - 32px)" class="ph__foto" />}
   </div>
 </section>
 
 <style>
-  /* Seit 20.11.2026 hell wie der Startseiten-Hero (Jamil Talk qh87y3sj #6521: „Passe alle Unterseiten an Design und Stil der Hauptseite an“,
-     Sicherung Tag vor-unterseiten-20261120): Goldstich #FFFEFB mit zartem Gold-Schimmer oben rechts, Schrift Anthrazit, Eyebrow in Text-Gold,
-     feine Goldlinie unter der Eyebrow. Vorher dunkler Verlauf #EFBF04 → #111827 mit treibenden Farbflächen (Markup .ph__flaechen bleibt, ausgeblendet).
-     Einblenden wie im Hero: Überschrift sofort sichtbar (nur 8 px Gleiten), Text und Knöpfe weich nach; reduced-motion = keine Bewegung. */
   .ph {
     position: relative; overflow: hidden; overflow: clip; contain: paint; isolation: isolate; color: #111827;
-    padding-block: clamp(48px, 8vw, 104px) clamp(44px, 6vw, 80px);
-    background: radial-gradient(90% 80% at 90% 0%, rgb(212 175 55 / 10%) 0%, rgb(212 175 55 / 0) 60%), #FFFEFB;
-    border-bottom: 1px solid #F1ECE0;
+    padding-block: clamp(56px, 9vw, 120px) clamp(48px, 7vw, 96px);
+    /* Champagner oben, läuft nach unten weich in Weiß aus (= erster Abschnitt, global.css) */
+    background: linear-gradient(180deg, #FBF6E6 0%, #FDFAF0 55%, #FFFFFF 100%);
   }
-  .ph__flaechen { display: none; }
+  /* Sehr zartes Gold-Linienraster, nur oben rechts sichtbar */
+  .ph::before {
+    content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+    background-image: linear-gradient(rgb(212 175 55 / 13%) 1px, transparent 1px), linear-gradient(90deg, rgb(212 175 55 / 13%) 1px, transparent 1px);
+    background-size: 56px 56px; background-position: right -1px top -1px;
+    -webkit-mask-image: radial-gradient(ellipse 55% 85% at 88% 10%, #000 0%, transparent 70%);
+            mask-image: radial-gradient(ellipse 55% 85% at 88% 10%, #000 0%, transparent 70%);
+  }
+  /* Goldenes Licht */
+  .ph__flaechen { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+  .ph__flaechen span { position: absolute; display: block; border-radius: 50%; filter: blur(56px); }
+  .ph__flaechen span:nth-child(1) {
+    width: min(620px, 80vw); aspect-ratio: 1; top: -38%; right: -10%;
+    background: radial-gradient(closest-side, rgb(255 233 160 / 85%), rgb(239 191 4 / 18%) 55%, rgb(239 191 4 / 0));
+  }
+  .ph__flaechen span:nth-child(2) {
+    width: min(480px, 70vw); aspect-ratio: 1; bottom: -55%; left: -12%;
+    background: radial-gradient(closest-side, rgb(244 233 200 / 90%), rgb(244 233 200 / 0));
+  }
+  .ph__flaechen span:nth-child(3) {
+    width: min(340px, 50vw); aspect-ratio: 1; top: 30%; left: 42%;
+    background: radial-gradient(closest-side, rgb(255 233 160 / 40%), rgb(255 233 160 / 0));
+  }
+  /* Horizont: Metallgold-Haarlinie unten, zieht sich von links auf und verläuft nach rechts */
+  .ph__flaechen::after {
+    content: ''; position: absolute; left: max(16px, (100% - var(--wrap)) / 2); right: 0; bottom: 0; height: 1px; transform-origin: 0 50%;
+    background: linear-gradient(90deg, #B8901C 0%, #EFBF04 22%, #FFE9A0 40%, #D4AF37 60%, rgb(158 122 18 / 0) 100%);
+  }
+
   .ph .wrap { position: relative; }
-  .ph .eyebrow { color: #111827; display: inline-flex; align-items: center; gap: 10px; }
-  .ph .eyebrow::before { content: ''; width: 28px; height: 2px; border-radius: 2px; background: #EFBF04; }
+  .ph__text { min-width: 0; }
+  .ph .eyebrow {
+    display: inline-flex; align-items: center; gap: 10px;
+    color: #8A6A00; text-transform: none; letter-spacing: 0.01em; font-weight: 650; /* 4,7 : 1 auf #FBF6E6; ohne Versalien */
+  }
+  .ph .eyebrow::before { content: ''; width: 28px; height: 2px; border-radius: 2px; background: linear-gradient(90deg, #B8901C, #FFE9A0 50%, #D4AF37); }
   .ph h1 { color: #111827; font-size: clamp(2.2rem, 1.4rem + 3.4vw, 3.8rem); line-height: 1.06; letter-spacing: -0.035em; max-width: 18ch; text-wrap: balance; }
-  .ph .lead { color: #374151; max-width: 56ch; text-wrap: pretty; }
+  /* Marker-Zug im Metallgold: Bild 200 % breit, halb Gold / halb leer; Zeichnen nur über background-position (kein Layout) */
+  .ph h1 :global(mark.hl) {
+    color: inherit; background-color: transparent;
+    background-image: linear-gradient(90deg, #B8901C 0%, #EFBF04 16%, #FFE9A0 25%, #D4AF37 34%, #9E7A12 50%, rgb(158 122 18 / 0) 50%);
+    background-repeat: no-repeat; background-size: 200% 0.12em; background-position: 0% 96%;
+    padding-bottom: 0.04em;
+  }
   /* Jamil #7120/#7126 b: Unterzeile direkt unter der H1, kräftiger als der Lead */
   .ph .ph__unter { margin: 10px 0 0; font-size: var(--fs-lead); font-weight: 700; line-height: 1.4; color: #111827; }
-  .ph :global(a:not(.btn)) { color: #111827; text-decoration-color: #EFBF04; text-underline-offset: 4px; }
-  .ph :global(a:not(.btn):hover) { color: #111827; }
-  .ph :global(.btn) { background: #EFBF04; color: #111827; border-color: #EFBF04; box-shadow: 0 16px 32px -18px rgb(140 109 18 / 60%); }
-  .ph :global(.btn:hover) { background: #EFBF04; border-color: #EFBF04; color: #111827; }
-  .ph :global(.btn--ghost) { background: transparent; border-color: #111827; color: #111827; box-shadow: none; }
-  .ph :global(.btn--ghost:hover) { background: #FBF3D5; border-color: #111827; }
-  .ph :global(:focus-visible) { outline-color: #EFBF04; }
-  .ph__text { min-width: 0; }
+  .ph .lead { color: #475569; max-width: 56ch; text-wrap: pretty; } /* 6,4 : 1 */
+  .ph :global(a:not(.btn)), .ph :global(a:not(.btn):hover) { color: #111827; text-underline-offset: 4px; text-decoration-color: #D4AF37; }
+  /* Knöpfe: Markengold mit Metall-Lichtkante, Schrift Anthrazit (9,6 : 1) */
+  .ph :global(.btn) {
+    background: #EFBF04; color: #111827; border-color: #D4AF37;
+    box-shadow: inset 0 1px 0 rgb(255 233 160 / 90%), 0 18px 36px -20px rgb(140 109 18 / 45%);
+  }
+  .ph :global(.btn:hover) { background: #F5CB1F; border-color: #B8901C; color: #111827; }
+  .ph :global(.btn--ghost) { background: rgb(255 254 251 / 75%); border-color: #D4AF37; color: #111827; box-shadow: none; }
+  .ph :global(.btn--ghost:hover) { background: #FBF6E6; border-color: #B8901C; color: #111827; }
+  .ph :global(:focus-visible) { outline: 3px solid #8A6A00; outline-offset: 3px; }
+
+  /* Bild rechts: feine Goldkante, warmer Schatten, Glanz wischt einmal darüber („Veredelung“) */
   .ph__raster { display: grid; gap: clamp(24px, 4vw, 56px); align-items: center; }
-  .ph__raster :global(.ph__foto) { border-radius: 24px; overflow: hidden; box-shadow: 0 30px 60px -36px rgb(17 24 39 / 35%); }
   @media (min-width: 900px) { .ph__raster { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); } }
+  .ph__raster :global(.ph__foto), .ph__grafik {
+    position: relative; border-radius: 24px; overflow: hidden; overflow: clip;
+    box-shadow: 0 0 0 1px #D4AF37, 0 30px 60px -30px rgb(140 109 18 / 28%);
+  }
+  .ph__grafik { min-width: 0; background: linear-gradient(160deg, #FFFEFB, #FBF6E6); }
+  .ph__raster :global(.ph__foto)::after, .ph__grafik::after {
+    content: ''; position: absolute; inset: 0; pointer-events: none; z-index: 1;
+    background: linear-gradient(110deg, transparent 35%, rgb(255 233 160 / 55%) 50%, transparent 65%);
+    transform: translateX(-120%);
+  }
+
+  /* Sequenz; Licht treibt danach sehr langsam. reduced-motion: global.css schaltet alles ab = ruhiger Endzustand. */
   @media (prefers-reduced-motion: no-preference) {
-    .ph h1 { animation: ph-titel 600ms cubic-bezier(0.22, 1, 0.36, 1) both; }
-    .ph__text > :not(h1), .ph__raster :global(.ph__foto) { animation: ph-ein 1100ms cubic-bezier(0.22, 1, 0.36, 1) 280ms both; }
+    .ph__flaechen span:nth-child(1) { animation: ph-licht-ein 1600ms ease-out both, ph-treiben-a 26s ease-in-out 1600ms infinite alternate; }
+    .ph__flaechen span:nth-child(2) { animation: ph-licht-ein 1800ms ease-out 200ms both, ph-treiben-b 32s ease-in-out 2s infinite alternate; }
+    .ph__flaechen span:nth-child(3) { animation: ph-licht-ein 2000ms ease-out 400ms both, ph-treiben-c 22s ease-in-out 2.4s infinite alternate; }
+    .ph .eyebrow { animation: ph-ein-kurz 700ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+    .ph .eyebrow::before { transform-origin: 0 50%; animation: ph-linie 700ms cubic-bezier(0.22, 1, 0.36, 1) 120ms both; }
+    .ph h1 { animation: ph-titel 800ms cubic-bezier(0.22, 1, 0.36, 1) 60ms both; }
+    .ph h1 :global(mark.hl) { animation: ph-strich 900ms cubic-bezier(0.65, 0, 0.35, 1) 620ms both; }
+    .ph .ph__unter { animation: ph-ein 900ms cubic-bezier(0.22, 1, 0.36, 1) 260ms both; }
+    .ph .lead { animation: ph-ein 900ms cubic-bezier(0.22, 1, 0.36, 1) 400ms both; }
+    .ph__text > :not(.eyebrow, h1, .ph__unter, .lead) { animation: ph-ein 900ms cubic-bezier(0.22, 1, 0.36, 1) 560ms both; }
+    .ph__grafik, .ph__raster :global(.ph__foto) { animation: ph-buehne 1300ms cubic-bezier(0.22, 1, 0.36, 1) 300ms both; }
+    .ph__raster :global(.ph__foto)::after, .ph__grafik::after { animation: ph-glanz 1400ms cubic-bezier(0.65, 0, 0.35, 1) 1300ms both; }
+    .ph__flaechen::after { animation: ph-linie 1600ms cubic-bezier(0.65, 0, 0.35, 1) 700ms both; }
   }
   @keyframes ph-titel { from { transform: translateY(8px); } to { transform: none; } }
   @keyframes ph-ein { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: none; } }
+  @keyframes ph-ein-kurz { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+  @keyframes ph-linie { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+  @keyframes ph-strich { from { background-position: 100% 96%; } to { background-position: 0% 96%; } }
+  @keyframes ph-buehne { from { opacity: 0; transform: translateY(24px) scale(0.97); } to { opacity: 1; transform: none; } }
+  @keyframes ph-glanz { from { transform: translateX(-120%); } to { transform: translateX(120%); } }
+  @keyframes ph-licht-ein { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes ph-treiben-a { from { transform: translate3d(0, 0, 0) scale(1); } to { transform: translate3d(-10%, 12%, 0) scale(1.12); } }
+  @keyframes ph-treiben-b { from { transform: translate3d(0, 0, 0) scale(1.05); } to { transform: translate3d(14%, -10%, 0) scale(0.95); } }
+  @keyframes ph-treiben-c { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(-18%, -8%, 0) scale(1.2); } }
 </style>

@@ -1,0 +1,318 @@
+/* WOW-Hero „Websites, die veredelt werden“ (30.11.2026, docs/superpowers/specs/2026-11-30-wow-redesign-design.md).
+   Klasse .jh--buehne am Hero (J6Hero.astro) + Komponente J6Buehne.astro (.jhb), Schalter ALT_ZEIGEN.heroBuehne in config/start-6176.ts
+   (false = einfacher Text-Hero von vorher, hero-6369.css, html[data-hero-stil='weiss']).
+   Kundenwunsch 30.11.2026 („Farblich heller, passend zum webgold-Logo, edel – eben wie Gold.“ / „Ich will es fertig haben.“):
+   endgültig HELL – Champagner-Verlauf mit goldenem Licht oben rechts, zartes Goldraster, Schrift Anthrazit, Marker im Metallgold-Verlauf,
+   Fenster Elfenbein/Weiß mit Goldkante und Glanz, Karten weiß mit Goldsiegel, warme Schatten.
+   vorher (erste Fassung am selben Tag, ohne Schalter ersetzt): dunkle Bühne #111827 mit cremefarbener Schrift.
+   Regeln: Bewegung nur transform/opacity/filter/clip-path · Grundzustand = ruhiger Endzustand (reduzierte Bewegung, ohne JS, Druck)
+   · feste Seitenverhältnisse (kein Layout-Shift) · Schrift im Hero nur --fs-*, die Miniaturschrift IM Mockup ist Grafik (clamp/cqi)
+   · Kontrast ≥ 4,5 : 1 (Goldschrift auf hell nur #8A6A00, Nebentext #475569).
+   Selektoren mit :root … .jh--buehne.jh--buehne, damit sie die Hero-Stile aus hero-6369.css (html[data-hero-stil='weiss'] .jh.jh …)
+   sicher übertreffen, egal in welcher Reihenfolge die CSS-Dateien geladen werden. */
+
+.jh--buehne, .jhb {
+  --jhb-metall: linear-gradient(135deg, #B8901C 0%, #EFBF04 32%, #FFE9A0 50%, #D4AF37 68%, #9E7A12 100%);
+  --jhb-schatten: 0 30px 60px -30px rgb(140 109 18 / 28%);
+}
+
+/* ---------- 1. Helle, edle Bühne: Fläche, Text, Formular ---------- */
+:root .jh.jh.jh--buehne {
+  color: #111827;
+  background:
+    linear-gradient(rgb(212 175 55 / 5%) 1px, transparent 1px) 0 0 / 64px 64px,
+    linear-gradient(90deg, rgb(212 175 55 / 5%) 1px, transparent 1px) 0 0 / 64px 64px,
+    radial-gradient(55% 60% at 88% 0%, rgb(255 233 160 / 70%) 0%, rgb(255 233 160 / 0) 70%),
+    linear-gradient(180deg, #FFFEFB 0%, #FBF6E6 55%, #F6EDD2 100%);
+  /* vorher (jh--mitte): clamp(72px, 12vw, 152px) oben – jetzt weniger, damit Text + Anfang der Bühne in den ersten Bildschirm passen */
+  padding-block: clamp(36px, 6vw, 88px) clamp(48px, 7vw, 104px);
+  overflow: hidden; overflow: clip; /* clip statt hidden: kein Scroll-Container, sonst greift animation-timeline: view() nicht */
+}
+:root .jh--buehne.jh--buehne .jh__raster { gap: clamp(36px, 5vw, 64px); }
+:root .jh--buehne.jh--buehne .jh__hinweis { color: #8A6A00; font-weight: 700; } /* Goldschrift ≈ 4,7 : 1 auf #FBF6E6 */
+:root .jh--buehne.jh--buehne .jh__titel { color: #111827; letter-spacing: -0.035em; font-weight: 800; }
+:root .jh--buehne.jh--buehne .jh__unter { color: #374151; }
+:root .jh--buehne.jh--buehne .jh__preise { color: #475569; }
+:root .jh--buehne.jh--buehne .jh__preise-punkt { color: #B8901C; }
+/* Hauptknopf: Markengold mit Metall-Lichtkante, Schrift Anthrazit */
+:root .jh--buehne.jh--buehne .jh-btn { background: #EFBF04; border-color: #D4AF37; color: #111827;
+  box-shadow: inset 0 1px 0 rgb(255 233 160 / 95%), inset 0 -1px 0 rgb(158 122 18 / 45%), 0 16px 32px -16px rgb(140 109 18 / 55%); }
+:root .jh--buehne.jh--buehne .jh-btn:focus-visible { outline: 3px solid #111827; outline-offset: 3px; }
+/* Schnellstart auf hell: weißes Feld mit Goldrand (#A8851A ≈ 3,5 : 1 als Feldgrenze), Fokus dunkelgold */
+:root .jh--buehne.jh--buehne .jh-schnell__url { border-color: #A8851A; box-shadow: 0 14px 30px -20px rgb(140 109 18 / 35%); }
+:root .jh--buehne.jh--buehne .jh-schnell__url:focus-visible { outline: 3px solid #8A6A00; outline-offset: 2px; border-color: #8A6A00; }
+:root .jh--buehne.jh--buehne .jh-schnell__knopf { box-shadow: inset 0 1px 0 rgb(255 233 160 / 95%), 0 0 0 1px #D4AF37; }
+:root .jh--buehne.jh--buehne .jh-schnell__knopf:focus-visible { outline: 3px solid #111827; outline-offset: 2px; }
+:root .jh--buehne.jh--buehne .jh-schnell__mehr { color: #111827; } /* aufgeklappte Felder: weiße Karte, Schrift dunkel */
+
+/* Link „Noch keine Website? …“ unter dem Schnellstart (30.11.2026) */
+.jh-ohne { margin: -8px 0 0; font-size: var(--fs-small); line-height: 1.5; }
+.jh-ohne a { color: #111827; font-weight: 600; text-decoration: underline; text-decoration-color: #D4AF37; text-decoration-thickness: 2px; text-underline-offset: 3px; }
+.jh-ohne a:hover { text-decoration-color: currentColor; }
+.jh-ohne a:focus-visible { outline: 3px solid #8A6A00; outline-offset: 3px; border-radius: 4px; }
+.jh--mitte .jh-ohne { text-align: center; }
+
+/* Kopfzeile über der Bühne (Nachbesserung 30.11.2026): deckend Elfenbein statt halbtransparent – kein Grauschleier, kein Goldlicht
+   des Hero-Knopfs, das beim Scrollen durchscheint. Gilt nur, wenn die Bühne auf der Seite ist (diese Datei lädt nur die Startseite).
+   Vorher: rgb(254 252 247 / 80%) mit Weichzeichner (start-farben.css / Header.astro). Header.astro bleibt unverändert. */
+:root:has(.jh--buehne) .hdr.hdr::before { background: #FFFEFB; -webkit-backdrop-filter: none; backdrop-filter: none; }
+
+/* Desktop ab 1100 px (Nachbesserung 30.11.2026): zweispaltig – Text links (linksbündig), Bühne rechts, beides im ersten Bildschirm.
+   Darunter bleibt es einspaltig und mittig. Die H1 passt sich der Spaltenbreite an (zwei Zeilen bleiben):
+   höchstens --fs-display, sonst 8,9 % der Textspalte (Container-Einheit cqi, Spalte = Container). */
+@media (min-width: 1100px) {
+  :root .jh.jh.jh--buehne { padding-block: clamp(40px, 4.5vw, 72px) clamp(48px, 5vw, 88px); }
+  /* Bühnenspalte breiter (Sichtprüfung: Fenster größer); vorher 0.94fr / 1.06fr, Abstand clamp(40px, 4vw, 72px) */
+  :root .jh--buehne.jh--buehne .jh__raster { grid-template-columns: minmax(0, 0.86fr) minmax(0, 1.14fr); justify-items: stretch; align-items: center;
+    gap: clamp(32px, 3vw, 56px); }
+  :root .jh--buehne.jh--buehne .jh__text { container-type: inline-size; max-width: none; margin-inline: 0; justify-items: start; text-align: left; gap: 18px; }
+  :root .jh--buehne.jh--buehne :is(.jh__hinweis, .jh__titel, .jh__unter, .jh__preise) { margin-inline: 0; }
+  :root .jh--buehne.jh--buehne .jh__titel { font-size: min(var(--fs-display), 8.9cqi); }
+  :root .jh--buehne.jh--buehne .jh-knopfe { justify-content: flex-start; }
+  :root .jh--buehne.jh--buehne .jh-schnell__zeile { grid-template-columns: minmax(0, 1fr); } /* Feld über Knopf */
+  :root .jh--buehne.jh--buehne .jh-schnell__knopf { justify-self: start; }
+  :root .jh--buehne.jh--buehne .jh-ohne { text-align: left; }
+  :root .jh--buehne.jh--buehne .jhb { max-width: none; }
+}
+
+/* Kurze Subline nur auf Handys (J_HERO.unterKurz), sonst die lange */
+.jh__unter-kurz { display: none; }
+
+/* Handy unter 640 px (Sichtprüfung 390 × 844: Bühne war nicht im ersten Bildschirm): Der Knopf „Kostenlose Beratung“ entfällt hier
+   (die Sticky-Leiste unten zeigt ihn – StickyBar erkennt den ausgeblendeten Knopf als „vorbei“), H1 zweizeilig etwas kleiner,
+   kurze Subline, straffe Abstände. Die Bühne rückt direkt unter die Subline: .jh__text wird mit display: contents aufgelöst, damit
+   die Bühne per order zwischen Subline und Schnellstart stehen kann. Reihenfolge: Hinweis · H1 · Subline · Bühne · Feld · Link · Preise.
+   vorher: Bühne erst unter der Preiszeile (beim Öffnen nicht sichtbar). */
+@media (max-width: 639px) {
+  :root .jh.jh.jh--buehne { padding-block: 20px 40px; }
+  :root .jh--buehne.jh--buehne .jh__raster { gap: 12px; text-align: center; }
+  :root .jh--buehne.jh--buehne .jh__text { display: contents; }
+  :root .jh--buehne.jh--buehne .jh__titel { font-size: min(var(--fs-display), 8.8vw); }
+  :root .jh--buehne.jh--buehne .jh-knopfe { display: none; }
+  :root .jh--buehne.jh--buehne .jh__unter-lang { display: none; }
+  :root .jh--buehne.jh--buehne .jh__unter-kurz { display: inline; }
+  :root .jh--buehne.jh--buehne .jhb { order: 1; margin-block: 6px 4px; }
+  :root .jh--buehne.jh--buehne :is(.jh-schnell, .jh-ohne, .jh__preise) { order: 2; }
+}
+
+/* ---------- 2. Bühne (.jhb) ---------- */
+.jhb { margin: 0; width: 100%; max-width: 1040px; margin-inline: auto; display: grid; gap: 14px; justify-items: center; }
+.jhb__buehne { position: relative; width: 100%; perspective: 1600px; perspective-origin: 50% 0%; }
+.jhb__hinweis { margin: 0; font-size: var(--fs-small); line-height: 1.4; color: #475569; text-align: center; }
+
+/* Goldenes Licht hinter dem Fenster + Lichtkegel am Boden (warm, weich) */
+.jhb__licht { position: absolute; z-index: 0; inset: 4% 2% -6%; pointer-events: none; border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(255 233 160 / 85%), rgb(239 191 4 / 20%) 58%, rgb(239 191 4 / 0));
+  filter: blur(40px); }
+.jhb__licht::after { content: ''; position: absolute; left: 14%; right: 14%; bottom: -2%; height: 16%; border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(212 175 55 / 34%), rgb(212 175 55 / 0)); }
+
+/* 3D-Neigung: ruhiger Grundzustand leicht geneigt; scroll-getrieben richtet sich das Fenster auf (Abschnitt 4) */
+.jhb__kipp { position: relative; z-index: 1; width: min(100%, 860px); margin-inline: auto; transform-origin: 50% 100%;
+  transform: rotateX(8deg); }
+
+/* Das Browserfenster: Elfenbein mit feiner Metallgold-Kante (Rahmen über border-box-Verlauf), warme Schatten, festes Seitenverhältnis.
+   Inhalt skaliert über Container-Einheiten mit (cqi). */
+.jhb__fenster { position: relative; overflow: hidden; aspect-ratio: 16 / 10; container-type: inline-size; border-radius: 16px;
+  display: grid; grid-template-rows: auto minmax(0, 1fr); color: #111827; border: 1.5px solid transparent;
+  background: linear-gradient(#FFFEFB, #FFFEFB) padding-box, var(--jhb-metall) border-box;
+  box-shadow: var(--jhb-schatten), 0 50px 100px -40px rgb(140 109 18 / 34%), 0 10px 24px -14px rgb(140 109 18 / 22%); }
+/* Folien-Glanz, der einmal über das Glas zieht („Veredelung“) */
+.jhb__fenster::after { content: ''; position: absolute; z-index: 3; inset: -10% auto -10% 0; width: 45%; pointer-events: none;
+  background: linear-gradient(100deg, rgb(255 233 160 / 0) 0%, rgb(255 246 214 / 70%) 50%, rgb(255 233 160 / 0) 100%);
+  transform: translateX(-120%) skewX(-12deg); opacity: 0; }
+
+.jhb__chrom { display: flex; align-items: center; gap: clamp(6px, 1.4cqi, 14px); height: clamp(24px, 4.4cqi, 40px); padding: 0 clamp(8px, 1.6cqi, 16px);
+  background: #FBF6E6; border-bottom: 1px solid #EBDDB2; font-size: clamp(7px, 1.35cqi, 12px); font-weight: 600; color: #475569; }
+.jhb__punkte { display: flex; gap: clamp(3px, 0.6cqi, 6px); }
+.jhb__punkte i { width: clamp(6px, 1cqi, 10px); aspect-ratio: 1; border-radius: 50%; background: #E6D9B4; }
+.jhb__punkte i:first-child { background: var(--jhb-metall); }
+.jhb__tab { padding: 0.35em 1em; border-radius: 8px 8px 0 0; align-self: flex-end; background: #FFFEFB; color: #111827; font-weight: 700; white-space: nowrap; }
+.jhb__adresse { flex: 1; min-width: 0; display: flex; align-items: center; gap: 0.5em; padding: 0.35em 0.9em; border-radius: 999px; background: #FFFEFB;
+  border: 1px solid #EBDDB2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 44%; margin-left: auto; margin-right: auto; }
+.jhb__adresse svg { flex: none; width: 1em; height: 1em; color: #8A6A00; }
+.jhb__adr-stapel { display: grid; min-width: 0; }
+.jhb__adr { grid-area: 1 / 1; overflow: hidden; text-overflow: ellipsis; }
+
+/* Drei Musterbetriebe im selben Feld übereinander; Farbwelt je Betrieb über Variablen (Schrift auf --akz immer --akz-text, ≥ 4,5 : 1) */
+.jhb__seiten { min-height: 0; display: grid; }
+.jhb__seite { position: relative; overflow: hidden; grid-area: 1 / 1; min-height: 0; display: grid; grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: clamp(6px, 2cqi, 20px); padding: clamp(8px, 2cqi, 20px) clamp(10px, 3.6cqi, 36px) clamp(10px, 3cqi, 30px); background: #FFFFFF;
+  --akz: #EFBF04; --akz-text: #111827; --akz-dunkel: #8A6A00; --flaeche: #FBF6E6; }
+.jhb-stil--praxis { --akz: #0F766E; --akz-text: #FFFFFF; --akz-dunkel: #0F766E; --flaeche: #EEF5F3; } /* Weiß auf #0F766E ≈ 5,5 : 1 */
+.jhb-stil--industrie { --akz: #1E3A5F; --akz-text: #FFFFFF; --akz-dunkel: #1E3A5F; --flaeche: #EEF1F6; } /* Weiß auf #1E3A5F ≈ 11 : 1 */
+/* Glanz je Seite – läuft beim Wechsel einmal darüber (Abschnitt 4) */
+.jhb__seite::after { content: ''; position: absolute; inset: -10% auto -10% 0; width: 40%; pointer-events: none;
+  background: linear-gradient(100deg, rgb(255 233 160 / 0) 0%, rgb(255 246 214 / 75%) 50%, rgb(255 233 160 / 0) 100%);
+  transform: translateX(-130%) skewX(-12deg); opacity: 0; }
+/* nur das erste Beispiel ist ohne JS sichtbar (Standbild); der Wechsel steht in Abschnitt 4 */
+.jhb [data-b]:not([data-b="0"]) { opacity: 0; visibility: hidden; }
+.jhb-nav { display: flex; align-items: center; justify-content: space-between; gap: 2cqi; font-size: clamp(7px, 1.45cqi, 13px); }
+.jhb-logo { display: flex; align-items: center; gap: 0.6em; font-weight: 800; letter-spacing: -0.01em; white-space: nowrap; }
+.jhb-logo b { width: 1.6em; aspect-ratio: 1; border-radius: 6px; background: linear-gradient(135deg, #111827 0 50%, var(--akz) 50% 100%); }
+.jhb-menue { display: flex; gap: 2.4cqi; font-weight: 600; color: #475569; }
+.jhb-menue i { font-style: normal; }
+.jhb-burger { display: none; gap: 3px; width: 1.6em; }
+.jhb-burger i { display: block; height: 2px; border-radius: 2px; background: #111827; }
+
+.jhb-held { min-height: 0; display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: clamp(8px, 3cqi, 30px); align-items: stretch; }
+.jhb-held__text { min-width: 0; display: grid; align-content: center; justify-items: start; gap: clamp(4px, 1.4cqi, 14px); }
+.jhb-zeile { font-size: clamp(6.5px, 1.3cqi, 12px); font-weight: 700; color: var(--akz-dunkel); }
+.jhb-titel { font-size: clamp(11px, 4.1cqi, 38px); line-height: 1.05; font-weight: 800; letter-spacing: -0.03em; color: #111827; text-wrap: balance; }
+.jhb-balken { display: grid; gap: clamp(3px, 0.8cqi, 7px); width: 100%; }
+.jhb-balken i { display: block; height: clamp(3px, 0.8cqi, 7px); border-radius: 4px; background: #EEE7D6; }
+.jhb-balken i:first-child { width: 92%; }
+.jhb-balken i:last-child { width: 64%; }
+.jhb-knopf { position: relative; display: inline-flex; align-items: center; padding: 0.75em 1.4em; border-radius: 999px; background: var(--akz); color: var(--akz-text);
+  font-size: clamp(7px, 1.45cqi, 13px); font-weight: 800; white-space: nowrap; box-shadow: 0 8px 18px -10px rgb(140 109 18 / 60%); }
+.jhb-knopf__ring { position: absolute; inset: 0; border-radius: inherit; box-shadow: 0 0 0 2px var(--akz); opacity: 0; text-decoration: none; }
+.jhb-bild { min-height: 0; overflow: hidden; border-radius: clamp(6px, 1.4cqi, 14px); box-shadow: 0 0 0 1px #EBDDB2; }
+.jhb-bild svg { display: block; width: 100%; height: 100%; }
+.jhb-kacheln { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(5px, 1.6cqi, 16px); }
+.jhb-kachel { display: flex; align-items: center; gap: 0.7em; min-width: 0; padding: 0.8em 1em; border-radius: clamp(6px, 1.2cqi, 12px);
+  background: var(--flaeche); font-size: clamp(6.5px, 1.35cqi, 12px); font-weight: 700; white-space: nowrap; overflow: hidden; }
+.jhb-kachel b { flex: none; width: 2em; aspect-ratio: 1; display: grid; place-items: center; border-radius: 50%; background: #FFFFFF; color: var(--akz-dunkel);
+  box-shadow: 0 0 0 1px #EBDDB2; }
+.jhb-kachel svg { width: 1.2em; height: 1.2em; }
+/* schmale Fenster (Handy): Menü als Burger, Titel relativ größer */
+@container (max-width: 520px) {
+  .jhb-menue { display: none; }
+  .jhb-burger { display: grid; }
+  .jhb-titel { font-size: clamp(11px, 5.4cqi, 30px); }
+  .jhb-zeile, .jhb-kachel { font-size: clamp(6.5px, 2.2cqi, 12px); }
+  .jhb-knopf, .jhb-nav { font-size: clamp(7px, 2.5cqi, 13px); }
+  .jhb__chrom { font-size: clamp(7px, 2.3cqi, 12px); }
+  .jhb__tab { display: none; }
+  .jhb__adresse { max-width: none; margin-right: 0; }
+  .jhb-kachel { padding: 0.7em 0.6em; gap: 0.5em; }
+}
+
+/* ---------- 3. Benachrichtigungs-Karten: weiß, feine Goldkante, Goldsiegel-Häkchen, warme Schatten ----------
+   Nachbesserung 30.11.2026 (Sichtprüfung): deutlich kompakter – höchstens 230 px, Titel einzeilig, Schrift im Grafik-Maßstab (clamp),
+   die Karten überlappen das Fenster nur an den Rändern. vorher: 240–320 px breit, Titel --fs-body (dreizeilig), mitten über dem Fenster. */
+.jhb__karten { list-style: none; margin: 0; padding: 0; }
+.jhb-karte__innen { position: relative; overflow: hidden; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 10px;
+  padding: 9px 11px; border-radius: 14px; color: #111827; border: 1px solid transparent;
+  background: linear-gradient(#FFFFFF, #FFFFFF) padding-box, var(--jhb-metall) border-box;
+  box-shadow: var(--jhb-schatten), 0 12px 28px -14px rgb(140 109 18 / 30%); }
+.jhb-karte__innen::after { content: ''; position: absolute; inset: -20% auto -20% 0; width: 45%; pointer-events: none;
+  background: linear-gradient(100deg, rgb(255 233 160 / 0) 0%, rgb(255 240 190 / 80%) 50%, rgb(255 233 160 / 0) 100%);
+  transform: translateX(-130%) skewX(-14deg); opacity: 0; }
+.jhb-karte__ico { position: relative; width: 32px; height: 32px; display: grid; place-items: center; border-radius: 10px; background: #FBF6E6; color: #8A6A00;
+  box-shadow: inset 0 0 0 1px rgb(212 175 55 / 55%); }
+.jhb-karte__ico > svg { width: 18px; height: 18px; }
+.jhb-karte__haken { position: absolute; z-index: 1; right: -4px; bottom: -4px; width: 16px; height: 16px; display: grid; place-items: center; border-radius: 50%;
+  background: var(--jhb-metall); color: #111827; box-shadow: 0 0 0 2px #FFFFFF, 0 3px 8px -2px rgb(140 109 18 / 55%); }
+.jhb-karte__haken svg { width: 10px; height: 10px; }
+.jhb-karte__text { min-width: 0; display: grid; gap: 1px; }
+.jhb-karte__text :is(b, span) { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.jhb-karte__text b { font-size: clamp(12px, 0.95vw, 13.5px); line-height: 1.25; font-weight: 750; letter-spacing: -0.01em; }
+.jhb-karte__text span { font-size: clamp(10.5px, 0.8vw, 11.5px); line-height: 1.3; color: #475569; } /* 7,5 : 1 auf Weiß */
+.jhb-karte__zeit { align-self: start; font-size: clamp(10px, 0.75vw, 11px); font-weight: 600; color: #475569; font-variant-numeric: tabular-nums; }
+
+/* Tablet/Desktop: Fenster etwas schmaler als die Spalte, Karten an den Rändern (rechts oben, links unten, rechts unten) */
+@media (min-width: 640px) {
+  .jhb__kipp { width: 88%; }
+  .jhb__kartenstapel { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+  .jhb__karten { position: absolute; inset: 0; }
+  .jhb-karte { position: absolute; width: clamp(200px, 17vw, 230px); }
+  .jhb-karte--1 { top: -5%; right: -1%; --von: translate(-30%, 45%) scale(0.6); }
+  .jhb-karte--2 { bottom: -4%; left: -1%; --von: translate(30%, -50%) scale(0.6); }
+  .jhb-karte--3 { bottom: 16%; right: -3%; --von: translate(-40%, -10%) scale(0.6); }
+}
+@media (min-width: 1100px) {
+  .jhb__kipp { width: 90%; }
+  .jhb-karte--1 { right: -3%; }
+  .jhb-karte--2 { left: -3%; }
+  .jhb-karte--3 { right: -5%; }
+}
+
+/* Handy (360–639 px): Fenster kompakt (4 : 3), Karten gestapelt, überlappen den unteren Fensterrand – alles im ersten Bildschirm */
+@media (max-width: 639px) {
+  .jhb { gap: 10px; }
+  .jhb__fenster { aspect-ratio: 4 / 3; border-radius: 12px; }
+  .jhb__licht { inset: 0 -6% 20%; filter: blur(28px); }
+  .jhb__kartenstapel { position: relative; z-index: 2; display: grid; margin-top: -16%; padding-inline: 14px; }
+  .jhb__karten { grid-area: 1 / 1; display: grid; gap: 6px; }
+  .jhb-karte--1 { --von: translateY(-40%) scale(0.86); }
+  .jhb-karte--2 { --von: translateY(-70%) scale(0.86); margin-inline: 10px -6px; }
+  .jhb-karte--3 { --von: translateY(-100%) scale(0.86); margin-inline: 2px 4px; }
+  .jhb-karte__text b { font-size: var(--fs-small); font-weight: 800; }
+}
+
+/* ---------- 4. Bewegung: EINE orchestrierte Ladesequenz, danach Ruhe („Veredelung“) ----------
+   Zeiten (ab Laden; mit JS ab Sichtbarwerden der Bühne – Desktop sofort, Handy beim Hinscrollen, J6Buehne.astro):
+   0,20 s  goldenes Licht wächst auf (1,6 s)
+   0,35 s  Fenster steigt aus der Tiefe auf (1,1 s)
+   1,00 s  Kopfzeile der Muster-Website wischt ein · 1,15 s Zeile · 1,25 s Titel · 1,45 s Textbalken (clip-path)
+   1,20 s  Bild öffnet sich von unten · 1,60 s Knopf · 1,70/1,80/1,90 s drei Kacheln
+   2,00 s  Folien-Glanz zieht einmal über das Glas (0,9 s)
+   2,35 s  Klick auf den Knopf (Knopf drückt, Ring)
+   2,55 s  Karte 1 schwebt heraus · 3,45 s Karte 2 · 4,35 s Karte 3; je +0,45 s Goldsiegel-Häkchen, +0,6 s Glanz über die Karte
+   ab 5,6 s nur noch ganz sanftes Schweben der Karten (±4 px, 7 s).
+   Danach (nur mit JS, J6Buehne.astro): ruhiger Wechsel der Beispielbetriebe – erster Wechsel 7,5 s nach Start, dann alle 7,5 s (Zeit zählt nur, solange die Bühne im Bild und der Tab sichtbar ist).
+   Je Wechsel: alte Seite + Karten blenden aus (0,7 s), neue Seite blendet ein (0,9 s, +0,25 s) mit leichtem Zoom und einem Glanz,
+   der Knopf wird „geklickt“, die drei neuen Karten schweben ab 0,9 s im Abstand von 0,65 s heraus. */
+@media (prefers-reduced-motion: no-preference) {
+  .jhb { --e: cubic-bezier(0.16, 1, 0.3, 1); --t-karte: 2.55s; --t-abstand: 0.9s; }
+  .jhb__licht { animation: jhb-licht 1600ms var(--e) 200ms both; }
+  .jhb__fenster { animation: jhb-aufsteigen 1100ms var(--e) 350ms both; }
+  .jhb__fenster::after { animation: jhb-glanz 900ms cubic-bezier(0.45, 0, 0.25, 1) 2000ms both; }
+  .jhb-nav { animation: jhb-wisch 600ms var(--e) 1000ms both; }
+  .jhb-zeile { animation: jhb-wisch 600ms var(--e) 1150ms both; }
+  .jhb-titel { animation: jhb-wisch 750ms var(--e) 1250ms both; }
+  .jhb-balken { animation: jhb-wisch 650ms var(--e) 1450ms both; }
+  .jhb-bild { animation: jhb-bild 900ms var(--e) 1200ms both; }
+  .jhb-knopf { animation: jhb-knopf-ein 500ms cubic-bezier(0.34, 1.56, 0.64, 1) 1600ms both, jhb-druck 420ms ease 2350ms; }
+  .jhb-knopf__ring { animation: jhb-ring 800ms ease-out 2380ms both; }
+  .jhb-kachel { animation: jhb-kachel 520ms var(--e) both; animation-delay: calc(1700ms + var(--k) * 100ms); }
+  .jhb-karte { animation: jhb-karte 950ms cubic-bezier(0.2, 1.1, 0.35, 1) both; animation-delay: calc(var(--t-karte) + var(--n) * var(--t-abstand)); }
+  .jhb-karte__haken { animation: jhb-haken 420ms cubic-bezier(0.34, 1.56, 0.64, 1) both; animation-delay: calc(var(--t-karte) + var(--n) * var(--t-abstand) + 450ms); }
+  .jhb-karte__haken svg { animation: jhb-haken-strich 380ms ease-out both; animation-delay: calc(var(--t-karte) + var(--n) * var(--t-abstand) + 560ms); }
+  .jhb-karte__innen::after { animation: jhb-glanz 900ms cubic-bezier(0.45, 0, 0.25, 1) both; animation-delay: calc(var(--t-karte) + var(--n) * var(--t-abstand) + 600ms); }
+  .jhb-karte__innen { animation: jhb-schweben 7s ease-in-out infinite alternate; animation-delay: calc(5.6s + var(--n) * 0.8s); }
+  /* mit JS: warten, bis die Bühne im Bild ist (gilt nicht für das scroll-getriebene Aufrichten) */
+  .jhb.jhb--warten :not(.jhb__kipp), .jhb.jhb--warten :not(.jhb__kipp)::after { animation-play-state: paused; }
+
+  /* Wechsel der Beispielbetriebe (Klassen setzt nur das Skript, und nur ohne reduzierte Bewegung) */
+  .jhb--wechsel [data-b] { opacity: 0; visibility: hidden; transition: opacity 700ms ease, visibility 0s linear 700ms; }
+  .jhb--wechsel [data-b].ist-aktiv { opacity: 1; visibility: visible; transition: opacity 900ms ease 250ms, visibility 0s; }
+  .jhb--wechsel .jhb__seite.ist-aktiv { animation: jhb-seite-neu 1200ms var(--e) 250ms both; }
+  .jhb--wechsel .jhb__seite.ist-aktiv::after { animation: jhb-glanz-neu 1000ms cubic-bezier(0.45, 0, 0.25, 1) 600ms both; }
+  .jhb--wechsel .jhb__seite.ist-aktiv .jhb-knopf { animation: jhb-druck-neu 420ms ease 700ms; }
+  .jhb--wechsel .jhb__seite.ist-aktiv .jhb-knopf__ring { animation: jhb-ring-neu 800ms ease-out 730ms both; }
+  .jhb--wechsel .jhb__karten.ist-aktiv .jhb-karte { animation: jhb-karte-neu 900ms cubic-bezier(0.2, 1.1, 0.35, 1) both; animation-delay: calc(900ms + var(--n) * 650ms); }
+  .jhb--wechsel .jhb__karten.ist-aktiv .jhb-karte__haken { animation: jhb-haken-neu 420ms cubic-bezier(0.34, 1.56, 0.64, 1) both; animation-delay: calc(1350ms + var(--n) * 650ms); }
+  .jhb--wechsel .jhb__karten.ist-aktiv .jhb-karte__haken svg { animation: jhb-haken-strich-neu 380ms ease-out both; animation-delay: calc(1460ms + var(--n) * 650ms); }
+  .jhb--wechsel .jhb__karten.ist-aktiv .jhb-karte__innen::after { animation: jhb-glanz-neu 900ms cubic-bezier(0.45, 0, 0.25, 1) both; animation-delay: calc(1500ms + var(--n) * 650ms); }
+  .jhb--wechsel .jhb__karten:not(.ist-aktiv) :is(.jhb-karte, .jhb-karte__haken, .jhb-karte__haken svg),
+  .jhb--wechsel .jhb__karten:not(.ist-aktiv) .jhb-karte__innen::after { animation: none; }
+
+  /* Scroll-getrieben: Fenster richtet sich beim Scrollen auf (nur wo unterstützt; sonst bleibt die leichte Neigung stehen) */
+  @supports (animation-timeline: view()) {
+    .jhb__kipp { animation: jhb-aufrichten linear both; animation-timeline: view(); animation-range: cover 8% cover 48%; }
+    /* zweispaltig liegt die Bühne beim Laden schon weiter oben im Bild → späterer Bereich, damit sie sich beim Scrollen sichtbar aufrichtet */
+    @media (min-width: 1100px) { .jhb__kipp { animation-range: cover 30% cover 75%; } }
+  }
+}
+@keyframes jhb-licht { from { opacity: 0; transform: scale(0.6); } to { opacity: 1; transform: none; } }
+@keyframes jhb-aufsteigen { from { opacity: 0; transform: translateY(90px) scale(0.92); } 40% { opacity: 1; } to { opacity: 1; transform: none; } }
+@keyframes jhb-glanz { 0% { opacity: 0; transform: translateX(-120%) skewX(-12deg); } 15% { opacity: 1; } 85% { opacity: 1; } 100% { opacity: 0; transform: translateX(260%) skewX(-12deg); } }
+@keyframes jhb-glanz-neu { 0% { opacity: 0; transform: translateX(-120%) skewX(-12deg); } 15% { opacity: 1; } 85% { opacity: 1; } 100% { opacity: 0; transform: translateX(260%) skewX(-12deg); } }
+@keyframes jhb-wisch { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+@keyframes jhb-bild { from { clip-path: inset(100% 0 0 0 round 14px); opacity: 0.4; } to { clip-path: inset(0 0 0 0 round 0); opacity: 1; } }
+@keyframes jhb-knopf-ein { from { opacity: 0; transform: scale(0.7); } to { opacity: 1; transform: none; } }
+@keyframes jhb-druck { 0%, 100% { transform: none; } 35% { transform: scale(0.92); } }
+@keyframes jhb-druck-neu { 0%, 100% { transform: none; } 35% { transform: scale(0.92); } }
+@keyframes jhb-ring { 0% { opacity: 0.9; transform: scale(1); } 100% { opacity: 0; transform: scale(1.6, 2.1); } }
+@keyframes jhb-ring-neu { 0% { opacity: 0.9; transform: scale(1); } 100% { opacity: 0; transform: scale(1.6, 2.1); } }
+@keyframes jhb-kachel { from { opacity: 0; transform: translateY(40%); } to { opacity: 1; transform: none; } }
+@keyframes jhb-karte { 0% { opacity: 0; transform: var(--von, scale(0.7)); filter: blur(6px); } 45% { opacity: 1; filter: blur(0); } 100% { opacity: 1; transform: none; filter: none; } }
+@keyframes jhb-karte-neu { 0% { opacity: 0; transform: var(--von, scale(0.7)); filter: blur(6px); } 45% { opacity: 1; filter: blur(0); } 100% { opacity: 1; transform: none; filter: none; } }
+@keyframes jhb-haken { from { opacity: 0; transform: scale(0.2); } to { opacity: 1; transform: none; } }
+@keyframes jhb-haken-neu { from { opacity: 0; transform: scale(0.2); } to { opacity: 1; transform: none; } }
+@keyframes jhb-haken-strich { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+@keyframes jhb-haken-strich-neu { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+@keyframes jhb-seite-neu { from { transform: scale(1.02); } to { transform: none; } }
+@keyframes jhb-schweben { from { transform: translateY(0); } to { transform: translateY(-4px); } }
+@keyframes jhb-aufrichten { from { transform: rotateX(22deg) scale(0.96); } to { transform: rotateX(0deg) scale(1); } }

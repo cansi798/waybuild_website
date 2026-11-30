@@ -1,0 +1,25 @@
+---
+// Abschnittskopf der Leistungs- und Branchenseiten (Runde 2, 30.11.2026): kurze Kennzeile ohne Versalien (Gold #8A6A00, ≥ 4,5 : 1)
+// + EINE H2 je Abschnitt, ==Wort== = Marker im Metallgold (lib/hl.ts). Stil: src/styles/leistung-seite.css (.ls-kopf, .ls-kenn, .ls-h2).
+import { hl } from '../../lib/hl';
+
+interface Props {
+  /** id der H2 (für aria-labelledby des Abschnitts) */
+  id: string;
+  kenn: string;
+  titel: string;
+  /** Optional ein Satz unter der H2 */
+  unter?: string;
+  /** zentriert (Übersichten) */
+  mitte?: boolean;
+  /** ohne Abstand nach unten (z. B. im Preis-Kasten) */
+  eng?: boolean;
+}
+const { id, kenn, titel, unter, mitte = false, eng = false } = Astro.props;
+---
+
+<div class:list={['ls-kopf', { 'ls-kopf--mitte': mitte, 'ls-kopf--eng': eng }]}>
+  <p class="ls-kenn">{kenn}</p>
+  <h2 id={id} class="ls-h2" set:html={hl(titel)} />
+  {unter && <p class="ls-unter">{unter}</p>}
+</div>

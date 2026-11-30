@@ -8,6 +8,9 @@ import PageHeader from '../components/PageHeader.astro';
 import BeispielBuehne from '../components/beispiel/BeispielBuehne.astro';
 import { BEISPIEL_SEITE, BEISPIEL_ETIKETT, BEISPIEL_LINK } from '../config/beispiel';
 import '../styles/beispiel-mockup.css';
+import '../styles/seite-rhythmus.css';
+import NaechsterSchritt from '../components/NaechsterSchritt.astro'; // 30.11.2026 Customer Journey: Seite hatte keinen Abschluss
+import { SCHRITT_SATZ } from '../config/naechster-schritt';
 ---
 
 <BaseLayout
@@ -22,6 +25,8 @@ import '../styles/beispiel-mockup.css';
   <section class="bsp-abschnitt" aria-label={BEISPIEL_SEITE.geschichte}>
     <BeispielBuehne />
   </section>
+
+  <NaechsterSchritt satz={SCHRITT_SATZ.beispielFilm} />
 </BaseLayout>
 
 <style>

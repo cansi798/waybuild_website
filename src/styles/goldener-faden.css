@@ -1,0 +1,58 @@
+/* Goldener Faden der Startseite (WOW 30.11.2026, Spec docs/superpowers/specs/2026-11-30-wow-redesign-design.md): eine feine goldene
+   Linie am linken Rand, die sich beim Scrollen durch die Customer Journey zeichnet – sieben Stationen (Problem → Website + Web-App →
+   echtes Projekt → Starten → Erst sehen → Preise → Abschluss). Markup: <div class="faden"> in src/pages/index.astro (aria-hidden).
+   - Jede Station (Punkt) leuchtet auf, sobald die Oberkante ihres Abschnitts die Bildschirmmitte erreicht.
+   - Das Linienstück zum nächsten Punkt füllt sich, während der Abschnitt durch die Bildschirmmitte läuft (scroll-getrieben, view()).
+   - Nur Desktop ≥ 1024 px, nur mit animation-timeline + timeline-scope, nur ohne reduzierte Bewegung – sonst unsichtbar (display: none).
+   - Liegt im Seitenrand (links neben dem Inhalt, pointer-events: none), überdeckt keine Inhalte; nur transform/opacity.
+   Schalter: Element in index.astro entfernen bzw. auskommentieren = Faden weg. */
+.faden { display: none; }
+
+@media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) and (timeline-scope: --a) {
+    body:has(.faden) { timeline-scope: --f0, --f1, --f2, --f3, --f4, --f5, --f6; }
+    #problem { view-timeline: --f0 block; }
+    #leistungen-ueberblick { view-timeline: --f1 block, --j6-loesung block; } /* --j6-loesung: bestehende Zeitleiste von .jl (start-6176.css) behalten */
+    #loesung { view-timeline: --f2 block; }
+    #starten { view-timeline: --f3 block; }
+    #erst-sehen { view-timeline: --f4 block; }
+    #preise-start { view-timeline: --f5 block; }
+    #kontakt-bereich { view-timeline: --f6 block; }
+
+    .faden {
+      --faden-oben: calc(var(--kopf-gesamt, 73px) + 36px);
+      display: block; position: fixed; z-index: 30; pointer-events: none;
+      /* im Rand: bei 1024 px ganz außen (Inhalt beginnt bei 16 px), auf breiten Bildschirmen 36 px links neben dem Inhalt */
+      left: max(5px, calc((100vw - var(--wrap, 1280px)) / 2 - 36px)); width: 10px;
+      top: var(--faden-oben); bottom: 36px;
+      /* erst sichtbar, wenn der Hero verlassen wird (Problem kommt herein) */
+      opacity: 0; animation: faden-ein linear both; animation-timeline: --f0; animation-range: entry 0% entry 60%;
+    }
+    /* Spur (sehr zart) */
+    .faden::before { content: ''; position: absolute; left: 4px; top: 0; bottom: 0; width: 2px; border-radius: 2px; background: rgb(212 175 55 / 16%); }
+
+    /* Linienstücke: Stück n verbindet Punkt n und n+1 (je 1/6 der Höhe) */
+    .faden__stueck { position: absolute; left: 4px; width: 2px; height: calc(100% / 6); top: calc(var(--n) * 100% / 6); border-radius: 2px;
+      background: linear-gradient(180deg, #B8901C 0%, #EFBF04 32%, #FFE9A0 50%, #D4AF37 68%, #9E7A12 100%); box-shadow: 0 0 8px rgb(212 175 55 / 45%); /* Metallgold (Spec „veredelt“) */
+      transform-origin: 50% 0; transform: scaleY(0);
+      animation: faden-zeichnen linear both; animation-range: cover 50vh cover calc(100% - 50vh); }
+
+    /* Stationen: grauer Ring steht, der goldene Kern (i) leuchtet auf (nur opacity/transform) */
+    .faden__punkt { position: absolute; left: 0; width: 10px; height: 10px; margin-top: -5px; top: calc(var(--n) * 100% / 6); border-radius: 50%;
+      background: #FFFEFB; box-shadow: inset 0 0 0 2px rgb(212 175 55 / 45%); }
+    .faden__punkt i { position: absolute; inset: -1px; border-radius: 50%; background: linear-gradient(135deg, #B8901C 0%, #EFBF04 32%, #FFE9A0 50%, #D4AF37 68%, #9E7A12 100%);
+      box-shadow: 0 0 0 4px rgb(212 175 55 / 18%), 0 0 14px 2px rgb(255 233 160 / 60%);
+      opacity: 0; transform: scale(.5); animation: faden-punkt linear both; animation-range: cover calc(50vh - 60px) cover 50vh; }
+
+    .faden > :nth-child(1) { animation-timeline: --f0; } .faden > :nth-child(2) { animation-timeline: --f1; }
+    .faden > :nth-child(3) { animation-timeline: --f2; } .faden > :nth-child(4) { animation-timeline: --f3; }
+    .faden > :nth-child(5) { animation-timeline: --f4; } .faden > :nth-child(6) { animation-timeline: --f5; }
+    .faden > :nth-child(7) i { animation-timeline: --f0; } .faden > :nth-child(8) i { animation-timeline: --f1; }
+    .faden > :nth-child(9) i { animation-timeline: --f2; } .faden > :nth-child(10) i { animation-timeline: --f3; }
+    .faden > :nth-child(11) i { animation-timeline: --f4; } .faden > :nth-child(12) i { animation-timeline: --f5; }
+    .faden > :nth-child(13) i { animation-timeline: --f6; }
+  }
+}
+@keyframes faden-ein { from { opacity: 0; } to { opacity: 1; } }
+@keyframes faden-zeichnen { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+@keyframes faden-punkt { from { opacity: 0; transform: scale(.5); } to { opacity: 1; transform: scale(1.15); } }

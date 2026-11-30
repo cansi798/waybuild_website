@@ -27,4 +27,10 @@ const all = [{ name: 'Start', path: '/' }, ...items];
   .crumbs a { color: var(--ink-soft); text-decoration: none; }
   .crumbs a:hover { color: #111827; text-decoration: underline; }
   .crumbs [aria-current] { color: var(--ink); font-weight: 600; }
+  /* 30.11.2026 (Can: hell und edel): Die Brotkrumen stehen über dem Seitenkopf und gehören zu seiner Champagner-Fläche (#FBF6E6),
+     ohne Trennlinie; Text #475569 (6 : 1), aktuelle Seite Anthrazit, Trenner und Unterstreichung in Gold, Fokus #8A6A00. */
+  :global(body:has(.ph)) .crumbs { background: #FBF6E6; border-bottom-color: transparent; }
+  :global(body:has(.ph)) .crumbs li + li::before { color: #D4AF37; }
+  :global(body:has(.ph)) .crumbs a:hover { color: #111827; text-decoration-color: #D4AF37; }
+  :global(body:has(.ph)) .crumbs :focus-visible { outline: 3px solid #8A6A00; outline-offset: 3px; }
 </style>

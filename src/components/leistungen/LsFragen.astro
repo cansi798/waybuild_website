@@ -1,0 +1,27 @@
+---
+// Abschnitt „Häufige Fragen“ der Leistungs- und Branchenseiten: höchstens vier Fragen als <details> (ohne JS bedienbar).
+// Die FAQPage-JSON-LD baut die Seite selbst aus denselben (höchstens vier) Fragen.
+import Icon from '../Icon.astro';
+import LsKopf from './LsKopf.astro';
+import { href } from '../../lib/paths';
+
+interface Props { fragen: { frage: string; antwort: string }[] }
+const { fragen } = Astro.props;
+---
+
+<section class="section sn ls-band ls-fragen" aria-labelledby="ls-fragen-h">
+  <div class="wrap ls-fragen__raster">
+    <div>
+      <LsKopf id="ls-fragen-h" kenn="Fragen" titel="Häufige ==Fragen==" eng />
+      <p class="ls-fragen__mehr"><a class="sn-link" href={href('/fragen/')}>Alle Fragen ansehen <Icon name="arrow" size={18} /></a></p>
+    </div>
+    <div class="ls-faq">
+      {fragen.slice(0, 4).map((f) => (
+        <details class="ls-faq__item">
+          <summary><h3 class="ls-faq__frage">{f.frage}</h3><span class="ls-faq__zeichen" aria-hidden="true"></span></summary>
+          <p>{f.antwort}</p>
+        </details>
+      ))}
+    </div>
+  </div>
+</section>

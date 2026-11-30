@@ -1,0 +1,47 @@
+---
+// Paketkarten auf Englisch (Startseite /en/ und /en/pricing/): Website-Pakete + Individuelle Software. Preise NUR aus config/pakete-abo.ts,
+// formatiert en-GB (€54.99). Knopf je Karte → /en/contact/?package=<id> (das Kontaktformular wählt das Anliegen vor).
+
+import { href } from '../../lib/paths';
+import { KOMPLETTPAKET as K } from '../../config/pakete-abo';
+import { paketeEn, SOFTWARE_EN, PREISE_EN, eur, EINRICHTUNG_SOFTWARE } from '../../config/i18n/en';
+
+interface Props { /** Kurzfassung ohne „Alles aus …“-Zeile (Startseite) */ kompakt?: boolean }
+const { kompakt = false } = Astro.props;
+const pakete = paketeEn();
+---
+
+<ul class="en-pakete">
+  {pakete.map((p) => (
+    <li class:list={['en-paket reveal', { 'en-paket--tipp': p.empfohlen }]} id={`pk-${p.id}`}>
+      <p class="en-paket__tag">{p.kurz}</p>
+      <h3 class="en-paket__name">{p.name}</h3>
+      <p class="en-paket__preis">
+        <span class="en-paket__betrag">{eur(p.preis)}</span>
+        <span class="en-paket__einheit">net / month, plus VAT</span>
+        <span class="en-paket__zusatz">No setup fee</span>
+      </p>
+      <div class="en-paket__inhalt">
+        {!kompakt && <p class="en-paket__fuer">{p.fuer}</p>}
+        {p.baut && !kompakt && <p class="en-paket__alles">{PREISE_EN.alles(p.baut)}</p>}
+        <ul class="en-haken">{p.liste.map((l) => <li>{l}</li>)}</ul>
+      </div>
+      <a class:list={['btn en-btn', { 'en-btn--hell': !p.empfohlen }]} href={href(`/en/contact/?package=${p.id}`)}>{PREISE_EN.waehlen}</a>
+    </li>
+  ))}
+  <li class="en-paket reveal" id="pk-software">
+    <p class="en-paket__tag">+ On its own or combined</p>
+    <h3 class="en-paket__name">{SOFTWARE_EN.name}</h3>
+    <p class="en-paket__preis">
+      {K.ab && <span class="en-paket__ab">from</span>}
+      <span class="en-paket__betrag">{eur(K.preis)}</span>
+      <span class="en-paket__einheit">net / month, plus VAT</span>
+      <span class="en-paket__zusatz">{EINRICHTUNG_SOFTWARE}</span>
+    </p>
+    <div class="en-paket__inhalt">
+      {!kompakt && <p class="en-paket__fuer">{SOFTWARE_EN.kurz} {SOFTWARE_EN.kombi}</p>}
+      <ul class="en-haken">{SOFTWARE_EN.leistungen.map((l) => <li>{l}</li>)}</ul>
+    </div>
+    <a class="btn en-btn en-btn--hell" href={href('/en/contact/?package=software')}>{PREISE_EN.waehlen}</a>
+  </li>
+</ul>

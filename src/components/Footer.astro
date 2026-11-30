@@ -6,6 +6,8 @@ import { HERO_STIL } from '../config/site';
 import { GRUPPEN } from '../config/leistungen-neu';
 import FooterKontakt from './FooterKontakt.astro';
 import { BEISPIEL_LINK } from '../config/beispiel';
+import type { Sprache } from '../config/i18n';
+import { FOOTER_EN } from '../config/i18n/en';
 
 // thema 'besucherreise' (neue Startseite): ohne Kontaktkopf (der Abschluss der Seite ist der CTA).
 // Seit 14.11.2026 (#5892) auch ausgeblendet auf jeder Seite mit dem neuen Abschluss SnAbschluss (#kontakt-start), per CSS :has(),
@@ -13,8 +15,11 @@ import { BEISPIEL_LINK } from '../config/beispiel';
 // Logo C (Negativ) auf allen Seiten, auch auf der Startseite (Jamil, Talk qh87y3sj #5226/#5227 „überall“).
 // ohneKontaktkopf: Kontakt- und Danke-Seite ohne den Block „Kostenlose Erstberatung … anrufen / WhatsApp“ (Jamil #6038, Audit H7/D2):
 // dort steht der Kontakt schon im Inhalt bzw. die Anfrage ist bereits gesendet.
-interface Props { thema?: 'besucherreise'; ohneKontaktkopf?: boolean }
-const reise = Astro.props.thema === 'besucherreise' || !!Astro.props.ohneKontaktkopf;
+// lang (30.11.2026): 'en' = englische Spalten (config/i18n/en.ts), ohne deutschen Kontaktkopf (EN-Seiten enden mit eigenem nächsten
+// Schritt); Rechtstexte verlinken die deutschen Fassungen mit Hinweis „The German version is legally binding.“ Deutsch unverändert.
+interface Props { thema?: 'besucherreise'; ohneKontaktkopf?: boolean; lang?: Sprache }
+const en = Astro.props.lang === 'en';
+const reise = Astro.props.thema === 'besucherreise' || !!Astro.props.ohneKontaktkopf || en;
 
 const year = new Date().getFullYear();
 ---
@@ -24,14 +29,33 @@ const year = new Date().getFullYear();
   <div class:list={['wrap footer__grid', { 'footer__grid--ohne-kopf': reise }]}>
     <div>
       <Logo variante={HERO_STIL === 'weiss' ? 'positiv' : 'aufgold'} />
-      <p class="footer__claim">{company.slogan}</p>
+      <p class="footer__claim">{en ? FOOTER_EN.claim : company.slogan}</p>
     </div>
+    {en ? (
+      <>
+        <nav aria-label="Footer">
+          <h2 class="footer__h">{FOOTER_EN.leistungen}</h2>
+          <ul>{FOOTER_EN.links.leistungen.map((l) => <li><a href={href(l.path)}>{l.label}</a></li>)}</ul>
+        </nav>
+        <div>
+          <h2 class="footer__h">{FOOTER_EN.unternehmen}</h2>
+          <ul>{FOOTER_EN.links.unternehmen.map((l) => <li><a href={href(l.path)} hreflang={l.path === '/' ? 'de' : undefined}>{l.label}</a></li>)}</ul>
+        </div>
+        <div>
+          <h2 class="footer__h">{FOOTER_EN.recht}</h2>
+          <ul>{FOOTER_EN.links.recht.map((l) => <li><a href={href(l.path)} hreflang="de">{l.label}</a></li>)}</ul>
+          <p class="footer__recht">{FOOTER_EN.rechtHinweis}</p>
+        </div>
+      </>
+    ) : (
+    <>
     <nav aria-label="Footer">
       <h2 class="footer__h">Leistungen</h2>
       <ul>
         {/* Neue Leistungen in vier Gruppen, Altbestand nicht mehr verlinkt (Jamil, Talk qh87y3sj #5274/#5276) */}
         {GRUPPEN.map((g) => <li><a href={href(`/leistungen/#${g.id}`)}>{g.titel}</a></li>)}
         <li><a href={href('/leistungen/')}>Alle Leistungen im Überblick</a></li>
+        <li><a href={href('/branchen/')}>Branchen</a></li>{/* 30.11.2026 Can: Branchenseiten */}
         <li><a href={href('/preise/')}>Preise</a></li>
       </ul>
     </nav>
@@ -63,9 +87,13 @@ const year = new Date().getFullYear();
         <li><a href={href('/agb/')}>AGB</a></li>
       </ul>
     </div>
+    </>
+    )}
   </div>
   <div class="wrap footer__bottom">
-    <small>© {year} {company.name} ist ein Angebot der {company.legalName}. Alle Preise netto zzgl. gesetzl. USt.</small>{/* Jamil #6055 Fr. 22 (vorher „– powered by …“); Impressum unverändert */}
+    {en
+      ? <small>{FOOTER_EN.unten(year, company.name, company.legalName)}</small>
+      : <small>© {year} {company.name} ist ein Angebot der {company.legalName}. Alle Preise netto zzgl. gesetzl. USt.</small>}{/* Jamil #6055 Fr. 22 (vorher „– powered by …“); Impressum unverändert */}
   </div>
 </footer>
 
@@ -95,6 +123,7 @@ const year = new Date().getFullYear();
   @media (min-width: 720px) { .footer__grid { gap: 36px; } }
   @media (min-width: 900px) { .footer__grid { grid-template-columns: repeat(4, 1fr); } }
   .footer__claim { color: #1E293B; margin-top: 16px; max-width: 32ch; }
+  .footer__recht { margin: 10px 0 0; font-size: var(--fs-small); color: inherit; } /* EN: Hinweis zu den deutschen Rechtstexten */
   .footer__h { font-family: var(--font-body); font-size: var(--fs-small); letter-spacing: 0.12em; text-transform: uppercase; color: #1E293B; margin-bottom: 12px; }
   .footer ul { list-style: none; margin: 0; padding: 0; }
   .footer li a { display: inline-block; padding: 6px 0; color: #0F172A; text-decoration: underline; text-decoration-color: rgb(15 23 42 / 35%); text-underline-offset: 4px; }

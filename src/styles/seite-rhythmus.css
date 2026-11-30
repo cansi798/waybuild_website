@@ -1,0 +1,51 @@
+/* Gemeinsamer Abschnittsrhythmus der Unterseiten (KISS-Runde 2, 30.11.2026; Can: „strukturiert, nicht chaotisch“, „heller, edel –
+ * eben wie Gold“; docs/superpowers/specs/2026-11-30-wow-redesign-design.md, Abschnitt „Websites, die veredelt werden“).
+ * Eingebunden von: /preise/, /kontakt/, /ueber-uns/, /warum-wir/, /beispiele/, /fragen/, /wissen/, /blog/, /so-kann-es-laufen/.
+ * Wie Block „C“ in start-6176.css (Startseite):
+ * - ein Abstand für alle Abschnitte (.section), egal ob .sn oder nicht;
+ * - Elfenbein und Champagner im Wechsel, Champagner beginnt und endet weich in Elfenbein (Verlauf statt Farbkante);
+ * - an jeder Abschnittsgrenze eine Metallgold-Haarlinie, die zu den Rändern ausläuft, mit kleinem goldenen Siegel in der Mitte;
+ * - Kennzeile über jeder H2 ohne Versalien, Gold für Schrift auf Hell #8A6A00 (≥ 4,7 : 1 auf #FBF6E6), mit kurzem Metallgold-Strich;
+ * - Marker unter ==Wort== in den H2 im Metallgold.
+ * Zählung wie global.css (nur helle .section direkt in <main>; Seitenkopf .ph und „Nächster Schritt“ .ns zählen nicht).
+ * Spezifität: „html main …“ liegt eine Stufe über den Regeln in global.css. Nur Hintergrund/Linien, keine Bewegung. */
+
+html main > .section { padding-block: clamp(56px, 8vw, 104px); }
+
+html main > :nth-child(odd of .section:not(.section--dark), .sb-film, .bsp-abschnitt) {
+  --band: #FFFEFB; --paper: #FBF6E6; background: #FFFEFB;
+}
+html main > :nth-child(even of .section:not(.section--dark), .sb-film, .bsp-abschnitt) {
+  --band: #FBF6E6; --paper: #FFFFFF;
+  background: linear-gradient(180deg, #FFFEFB 0%, #FBF6E6 16%, #FBF6E6 84%, #FFFEFB 100%);
+}
+
+/* Haarlinie + Siegel an jeder Grenze zwischen zwei Abschnitten */
+html main > :is(.section, .sb-film, .bsp-abschnitt) + :is(.section, .sb-film, .bsp-abschnitt) {
+  position: relative; border-top: 1px solid transparent;
+  border-image: linear-gradient(90deg, rgb(184 144 28 / 0) 10%, #B8901C 30%, #EFBF04 42%, #FFE9A0 50%, #D4AF37 58%, #9E7A12 70%, rgb(158 122 18 / 0) 90%) 1;
+}
+html main > :is(.section, .sb-film, .bsp-abschnitt) + :is(.section, .sb-film, .bsp-abschnitt)::after {
+  content: ''; position: absolute; left: 50%; top: -1px; z-index: 1; width: 9px; height: 9px; pointer-events: none;
+  transform: translate(-50%, -50%) rotate(45deg);
+  background: linear-gradient(135deg, #B8901C 0%, #EFBF04 32%, #FFE9A0 50%, #D4AF37 68%, #9E7A12 100%); box-shadow: 0 0 0 5px #FFFEFB;
+}
+
+/* Kennzeile: ohne Versalien, Gold-Schrift, kurzer Metallgold-Strich davor */
+html main > .section :is(.sn-kenn, .eyebrow) {
+  display: inline-flex; align-items: center; gap: 10px; color: #8A6A00; font-weight: 650; letter-spacing: 0.01em; text-transform: none;
+}
+html main > .section :is(.sn-kenn, .eyebrow)::before {
+  content: ''; flex: none; width: 24px; height: 2px; border-radius: 2px; background: linear-gradient(90deg, #B8901C, #FFE9A0 50%, #D4AF37);
+}
+
+/* Marker in den Abschnitts-H2 im Metallgold (wie Seitenkopf und Startseite) */
+html main > .section .sn-h2 mark.hl {
+  color: inherit; background-color: transparent;
+  background-image: linear-gradient(90deg, #B8901C 0%, #EFBF04 32%, #FFE9A0 50%, #D4AF37 68%, #9E7A12 100%);
+  background-repeat: no-repeat; background-size: 100% 0.13em; background-position: 0 94%; padding-bottom: 0.04em;
+  -webkit-box-decoration-break: clone; box-decoration-break: clone;
+}
+
+/* Karten warm statt grau (Spec „veredelt“) */
+html main > .section { --sn-schatten: 0 30px 60px -30px rgb(140 109 18 / 28%); }

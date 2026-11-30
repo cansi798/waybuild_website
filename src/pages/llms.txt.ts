@@ -14,6 +14,7 @@ import { VERGLEICH_START } from '../config/start-vergleich';
 import { START_ABLAUF_KURZ } from '../config/start-ablauf';
 import { SEITEN_MAX } from '../config/pakete-abo';
 import { SICHTBARKEIT, PANELS } from '../config/sichtbarkeit';
+import { BRANCHEN } from '../config/branchen'; // Branchenseiten (Can, 30.11.2026)
 
 export const GET: APIRoute = async ({ site }) => {
   const artikel = await getCollection('ratgeber');
@@ -30,9 +31,11 @@ export const GET: APIRoute = async ({ site }) => {
   const lines = [
     `# ${company.name} – ein Angebot der ${company.legalName}`, // Jamil #6055 Fr. 22
     '',
-    `> ${company.name} aus ${company.city} (bei Hamburg) erstellt und betreut Websites für kleine und mittlere Unternehmen (nur B2B) als Website-Abo, auf Wunsch mit Web-App: in drei Paketen (${PAKETE.map((p) => p.name).join(', ')} und ${KOMPLETTPAKET.name}, kombinierbar oder einzeln) ab ${formatEuro(aboPreisAb())} im Monat netto zzgl. MwSt., ohne Einrichtungskosten, mit bis zu ${SEITEN_MAX} Seiten. Langfristig baut ${company.name} daraus digitale Unternehmensplattformen. Leitsatz: ${company.slogan}`,
+    `> ${company.name} aus ${company.city} (bei Hamburg) erstellt und betreut Websites für kleine und mittlere Unternehmen (nur B2B) als Website-Abo, auf Wunsch mit Web-App: in drei Paketen (${PAKETE.map((p) => p.name).join(', ')} und ${KOMPLETTPAKET.name}, kombinierbar oder einzeln) ab ${formatEuro(aboPreisAb())} im Monat netto zzgl. MwSt., Websites ohne Einrichtungskosten, mit bis zu ${SEITEN_MAX} Seiten. Langfristig baut ${company.name} daraus digitale Unternehmensplattformen. Leitsatz: ${company.slogan}`,
     '',
     PREIS_HINWEIS,
+    '',
+    `English version: ${url('/en/')}`, // Mehrsprachigkeit (30.11.2026, Can)
     '',
     // Startseite (Loop 22.11.2026, MKT-003): aktuelle Abschnitte nach Jamil #6176–#6518, Texte wörtlich aus config/start-6176.ts.
     // Vorher standen hier Kundenreise, „Umsetzung“, „Ganz entspannt“ und Vorgehen der früheren Startseite (nicht mehr sichtbar).
@@ -49,7 +52,7 @@ export const GET: APIRoute = async ({ site }) => {
     `- Leitsatz: ${CLAIM}`,
     '',
     `## Das Angebot: ${WAAS.name}`,
-    `${WAAS.claim} Drei Pakete ohne Einrichtungskosten: zwei Website-Pakete und das ${KOMPLETTPAKET.name}; Logo, Geschäftspapiere, Visitenkarten und E-Mail-Signatur sind einmalig dazubuchbar. ${OFFER}`,
+    `${WAAS.claim} Drei Pakete: zwei Website-Pakete ohne Einrichtungskosten und das ${KOMPLETTPAKET.name} (zzgl. einmaliger Einrichtung ab ${formatEuro(KOMPLETTPAKET.einrichtung)} netto); Logo, Geschäftspapiere, Visitenkarten und E-Mail-Signatur sind einmalig dazubuchbar. ${OFFER}`,
     `- In allen Paketen: ${IN_ALLEN.join(', ')}.`,
     `- Geschäftsmodell: ${MODELL.join(', ')}.`,
     ...PAKETE.map((p) => `- Paket ${p.name}: ${formatEuro(p.preis)} pro Monat netto zzgl. MwSt. (${formatEuro(brutto(p.preis))} inkl. MwSt.). ${p.kurz}. ${p.features.join(', ')}.`),
@@ -82,6 +85,8 @@ export const GET: APIRoute = async ({ site }) => {
     '## Seiten',
     `- [Startseite](${url('/')})`,
     `- [Leistungen](${url('/leistungen/')}): alle Leistungen in vier Gruppen (${gruppen.map((g) => g.titel).join(', ')})`,
+    `- [Branchen](${url('/branchen/')}): Website-Abo je Branche`,
+    ...BRANCHEN.map((b) => `  - [Website für ${b.fuer}](${url(`/branchen/${b.slug}/`)}): ${b.kurz}`),
     `- [Beispiele](${url('/beispiele/')}): echte Projekte unserer Kunden, Bereich Websites`,
     `- [Preise](${url('/preise/')}): ${PAKETE.map((p) => `${p.name} ${formatEuro(p.preis)}`).join(' / ')} pro Monat, netto zzgl. MwSt., optional ${komplettZeile()}`,
     `- [Warum webgold](${url('/warum-wir/')}): Vergleich der Anbieter-Typen ${VERGLEICH_START.spalten.map((sp) => sp.lang + (sp.zusatz ? ' ' + sp.zusatz : '')).join(', ')}`,

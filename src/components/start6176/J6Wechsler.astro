@@ -11,6 +11,8 @@ import "../../styles/mass-6379.css";
 // Seit Jamil #6384/#6385 (19.11.2026): statt der Mockups echte Bildschirmfotos von Bauwelt Handwerk (Kalkulator der Website,
 // Auftragsübersicht und Kundenportal aus dem CRM, nur Testdaten) – optimiert über <Bild> (AVIF/WebP, feste Maße, lazy).
 // Die Musterfirma-Mockups bleiben über ALT_ZEIGEN.musterfirmaMockupsAlt abrufbar.
+// WOW 30.11.2026: EIN Motion-Moment – das echte Bildschirmfoto wird wie beim Scannen von links nach rechts enthüllt (clip-path,
+// goldene Linie), beim ersten Sichtbarwerden und bei jedem Tab-Wechsel. Texte unverändert („So sieht das in echt aus“ ist schon kurz und konkret).
 import { J_MASS as T, J_BAUKASTEN as K, ALT_ZEIGEN, KISS } from '../../config/start-6176';
 import Icon from '../Icon.astro';
 // Seit Jamil #6424: statt der Box unter dem Wechsler ein kleiner Hinweis im Wechsler (Desktop unter den Tabs, Handy unter dem Mockup)
@@ -210,6 +212,17 @@ const BW = T.bauwelt;
     addEventListener('resize', mitte, { passive: true });
     document.fonts?.ready.then(mitte);
     wurzel.addEventListener('focusin', stopp, { once: true });
+    // 30.11.2026 (Sichtprüfung: leerer Kasten bei reduzierter Bewegung): Das Foto des ersten Tabs ist „lazy“ und lud erst beim
+    // Hinscrollen. Nach dem Laden der Seite (im Leerlauf) wird es vorgeladen, damit nie ein leerer Kasten zu sehen ist.
+    const vorladen = () => wurzel.querySelectorAll<HTMLImageElement>('.jm-panel img[loading="lazy"]').forEach((img) => { img.loading = 'eager'; });
+    const leerlauf = (f: () => void) => ('requestIdleCallback' in window ? requestIdleCallback(f, { timeout: 3000 }) : setTimeout(f, 1500));
+    if (document.readyState === 'complete') leerlauf(vorladen); else addEventListener('load', () => leerlauf(vorladen), { once: true });
+    // WOW 30.11.2026: Bildschirmfoto „enthüllt“ sich (clip-path + goldene Abtastlinie, mass-6379.css), sobald der Wechsler ins Bild kommt
+    // und bei jedem Tab-Wechsel. Ohne JS/IntersectionObserver oder mit reduzierter Bewegung: Bild steht sofort da.
+    if (!ruhig && 'IntersectionObserver' in window) {
+      const sicht = new IntersectionObserver(([e]) => { if (e.isIntersecting) { wurzel.classList.add('jm--sicht'); sicht.disconnect(); } }, { threshold: 0.35 });
+      sicht.observe(wurzel);
+    }
     if (!ruhig && 'IntersectionObserver' in window) {
       new IntersectionObserver(([e]) => {
         if (benutzt) return;

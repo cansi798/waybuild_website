@@ -21,7 +21,7 @@ import { SHOW_HINTS } from '../../config/site';
 interface Props { nurProjekte?: boolean }
 const { nurProjekte = false } = Astro.props;
 const refs = T.auswahl.map((name) => REFERENZEN.liste.find((r) => r.name === name)).filter((r): r is NonNullable<typeof r> => !!r && !!r.bild);
-const TEAM_ZEIGEN = SHOW_HINTS && IS_PREVIEW;
+const TEAM_ZEIGEN = false; // Fotos von Can und Jamil entfernt (Can, 30.11.2026); vorher SHOW_HINTS && IS_PREVIEW
 ---
 
 <section class="section sn sn-beweis" id="referenzen" aria-labelledby="sn-beweis-h">

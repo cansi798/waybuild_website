@@ -3,16 +3,22 @@
 // „Web-App“. Je Karte: kurz was es ist, die wichtigsten Vorteile samt gelöstem Problem, ein Weiterführungs-Link.
 // Bei der Web-App wird die Anbindung an bestehende Systeme (DATEV, Lexware, sevDesk u.v.m.) als Chip-Reihe gezeigt.
 // Marketing/Customer-Journey-Rahmen: Website bringt Anfragen, Web-App verarbeitet sie – beides aus einer Hand.
+// WOW 30.11.2026: Überschrift als Gefühl (mehr Anfragen, mehr Feierabend) und EIN Motion-Moment: Die beiden Karten docken beim
+// Hereinscrollen aneinander an, in der Fuge zeichnet sich eine goldene Naht, auf der eine „Anfrage“ (Lichtpunkt) von oben nach unten
+// läuft – Website und Web-App als EIN System (Spec „Der goldene Moment“). Scroll-getrieben, nur ab 760 px und nur mit animation-timeline;
+// sonst stehen die Karten ruhig nebeneinander (Grundform unverändert).
 import Icon from '../Icon.astro';
 import { href } from '../../lib/paths';
+import { hl } from '../../lib/hl';
 
 const karten = [
   {
     id: 'website',
     icon: 'layout' as const,
     marke: 'Website',
-    einzeiler: 'Ihr professioneller Auftritt im Netz.',
+    einzeiler: 'Ein Auftritt, auf den Sie stolz sind.', // WOW 30.11.2026 (vorher: 'Ihr professioneller Auftritt im Netz.')
     wasEsIst: 'Damit Kunden Sie finden – und aus Besuchern Anfragen werden.', // KISS 30.11.2026
+    fluss: ['Google', 'Ihre Website', 'Anfrage'], // 30.11.2026: als Chips statt Satz
     vorteile: [
       'Gefunden werden – bei Google und auf dem Handy',
       'Anfragen kommen geordnet an',
@@ -25,8 +31,9 @@ const karten = [
     id: 'webapp',
     icon: 'code' as const,
     marke: 'Web-App',
-    einzeiler: 'Individuelle Software, die im Browser läuft.',
+    einzeiler: 'Software, die so arbeitet wie Sie.', // WOW 30.11.2026 (vorher: 'Individuelle Software, die im Browser läuft.')
     wasEsIst: 'Ihre eigene Software im Browser – auf PC, Tablet und Handy, ohne Installation.', // KISS 30.11.2026
+    fluss: ['Anfrage', 'Auftrag', 'Rechnung'], // die Anfrage aus der Website-Karte läuft hier weiter (ein System)
     vorteile: [
       'Genau Ihre Abläufe, kein Ballast',
       'Alles an einem Ort statt in vielen Tools',
@@ -42,11 +49,13 @@ const karten = [
 <section class="section sn jl" id="leistungen-ueberblick" aria-labelledby="jl-h">
   <div class="wrap">
     <div class="sn-kopf jl__kopf">
-      <h2 id="jl-h" class="sn-h2 sn-h2--klein">Website und Web-App – beides aus einer Hand</h2>
+      {/* WOW 30.11.2026 (vorher: „Website und Web-App – beides aus einer Hand“) */}
+      <h2 id="jl-h" class="sn-h2 sn-h2--klein"><Fragment set:html={hl('Mehr Anfragen. ==Mehr Feierabend.==')} /></h2>
       <p class="sn-lead">Die Website bringt Anfragen. Die Web-App erledigt den Rest.</p>
     </div>
 
     <div class="jl__karten">
+      <span class="jl__naht" aria-hidden="true"><span class="jl__anfrage"></span></span>
       {karten.map((k) => (
         <article class="jl-karte" data-leistung={k.id}>
           <div class="jl-karte__kopf">
@@ -57,7 +66,10 @@ const karten = [
             </div>
           </div>
 
-          <p class="jl-karte__was">{k.wasEsIst}</p>
+          {/* 30.11.2026 (Can: „mehr Grafik statt Text“): kleiner Ablauf in Chips statt des Satzes `wasEsIst` */}
+          <ol class="jl-fluss" aria-label={`Ablauf: ${k.fluss.join(', dann ')}`}>
+            {k.fluss.map((f, i) => <li class:list={['jl-fluss__schritt', { 'jl-fluss__schritt--ziel': i === k.fluss.length - 1 }]}>{f}</li>)}
+          </ol>
 
           <ul class="jl-karte__vorteile">
             {k.vorteile.map((v) => (
@@ -117,4 +129,39 @@ const karten = [
   .jl-karte__link { margin-top: auto; align-self: start; display: inline-flex; align-items: center; gap: 7px;
     font-weight: 700; color: #111827; text-decoration: underline; text-decoration-color: #EFBF04; text-underline-offset: 4px; }
   .jl-karte__link:hover { text-decoration-color: #111827; }
+
+  /* 30.11.2026: Ablauf-Chips (Grafik statt Satz). Verbinder = Metallgold-Haarlinie mit Punkt, Ziel-Chip goldgerahmt. Bricht am Handy um. */
+  .jl-fluss { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 0; }
+  .jl-fluss__schritt { display: inline-flex; align-items: center; padding: 6px 13px; border-radius: 999px; background: #FBF6E6;
+    border: 1px solid #EADBA6; font-weight: 700; font-size: var(--fs-small); color: #111827; }
+  .jl-fluss__schritt { position: relative; }
+  .jl-fluss__schritt + .jl-fluss__schritt { margin-left: 26px; }
+  .jl-fluss__schritt + .jl-fluss__schritt::before { content: ''; position: absolute; left: -22px; top: 50%; width: 18px; height: 2px; margin-top: -1px;
+    border-radius: 2px; background: linear-gradient(90deg, #B8901C, #EFBF04 32%, #FFE9A0 50%, #D4AF37 68%, #9E7A12); }
+  .jl-fluss__schritt--ziel { background: #FFFFFF; border: 1px solid transparent;
+    background: linear-gradient(#FFFFFF, #FFFFFF) padding-box, linear-gradient(135deg, #B8901C, #EFBF04 32%, #FFE9A0 50%, #D4AF37 68%, #9E7A12) border-box; }
+
+  /* WOW 30.11.2026: Andocken + goldene Naht (nur transform/opacity, scroll-getrieben). Die Naht liegt absolut in der Fuge (20 px),
+     belegt keine Rasterzelle und überdeckt keine Inhalte. overflow-x: clip verhindert waagrechtes Scrollen durch das Verschieben. */
+  .jl { overflow-x: clip; }
+  .jl__karten { position: relative; }
+  .jl__naht { display: none; }
+  @media (min-width: 760px) and (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      .jl__karten { view-timeline: --jl-karten block; }
+      .jl__naht { display: block; position: absolute; left: 50%; top: 24px; bottom: 24px; width: 2px; margin-left: -1px; z-index: 1; pointer-events: none;
+        border-radius: 2px; background: linear-gradient(180deg, rgb(184 144 28 / 0), #B8901C 10%, #EFBF04 30%, #FFE9A0 50%, #D4AF37 70%, #9E7A12 90%, rgb(158 122 18 / 0)); /* Metallgold */
+        transform-origin: 50% 0; animation: jl-naht linear both; animation-timeline: --jl-karten; animation-range: entry 30% cover 34%; }
+      .jl__anfrage { position: absolute; left: 50%; top: 0; width: 100%; height: 100%; }
+      .jl__anfrage::before { content: ''; position: absolute; left: 0; top: 0; width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%;
+        background: radial-gradient(circle at 35% 35%, #FFF6D6, #FFE9A0 35%, #D4AF37 75%, #9E7A12); box-shadow: 0 0 0 4px rgb(212 175 55 / 22%), 0 0 18px 4px rgb(255 233 160 / 75%); }
+      .jl__anfrage { animation: jl-anfrage linear both; animation-timeline: --jl-karten; animation-range: cover 36% cover 72%; }
+      .jl-karte { animation: jl-links linear both; animation-timeline: --jl-karten; animation-range: entry 10% cover 42%; }
+      .jl-karte[data-leistung='webapp'] { animation-name: jl-rechts; }
+    }
+  }
+  @keyframes jl-naht { from { transform: scaleY(0); opacity: 0; } to { transform: scaleY(1); opacity: 1; } }
+  @keyframes jl-anfrage { 0% { transform: translateY(0); opacity: 0; } 12%, 88% { opacity: 1; } 100% { transform: translateY(100%); opacity: 0; } }
+  @keyframes jl-links { from { translate: -36px 0; opacity: 0.4; } to { translate: 0 0; opacity: 1; } }
+  @keyframes jl-rechts { from { translate: 36px 0; opacity: 0.4; } to { translate: 0 0; opacity: 1; } }
 </style>

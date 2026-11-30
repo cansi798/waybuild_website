@@ -1,0 +1,65 @@
+---
+// /branchen/ – Übersicht der Branchenseiten (Can, 30.11.2026: „Füg extra Seiten mit den meisten Potenzialen in den Branchen für
+// Website-Abos.“). Daten: src/config/branchen.ts. Die alten Branchenseiten /website-fuer/* bleiben Weiterleitungen auf /leistungen/ (Jamil #5322).
+// Runde 2 (30.11.2026): gleiche Optik wie /leistungen/ (Bausteine src/components/leistungen/, Stil src/styles/leistung-seite.css):
+// Seitenkopf → Kachelraster (Goldsiegel, Name, eine Zeile) + Zeile „Ihre Branche ist nicht dabei?“ → nächster Schritt.
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import Icon from '../../components/Icon.astro';
+import NaechsterSchritt from '../../components/NaechsterSchritt.astro';
+import LsKopf from '../../components/leistungen/LsKopf.astro';
+import LsNavKacheln from '../../components/leistungen/LsNavKacheln.astro';
+import { SCHRITT_KNOPF } from '../../config/naechster-schritt';
+import { BRANCHEN, BRANCHEN_SEITE as S } from '../../config/branchen';
+import { aboPreisAb, euro } from '../../config/pakete-abo';
+import { ohneHl } from '../../lib/hl';
+import { href, absolute } from '../../lib/paths';
+import '../../styles/start-neu.css';
+import '../../styles/seite-rhythmus.css'; // gemeinsamer Abschnittsrhythmus aller Unterseiten
+import '../../styles/leistung-seite.css';
+
+const pfad = '/branchen/';
+const schema = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    '@id': `${absolute(pfad, Astro.site)}#webpage`,
+    url: absolute(pfad, Astro.site),
+    name: ohneHl(S.h1),
+    description: S.description,
+    inLanguage: 'de-DE',
+    isPartOf: { '@id': `${absolute('/', Astro.site)}#website` },
+    about: { '@id': `${absolute('/', Astro.site)}#organization` },
+    mainEntity: {
+      '@type': 'ItemList',
+      itemListElement: BRANCHEN.map((b, i) => ({ '@type': 'ListItem', position: i + 1, name: `Website für ${b.fuer}`, url: absolute(`/branchen/${b.slug}/`, Astro.site) })),
+    },
+  },
+];
+---
+
+<BaseLayout title={S.seoTitle} description={S.description} schema={schema} breadcrumb={[{ name: 'Branchen', path: pfad }]}>
+  <PageHeader eyebrow={S.eyebrow} title={S.h1} unter={S.unter} lead={S.lead} grafik="branchen">
+    <div class="ls-kopf__knopf ls-kopf__knopf--kurz">{/* Runde 3: mobil Grafik vor den Knöpfen, Lead ausgeblendet (leistung-seite.css) */}
+      <a class="btn btn--lg" href={href('/kontakt/')}>{SCHRITT_KNOPF}</a>
+      <a class="ls-kopf__preis" href={href('/preise/')}>ab {euro(aboPreisAb())} netto im Monat</a>
+    </div>
+  </PageHeader>
+
+  <section class="section sn ls-band" aria-labelledby="ls-branchen-h">
+    <div class="wrap">
+      <LsKopf id="ls-branchen-h" kenn="Branchen" titel="Wählen Sie ==Ihre Branche==" />
+      <LsNavKacheln kacheln={BRANCHEN.map((b) => ({ href: href(`/branchen/${b.slug}/`), icon: b.icon, name: b.name, kurz: b.kurz }))} />
+      <div class="ls-plus">
+        <span class="ls-siegel" aria-hidden="true"><Icon name="frage" size={22} /></span>
+        <div>
+          <p class="ls-plus__titel">{S.fehlt}</p>
+          <p class="ls-hinweis">{S.fehltText}</p>
+        </div>
+        <a class="sn-link" href={href('/kontakt/')}>Erzählen Sie uns davon <Icon name="arrow" size={18} /></a>
+      </div>
+    </div>
+  </section>
+
+  <NaechsterSchritt satz={S.schritt} />
+</BaseLayout>

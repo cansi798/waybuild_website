@@ -1,0 +1,50 @@
+---
+// /en/thanks/ – englische Danke-Seite (30.11.2026, Mehrsprachigkeit; Entsprechung von /danke/). Abschluss der Customer Journey:
+// Bestätigung → nächste Schritte → Vorbereitung (optional) → Links. noindex wie Deutsch. ?name= setzt den Vornamen (nur als Text).
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Icon from '../../components/Icon.astro';
+import { href } from '../../lib/paths';
+import { company } from '../../config/site';
+import { DANKE_EN as T } from '../../config/i18n/en';
+import '../../styles/start-neu.css';
+import '../../components/en/en.css';
+---
+
+<BaseLayout lang="en" title={T.seoTitel} description={T.seoText} noindex hideMobileCta ohneKontaktkopf>
+  <section class="section sn en en-danke">
+    <div class="wrap">
+      <span class="en-danke__haken" aria-hidden="true"><Icon name="check" size={40} /></span>
+      <h1>{T.titel[0]}<span data-name></span>{T.titel[1]}<mark class="hl">{T.titel[2]}</mark>{T.titel[3]}</h1>
+      <p class="lead">{T.lead}</p>
+
+      <ol class="en-naechste">
+        {T.schritte.map((s) => (
+          <li class:list={{ 'ist-fertig': 'fertig' in s && s.fertig }}>
+            <Icon name={s.icon} size={22} />
+            <strong>{s.strong}</strong>
+            <span>{s.text}</span>
+          </li>
+        ))}
+      </ol>
+
+      <div class="en-vorbereitung">
+        <h2>{T.vorbereitung}</h2>
+        <h3>{T.website}</h3>
+        <ul>{T.websiteListe.map((l) => <li>{l}</li>)}</ul>
+        <h3>{T.app}</h3>
+        <ul>{T.appListe.map((l) => <li>{l}</li>)}</ul>
+        <p>{T.antwort}<a href={`mailto:${company.email}`}>{company.email}</a></p>
+      </div>
+
+      <h2 class="sr-only">{T.weiter}</h2>
+      <p class="en-weiter">{T.links.map((l) => <a class="sn-link" href={href(l.path)}>{l.label} <Icon name="arrow" size={18} /></a>)}</p>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  // Vornamen aus ?name= als reinen Text einsetzen (kein HTML)
+  const name = new URLSearchParams(location.search).get('name')?.trim().slice(0, 40);
+  const ziel = document.querySelector<HTMLElement>('[data-name]');
+  if (name && ziel) ziel.textContent = `, ${name}`;
+</script>

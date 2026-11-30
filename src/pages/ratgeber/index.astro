@@ -3,7 +3,8 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import PageHeader from '../../components/PageHeader.astro';
 import { getCollection } from 'astro:content';
 import { href } from '../../lib/paths';
-import SnAbschluss from '../../components/startneu/SnAbschluss.astro';
+import NaechsterSchritt from '../../components/NaechsterSchritt.astro'; // 30.11.2026 Customer Journey (nächster Schritt)
+import { SCHRITT_SATZ } from '../../config/naechster-schritt';
 import Icon from '../../components/Icon.astro';
 import '../../styles/start-neu.css';
 import '../../styles/seite-wissen.css';
@@ -36,6 +37,7 @@ const artikel = (await getCollection('ratgeber')).sort((a, b) => b.data.datum.ge
     </div>
   </section>
 
-  <SnAbschluss />
+  {/* 30.11.2026 Customer Journey: „nächster Schritt“ mit seitenbezogenem Satz (ersetzt SnAbschluss) */}
+  <NaechsterSchritt satz={SCHRITT_SATZ.wissen} />
 </BaseLayout>
 

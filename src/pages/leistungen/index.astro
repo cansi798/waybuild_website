@@ -1,25 +1,34 @@
 ---
-// /leistungen/ – Übersicht NEU (Jamil, Talk qh87y3sj #5274 Vorschlag, #5276 „ok“, 09.11.2026): vier Gruppen entlang der
-// Kundenreise, je Leistung eine Karte (menuTitel, kurz, Paket-Hinweis ohne Preis). Daten: src/content/leistungen/ +
-// src/config/leistungen-neu.ts. Die frühere Übersicht „Website as a Service“ mit Ausbaustufen (Altbestand
-// src/config/leistungen.ts) liegt in Git (Sicherung Branch vor-leistungen-neu-20261109).
-// SEIT 14.11.2026 im Stil der neuen Startseite (Jamil Talk qh87y3sj #5892): sn-Bausteine (start-neu.css), ruhige Karten ohne
-// Icon-Kacheln, Hintergründe im Wechsel Weiß/Papier, danach SnSystem (Website + Web-App), Preis-Hinweis und SnAbschluss.
-// Eigener Stil: src/styles/seite-leistungen.css (Präfix .sl-). Anker #gefunden, #vertrauen, #anfragen, #betreuung bleiben.
-import { hl } from '../../lib/hl';
+// /leistungen/ – Übersicht (Jamil, Talk qh87y3sj #5274/#5276: vier Gruppen entlang der Kundenreise; Daten: src/content/leistungen/ +
+// src/config/leistungen-neu.ts). Runde 2 (30.11.2026, Can: KISS, mehr Grafik statt Text): Seitenkopf → EIN Kachelraster (Goldsiegel,
+// Name, eine Zeile) in vier Gruppen + Kachel „Individuelle Software“ → Zeile „Für Ihre Branche“ → nächster Schritt.
+// Gleiche Optik wie /branchen/ und die Leistungsseiten (Bausteine src/components/leistungen/, Stil src/styles/leistung-seite.css).
+// Entfernt (Runde 2): Sprungleiste, vier einzelne Gruppen-Abschnitte, „Website und Web-App zusammen“ (SnSystem, steht auf der Startseite),
+// Preis-Hinweis (Preise auf jeder Leistungsseite und /preise/). Anker #gefunden, #vertrauen, #anfragen, #betreuung bleiben (Footer, warum-wir).
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import PageHeader from '../../components/PageHeader.astro';
 import Icon from '../../components/Icon.astro';
-import SnSystem from '../../components/startneu/SnSystem.astro';
-import SnAbschluss from '../../components/startneu/SnAbschluss.astro';
-import { gruppenMitLeistungen, paketAnzeige } from '../../config/leistungen-neu';
-import { ABO_PAKETE, aboPreisAb, euro } from '../../config/pakete-abo';
+import NaechsterSchritt from '../../components/NaechsterSchritt.astro';
+import LsKopf from '../../components/leistungen/LsKopf.astro';
+import LsNavKacheln from '../../components/leistungen/LsNavKacheln.astro';
+import type { NavKachel } from '../../components/leistungen/typen';
+import { SCHRITT_SATZ } from '../../config/naechster-schritt';
+import { gruppenMitLeistungen, ICONS } from '../../config/leistungen-neu';
+import { BRANCHEN } from '../../config/branchen';
+import { KOMPLETTPAKET, aboPreisAb, euro } from '../../config/pakete-abo';
+import { HERO_KNOPF } from '../../config/variante';
 import { href, absolute } from '../../lib/paths';
 import '../../styles/start-neu.css';
-import '../../styles/seite-leistungen.css';
+import '../../styles/seite-rhythmus.css'; // gemeinsamer Abschnittsrhythmus aller Unterseiten
+import '../../styles/leistung-seite.css';
 
 const gruppen = await gruppenMitLeistungen();
-const nr = (n: number) => String(n).padStart(2, '0');
+/** Individuelle Software (Web-App) hat eine eigene Seite außerhalb der Collection; Kachel in der Gruppe „Anfragen und Abläufe“ */
+const SOFTWARE: NavKachel = { href: href('/leistungen/software/'), icon: 'code', name: 'Individuelle Software', kurz: KOMPLETTPAKET.kurz };
+const kachelnVon = (g: (typeof gruppen)[number]): NavKachel[] => [
+  ...g.eintraege.map((l) => ({ href: href(`/leistungen/${l.id}/`), icon: ICONS[l.id] ?? 'check', name: l.data.menuTitel, kurz: l.data.kurz })),
+  ...(g.id === 'anfragen' ? [SOFTWARE] : []),
+];
 
 const itemList = {
   '@context': 'https://schema.org',
@@ -32,8 +41,6 @@ const itemList = {
     url: absolute(`/leistungen/${l.id}/`, Astro.site),
   })),
 };
-/** Überschriften der vier Stationen mit goldenem Marker (Jamil #7016); GRUPPEN.titel bleibt reiner Text (Menü, Meta). */
-const GRUPPE_HL: Record<string, string> = { gefunden: '==Gefunden== werden', vertrauen: '==Vertrauen== gewinnen', anfragen: '==Anfragen== und Abläufe', betreuung: '==Betreuung== und Verbesserung' };
 ---
 
 <BaseLayout
@@ -42,67 +49,33 @@ const GRUPPE_HL: Record<string, string> = { gefunden: '==Gefunden== werden', ver
   schema={[itemList]}
   breadcrumb={[{ name: 'Leistungen', path: '/leistungen/' }]}
 >
-  <PageHeader eyebrow="Leistungen" title="Alles, was aus Interessenten ==Kunden== macht." lead="Unsere Leistungen folgen dem Weg Ihrer Kunden: vom ersten Eindruck über die Anfrage bis zur Betreuung danach.">
-    <!-- früher Link auf /#kundenreise; die Kundenreise ist seit 14.11.2026 nicht mehr auf der Startseite (#5843–#5855) -->
-    <p class="sl-ph-hinweis"><a href="#system">Warum Website und Web-App zusammen stark sind</a></p>
+  <PageHeader eyebrow="Leistungen" title="Aus Suchenden werden ==Ihre Kunden==." lead="Wir begleiten den ganzen Weg: vom ersten Eindruck über die Anfrage bis zur Betreuung danach." grafik="website">
+    <div class="ls-kopf__knopf">
+      <a class="btn btn--lg" href={href('/kontakt/')}>{HERO_KNOPF}</a>
+      <a class="ls-kopf__preis" href={href('/preise/')}>Websites ab {euro(aboPreisAb())} netto im Monat</a>
+    </div>
   </PageHeader>
 
-  <!-- Sprungleiste zu den vier Bereichen: Zahl + Name, keine Kacheln -->
-  <nav class="sl-sprung" aria-label="Leistungsbereiche">
+  <section class="section sn ls-band" aria-labelledby="ls-uebersicht-h">
     <div class="wrap">
-      <ol class="sl-sprung__liste">
-        {gruppen.map((g, i) => (
-          <li><a href={`#${g.id}`}><span class="sl-sprung__nr" aria-hidden="true">{nr(i + 1)}</span>{g.titel}</a></li>
-        ))}
-      </ol>
-    </div>
-  </nav>
-
-  {gruppen.map((g, i) => (
-    <section class:list={['section sn sl-gruppe', i % 2 === 1 ? 'sl-gruppe--papier' : 'sl-gruppe--weiss']} id={g.id} aria-labelledby={`${g.id}-h`}>
-      <div class="wrap">
-        <div class="sn-kopf sl-gruppe__kopf">
-          <div class="sl-gruppe__titel">
-            <p class="sn-kenn">Bereich {i + 1} von {gruppen.length}</p>
-            <h2 id={`${g.id}-h`} class="sn-h2 sn-h2--klein" set:html={hl(GRUPPE_HL[g.id] ?? g.titel)}></h2>
-          </div>
-          <p class="sn-lead">{g.text}</p>
+      <LsKopf id="ls-uebersicht-h" kenn="Unsere Leistungen" titel="Alles für den Weg ==zu Ihren Kunden==" />
+      {gruppen.map((g, i) => (
+        <div class="ls-gruppe" id={g.id}>
+          <h3 class="ls-gruppe__titel">{g.titel} <span>{i + 1} von {gruppen.length}</span></h3>
+          <LsNavKacheln kacheln={kachelnVon(g)} />
         </div>
-        <ul class="sl-karten">
-          {g.eintraege.map((l, j) => (
-            <li class="sl-karte">
-              <span class="sl-karte__nr" aria-hidden="true">{nr(i + 1)}.{j + 1}</span>
-              <h3 class="sn-h4 sl-karte__titel"><a href={href(`/leistungen/${l.id}/`)}>{l.data.menuTitel}</a></h3>
-              <p class="sl-karte__text">{l.data.kurz}</p>
-              <p class="sl-karte__paket">{paketAnzeige(l.data.paket)}</p>
-              <span class="sl-karte__mehr" aria-hidden="true">Mehr erfahren <Icon name="arrow" size={18} /></span>
-            </li>
+      ))}
+      <nav class="ls-weiter" aria-label="Branchen">
+        <p class="ls-weiter__titel">Für Ihre Branche:</p>
+        <ul>
+          {BRANCHEN.slice(0, 4).map((b) => (
+            <li><a class="ls-chip" href={href(`/branchen/${b.slug}/`)}><Icon name={b.icon} size={16} />{b.name}</a></li>
           ))}
+          <li><a class="ls-chip ls-chip--mehr" href={href('/branchen/')}>Alle Branchen <Icon name="arrow" size={16} /></a></li>
         </ul>
-      </div>
-    </section>
-  ))}
-
-  <SnSystem />
-
-  <!-- Preis-Hinweis zwischen System und Abschluss (von uns ergänzt (#5892)); Preise nur aus pakete-abo.ts -->
-  <section class="section sn sl-preis" aria-labelledby="sl-preis-h">
-    <div class="wrap sl-preis__innen">
-      <div class="sl-preis__text">
-        <p class="sn-kenn">Preise</p>
-        <h2 id="sl-preis-h" class="sn-h2 sn-h2--klein">Feste Pakete <mark class="hl">statt Einzelpreise</mark>.</h2>
-        <p class="sn-lead">Viele dieser Leistungen stecken schon in unseren Paketen. Was darüber hinausgeht, bieten wir Ihnen nach einem Gespräch an.</p>
-      </div>
-      <div class="sl-preis__zahlen">
-        <ul class="sl-preis__liste">
-          {ABO_PAKETE.map((p) => (
-            <li><span class="sl-preis__name">{p.name}</span><span class="sl-preis__betrag">{euro(p.preis)}</span><span class="sl-preis__einheit">netto im Monat</span></li>
-          ))}
-        </ul>
-        <a class="sn-link" href={href('/preise/')}>Alle Preise ab {euro(aboPreisAb())} ansehen <Icon name="arrow" size={18} /></a>
-      </div>
+      </nav>
     </div>
   </section>
 
-  <SnAbschluss />
+  <NaechsterSchritt satz={SCHRITT_SATZ.leistungen} />
 </BaseLayout>

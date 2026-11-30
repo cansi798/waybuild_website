@@ -1,0 +1,85 @@
+---
+// /en/about/ – englische Über-uns-Seite (30.11.2026, Mehrsprachigkeit; Entsprechung von /ueber-uns/). Abfolge wie die deutsche Seite:
+// Mission + belegbare Fakten → Team (ohne Fotos, Initialen) → Werte → nächster Schritt. Fakten aus config/site.ts (keine erfundenen Zahlen).
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import NaechsterSchritt from '../../components/NaechsterSchritt.astro';
+import Icon from '../../components/Icon.astro';
+import { hl } from '../../lib/hl';
+import { href } from '../../lib/paths';
+import { company, BETREUTE_WEBSITES } from '../../config/site';
+import { UEBER_EN as U, SCHRITT_EN } from '../../config/i18n/en';
+import { enSeite } from '../../config/i18n/schema-en';
+import '../../styles/start-neu.css';
+import '../../components/en/en.css';
+
+const initialen = (n: string) => n.split(/\s+/).map((t) => t[0]).join('').slice(0, 2).toUpperCase();
+const nr = (i: number) => String(i + 1).padStart(2, '0');
+---
+
+<BaseLayout
+  lang="en"
+  title={U.seoTitel}
+  description={U.seoText}
+  schema={[enSeite(Astro.site, 'AboutPage', '/en/about/', U.seoTitel, U.seoText)]}
+>
+  <PageHeader eyebrow={U.eyebrow} title={U.titel} unter={U.unter} lead={U.lead} grafik="ueber-uns" grafikLabel="Graphic: two dedicated contacts linked to your business by golden lines" />
+
+  <section class="section sn en" aria-labelledby="en-mission-h">
+    <div class="wrap">
+      <div class="sn-kopf">
+        <p class="sn-kenn">{U.missionKenn}</p>
+        <h2 id="en-mission-h" class="sn-h2 sn-h2--klein" set:html={hl(U.mission)} />
+        <p class="sn-lead">{U.missionLead}</p>
+        <p>{U.missionText}</p>
+      </div>
+      <ul class="en-fakten">
+        {U.fakten(company.foundingYear, BETREUTE_WEBSITES).map((f) => <li><strong>{f.wert}</strong><span>{f.text}</span></li>)}
+      </ul>
+      <p class="en-fein en-fein--mitte">{U.ort(company.city)}</p>
+    </div>
+  </section>
+
+  <section class="section sn en" id="team" aria-labelledby="en-team-h">
+    <div class="wrap">
+      <div class="sn-kopf">
+        <p class="sn-kenn">{U.teamKenn}</p>
+        <h2 id="en-team-h" class="sn-h2" set:html={hl(U.teamTitel)} />
+        <p class="sn-lead">{U.teamLead}</p>
+      </div>
+      <ul class="en-personen">
+        {U.team.map((m) => (
+          <li class="en-person reveal">
+            <span class="en-person__initialen" aria-hidden="true">{initialen(m.name)}</span>
+            <div>
+              <h3>{m.name}</h3>
+              <p class="en-person__rolle">{m.rolle}</p>
+              <p class="en-person__aufgabe">{m.aufgabe}</p>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="section sn en" aria-labelledby="en-werte-h">
+    <div class="wrap">
+      <div class="sn-kopf">
+        <p class="sn-kenn">{U.werteKenn}</p>
+        <h2 id="en-werte-h" class="sn-h2" set:html={hl(U.werteTitel)} />
+      </div>
+      <ul class="en-werte">
+        {U.werte.map((w, i) => (
+          <li class="en-wert reveal">
+            <span class="en-wert__nr" aria-hidden="true">{nr(i)}</span>
+            <h3>{w.titel}</h3>
+            <p>{w.text}</p>
+            {w.link && <a class="sn-link" href={href(w.link.path)}>{w.link.label} <Icon name="arrow" size={18} /></a>}
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <NaechsterSchritt lang="en" satz={SCHRITT_EN.satz.ueber} />
+</BaseLayout>

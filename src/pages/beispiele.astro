@@ -3,25 +3,31 @@
 // Seit #5322 (Q5) heißt die Seite „Beispiele“ unter /beispiele/; /referenzen/ ist nur noch eine Weiterleitung (src/pages/referenzen.astro).
 // Bereiche in src/config/referenzen.ts (später z. B. „Software“), Projekte = REFERENZEN in src/config/startseite.ts (Regeln dort:
 // nur Belegtes, Link nur bei status 'online').
-// Neu im Stil der Startseite (Jamil #5892, 14.11.2026): je Projekt eine ruhige, große Karte (Bildschirmfoto im Browserrahmen +
-// Ausgangslage/Umsetzung/Ergebnis), am PC abwechselnd links/rechts. Danach der Beispiel-Film (SnBeispiel, Anker #beispiel) und
-// SnAbschluss. Hintergründe: Bereiche Weiß/Papier im Wechsel → Film Papier (statt Hauch, damit er sich vom Abschluss absetzt) → Hauch.
-// Stil: styles/seite-beispiele.css (.sb-).
+// KISS-Runde 2 (30.11.2026): je Bereich ein Abschnitt (Kopf + drei Fakten als Symbole + große Projektkarten: Bildschirmfoto im
+// Browserrahmen + Ausgangslage/Umsetzung/Ergebnis), danach der Beispiel-Film (SnBeispiel, Anker #beispiel) und Nächster Schritt.
+// Stil: seite-rhythmus.css + seite-beispiele.css (.sb-).
 import { hl } from '../lib/hl';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PageHeader from '../components/PageHeader.astro';
 import Bild from '../components/Bild.astro';
 import Icon from '../components/Icon.astro';
 import SnBeispiel from '../components/startneu/SnBeispiel.astro';
-import SnAbschluss from '../components/startneu/SnAbschluss.astro';
+import NaechsterSchritt from '../components/NaechsterSchritt.astro'; // 30.11.2026 Customer Journey (nächster Schritt)
+import { SCHRITT_SATZ } from '../config/naechster-schritt';
 import { REFERENZ_BEREICHE } from '../config/referenzen';
 import { REFERENZEN } from '../config/startseite';
 import { href } from '../lib/paths';
 import '../styles/start-neu.css';
+import '../styles/seite-rhythmus.css';
 import '../styles/seite-beispiele.css';
+import type { IconName } from '../config/site';
 
-// Fakten der früheren Siegel-Leiste dieser Seite
-const fakten = ['In der Regel 14 Tage nach Ihren Inhalten online', 'Schnelle Ladezeiten', 'Hosting in Deutschland'];
+// Drei Fakten als Symbole (früher Siegel-Leiste)
+const fakten: { icon: IconName; t: string }[] = [
+  { icon: 'clock', t: 'In der Regel 14 Tage nach Ihren Inhalten online' },
+  { icon: 'gauge', t: 'Schnelle Ladezeiten' },
+  { icon: 'server', t: 'Hosting in Deutschland' },
+];
 ---
 
 <BaseLayout
@@ -29,7 +35,7 @@ const fakten = ['In der Regel 14 Tage nach Ihren Inhalten online', 'Schnelle Lad
   description="Echte Projekte von webgold: Websites für Unternehmen aus Norderstedt und Hamburg, mit Ausgangslage, Umsetzung und gemessenem Ergebnis."
   breadcrumb={[{ name: 'Beispiele', path: '/beispiele/' }]}
 >
-  <PageHeader eyebrow="Beispiele" title="Beispiele aus ==unserer Arbeit==." lead="Echte Projekte unserer Kunden, sortiert nach Bereichen. Was noch nicht online ist, kennzeichnen wir ehrlich als Vorschau.">
+  <PageHeader eyebrow="Beispiele" title="Echte Unternehmen. ==Echte Websites==." lead="Projekte unserer Kunden. Was noch nicht online ist, kennzeichnen wir als Vorschau." grafik="beispiele">
     {REFERENZ_BEREICHE.length > 1 && (
       <nav class="sb-bereiche" aria-label="Bereiche">
         <ul>{REFERENZ_BEREICHE.map((b) => <li><a href={`#${b.id}`}>{b.titel}</a></li>)}</ul>
@@ -37,18 +43,14 @@ const fakten = ['In der Regel 14 Tage nach Ihren Inhalten online', 'Schnelle Lad
     )}
   </PageHeader>
 
-  {REFERENZ_BEREICHE.map((b, i) => (
-    <section class:list={['section sn sb-bereich', { 'sb-bereich--papier': i % 2 === 1 }]} id={b.id} aria-labelledby={`${b.id}-h`}>
+  {REFERENZ_BEREICHE.map((b) => (
+    <section class="section sn sb-bereich" id={b.id} aria-labelledby={`${b.id}-h`}>
       <div class="wrap">
         <div class="sn-kopf">
-          <div>
-            <p class="sn-kenn">Bereich</p>
-            <h2 id={`${b.id}-h`} class="sn-h2" set:html={hl(b.titel)}></h2>
-          </div>
-          <div>
-            <p class="sn-lead">{b.text}</p>
-            <ul class="sb-fakten">{fakten.map((f) => <li>{f}</li>)}</ul>
-          </div>
+          <p class="sn-kenn">Echte Projekte</p>
+          <h2 id={`${b.id}-h`} class="sn-h2" set:html={hl(b.titel)}></h2>
+          <p class="sn-lead">{b.text}</p>
+          <ul class="sb-fakten">{fakten.map((f) => <li><span class="sb-fakten__ico" aria-hidden="true"><Icon name={f.icon} size={18} /></span><span>{f.t}</span></li>)}</ul>
         </div>
 
         <ul class="sb-projekte">
@@ -90,5 +92,5 @@ const fakten = ['In der Regel 14 Tage nach Ihren Inhalten online', 'Schnelle Lad
     <SnBeispiel />
   </div>
 
-  <SnAbschluss />
+  <NaechsterSchritt satz={SCHRITT_SATZ.beispiele} />
 </BaseLayout>

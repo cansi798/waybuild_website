@@ -1,0 +1,163 @@
+---
+// /en/contact/ – englische Kontaktseite (30.11.2026, Mehrsprachigkeit; Entsprechung von /kontakt/). Gleiches Formular-Prinzip wie Deutsch:
+// POST als JSON an FORM_ENDPOINT (src/lib/formular.ts → server/anfrage.php), gleiche Feldnamen (interesse, name, email, telefon, firma,
+// nachricht, Honeypot „website“), Betreff mit „[EN]“, danach Weiterleitung auf /en/thanks/. In der Vorschau ohne PHP öffnet sich wie
+// auf Deutsch das E-Mail-Programm. ?package=basis|plus|software wählt das Anliegen vor (Knöpfe der Paketkarten).
+// Fehlermeldungen des Servers sind deutsch, darum zeigt das Skript eigene englische Meldungen je Statuscode.
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import Icon from '../../components/Icon.astro';
+import Hint from '../../components/Hint.astro';
+import { hl } from '../../lib/hl';
+import { href } from '../../lib/paths';
+import { FORM_ENDPOINT } from '../../lib/formular';
+import { company, phoneTel, whatsappLink } from '../../config/site';
+import { KOMPLETTPAKET as K } from '../../config/pakete-abo';
+import { KONTAKT_EN as T, UI_EN, paketeEn, SOFTWARE_EN, eur, eurAb } from '../../config/i18n/en';
+import { enSeite } from '../../config/i18n/schema-en';
+import '../../styles/start-neu.css';
+import '../../components/en/en.css';
+
+const endpoint = FORM_ENDPOINT;
+const optionen = [
+  ...paketeEn().map((p) => ({ value: p.id, label: `${p.name}: ${eur(p.preis)} a month, net` })),
+  { value: 'software', label: `${SOFTWARE_EN.name}: ${eurAb(K.preis, K.ab)} a month, net, plus one-off setup ${eurAb(K.einrichtung, K.einrichtungAb)}` },
+];
+const telefonAnzeige = `+49 ${company.phone.replace(/^0/, '')}`;
+const status = { ...T.status, fehler: T.status.fehler(company.email) };
+---
+
+<BaseLayout
+  lang="en"
+  title={T.seoTitel}
+  description={T.seoText}
+  schema={[enSeite(Astro.site, 'ContactPage', '/en/contact/', T.seoTitel, T.seoText)]}
+  hideMobileCta
+>
+  <PageHeader eyebrow={T.eyebrow} title={T.titel} lead={T.lead} />
+
+  <section class="section sn en" aria-labelledby="en-form-h">
+    <div class="wrap en-kontakt">
+      <div>
+        <div class="sn-kopf">
+          <p class="sn-kenn">{T.formKenn}</p>
+          <h2 id="en-form-h" class="sn-h2 sn-h2--klein" set:html={hl(T.formTitel)} />
+          <p>{T.formText}</p>
+        </div>
+        <form class="en-form" id="en-contact-form" novalidate data-endpoint={endpoint} data-mailto={company.email} data-thanks={href('/en/thanks/')}
+          data-status={JSON.stringify(status)} data-betreff={T.betreff}>
+          <label>{T.interesse}
+            <select name="interesse">
+              <option value="">{T.interesseOffen}</option>
+              {optionen.map((o) => <option value={o.value}>{o.label}</option>)}
+            </select>
+          </label>
+          <div class="en-form__reihe">
+            <label>{T.name}*<input name="name" autocomplete="name" required /></label>
+            <label>{T.email}*<input name="email" type="email" inputmode="email" autocomplete="email" required /></label>
+          </div>
+          <div class="en-form__reihe">
+            <label><span>{T.telefon} <small>{T.telefonZusatz}</small></span><input name="telefon" type="tel" inputmode="tel" autocomplete="tel" /></label>
+            <label>{T.firma}<input name="firma" autocomplete="organization" /></label>
+          </div>
+          <label><span>{T.nachricht} <small>{T.nachrichtZusatz}</small></span><textarea name="nachricht" rows="4" placeholder={T.nachrichtPlatzhalter}></textarea></label>
+          <input type="text" name="website" class="en-hp" tabindex="-1" autocomplete="off" aria-hidden="true" />
+          <label class="en-check">
+            <input type="checkbox" name="datenschutz" required />
+            <span>{T.datenschutz[0]}<a href={href('/datenschutz/')} hreflang="de">{T.datenschutz[1]}</a>{T.datenschutz[2]}</span>
+          </label>
+          <button class="btn btn--lg en-btn" type="submit">{T.absenden}</button>
+          <ol class="en-danach" aria-label={T.danachLabel}>
+            {T.danach.map((d) => <li><strong>{d.strong}</strong>{d.text}</li>)}
+          </ol>
+          {!endpoint && (
+            <Hint label="Formular-Versand nur live (eigener Server mit PHP)" where="server/anfrage.php">
+              {' '}– in der Vorschau öffnet sich nur das E-Mail-Programm.
+            </Hint>
+          )}
+          <p class="en-status" role="status" aria-live="polite"></p>
+        </form>
+      </div>
+
+      <div class="en-seite">
+        <h2 class="sn-h4">{T.drahtTitel}</h2>
+        <p>{T.drahtText}</p>
+        <ul class="en-wege">
+          <li><a class="en-weg" href={`tel:${phoneTel()}`}><Icon name="phone" size={20} /><span><small>{T.telefonLabel}</small>{telefonAnzeige}</span></a></li>
+          <li><a class="en-weg" href={whatsappLink(UI_EN.waText)} target="_blank" rel="noopener"><Icon name="whatsapp" size={20} /><span><small>{T.waLabel}</small>{T.waText}<span class="sr-only"> {UI_EN.neuerTab}</span></span></a></li>
+          <li><a class="en-weg" href={`mailto:${company.email}`}><Icon name="mail" size={20} /><span><small>{T.mailLabel}</small>{company.email}</span></a></li>
+        </ul>
+        <p>{UI_EN.zeiten}</p>
+        <p>{company.legalName}<br />{company.street}<br />{company.zip} {company.city}, {T.land}</p>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  // Schlankes Absende-Skript (Deutsch: kontakt.astro). JSON an anfrage.php, gleiche Feldnamen, Betreff „[EN] Enquiry: …“.
+  const form = document.getElementById('en-contact-form') as HTMLFormElement | null;
+  if (form) {
+    const T = JSON.parse(form.dataset.status || '{}') as Record<string, string>;
+    const statusEl = form.querySelector<HTMLElement>('.en-status')!;
+    const select = form.querySelector<HTMLSelectElement>('select[name="interesse"]')!;
+    // Vorwahl aus ?package= (Paketkarten)
+    const vorwahl = new URLSearchParams(location.search).get('package');
+    if (vorwahl && [...select.options].some((o) => o.value === vorwahl)) select.value = vorwahl;
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const f = new FormData(form);
+      const wert = (k: string) => String(f.get(k) ?? '').trim();
+      if (wert('website')) return; // Honeypot: Bots füllen das versteckte Feld aus
+
+      const name = form.querySelector<HTMLInputElement>('input[name="name"]')!;
+      const email = form.querySelector<HTMLInputElement>('input[name="email"]')!;
+      const check = form.querySelector<HTMLInputElement>('input[name="datenschutz"]')!;
+      const fehlt = [name.value.trim() ? null : name, email.value.trim() && email.validity.valid ? null : email].filter(Boolean) as HTMLInputElement[];
+      [name, email].forEach((el) => el.setAttribute('aria-invalid', String(fehlt.includes(el))));
+      if (fehlt.length || !check.checked) {
+        statusEl.textContent = T.pflicht;
+        (fehlt[0] ?? check).focus();
+        return;
+      }
+
+      const interesse = select.value ? select.selectedOptions[0].text : select.options[0].text;
+      const data = {
+        interesse,
+        name: wert('name'),
+        email: wert('email'),
+        telefon: wert('telefon'),
+        firma: wert('firma'),
+        nachricht: wert('nachricht'),
+      };
+      const betreff = `[EN] ${form.dataset.betreff}: ${interesse}`;
+      const endpoint = form.dataset.endpoint;
+
+      if (!endpoint) {
+        const body = `Name: ${data.name}\nCompany: ${data.firma}\nEmail: ${data.email}\nPhone: ${data.telefon}\nInterest: ${data.interesse}\n\n${data.nachricht}`;
+        location.href = `mailto:${form.dataset.mailto}?subject=${encodeURIComponent(betreff)}&body=${encodeURIComponent(body)}`;
+        statusEl.textContent = T.mail;
+        return;
+      }
+
+      statusEl.textContent = T.senden;
+      const button = form.querySelector<HTMLButtonElement>('button[type="submit"]')!;
+      button.disabled = true;
+      try {
+        const res = await fetch(endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify({ ...data, subject: betreff, from_name: 'webgold Website (EN)', replyto: data.email }),
+        });
+        const json = await res.json().catch(() => ({}));
+        if (!res.ok || json.success === false) throw new Error(String(res.status));
+        location.href = `${form.dataset.thanks}?name=${encodeURIComponent(data.name.split(' ')[0])}`;
+      } catch (err) {
+        button.disabled = false;
+        const code = err instanceof Error ? err.message : '';
+        statusEl.textContent = code === '422' ? T.pruefen : code === '429' ? T.zuViele : T.fehler;
+      }
+    });
+  }
+</script>

@@ -61,8 +61,8 @@ export const ABO_PAKETE: AboPaket[] = [
     fuer: 'Ideal für einen modernen, seriösen Webauftritt ohne Baukasten-Optik.',
     leistungen: [
       { id: 'code', text: 'Handprogrammierter Code (kein Baukasten)', detail: 'Handprogrammierter Code (kein Baukasten).' },
-      { id: 'tempo', text: 'Blitzschnelle Ladezeiten & top Design', detail: 'Blitzschnelle Ladezeiten & top Design.' },
-      { id: 'geraete', text: 'Perfekt auf Handy, Tablet & PC', detail: 'Perfekt auf Handy, Tablet & PC.' },
+      { id: 'tempo', text: 'Schnelle Ladezeiten & hochwertiges Design', detail: 'Schnelle Ladezeiten & hochwertiges Design.' },
+      { id: 'geraete', text: 'Optimiert für Handy, Tablet & PC', detail: 'Optimiert für Handy, Tablet & PC.' },
       { id: 'betreuung', text: 'Inkl. Hosting, Sicherheit & Betreuung', detail: 'Inkl. Hosting, Sicherheit & Betreuung.' },
       { id: 'vorschau', text: 'Vorschau in der Regel am nächsten Werktag', detail: 'Vorschau in der Regel am nächsten Werktag.' }, // „in der Regel“: UWG, AGB § 7
     ],
@@ -125,7 +125,10 @@ export const KOMPLETTPAKET = {
   kurz: 'Ideal, wenn Sie interne Abläufe vereinfachen oder ein Kundenportal brauchen.',
   /** Seit #6400 einzeln ODER zusammen mit einer Website buchbar (vorher nur in Kombination, #5642). */
   text: 'Ideal, wenn Sie interne Abläufe vereinfachen oder ein Kundenportal brauchen. Kombinierbar oder einzeln buchbar.',
-  preis: 199.99,
+  preis: 299, // Can 30.11.2026 (vorher 199,99 €, Jamil #6400)
+  /** Einmalige Einrichtung NETTO (Can 30.11.2026: „ab Einrichtungsgebühr 1000 €“). Websites bleiben ohne Einrichtungsgebühr. */
+  einrichtung: 1000,
+  einrichtungAb: true,
   ab: true, // seit Jamil #6964 (22.11.2026) überall „ab 199,99 €“ (Karte: „ab“ klein); vorher #6400 ohne „ab“
   kombiAb: false,
   /** true = nur zusammen mit einem Website-Paket buchbar (bis #6400). Seit #6400: false. */
@@ -166,13 +169,15 @@ export const kombiAbPreis = () => {
 };
 /** Mit Kombipreisen „in Kombination ab …“, sonst (#6400) einfach der Monatspreis der Software */
 export const komplettPreis = () => (kombiPreise().length ? `in Kombination ${euroAb(kombiAbPreis(), K.kombiAb)}` : euroAb(K.preis, K.ab));
+/** „zzgl. einmaliger Einrichtung ab 1.000 €“ (nur Individuelle Software, Can 30.11.2026) */
+export const komplettEinrichtung = () => `zzgl. einmaliger Einrichtung ${euroAb(K.einrichtung, K.einrichtungAb)} netto`;
 /** Erklärung zum Preis, z. B. unter dem Betrag */
 export const komplettPreisArt = () => (K.nurMitWebsite ? `zusätzlich zum Monatspreis von ${ABO_PAKETE.map((p) => p.name).join(' oder ')}` : 'einzeln oder zusätzlich zu einem Website-Paket');
 /** Eine Zeile für Texte: „Komplettpaket nur in Kombination: mit Basis ab 419,99 € oder mit Plus ab 489,99 € im Monat netto zzgl. MwSt.“ */
 export const komplettZeile = () =>
   kombiPreise().length
     ? `${K.name} nur in Kombination: ${ABO_PAKETE.flatMap((p) => (K.kombiPreis[p.id] == null ? [] : [`mit ${p.name} ${euroAb(K.kombiPreis[p.id] as number, K.kombiAb)}`])).join(' oder ')} im Monat netto zzgl. MwSt.`
-    : `${K.name}: ${euroAb(K.preis, K.ab)} im Monat netto zzgl. MwSt., kombinierbar oder einzeln buchbar.`;
+    : `${K.name}: ${euroAb(K.preis, K.ab)} im Monat netto zzgl. MwSt., ${komplettEinrichtung()}, kombinierbar oder einzeln buchbar.`;
 /** Summe der Einzelpreise NETTO pro Monat: Grundpaket + Komplettpaket (Ab-Preis). */
 export const einzelnMitKomplett = (paketId: AboPaket['id']) =>
   Math.round(((K.preisArt === 'zusaetzlich' ? paketById(paketId).preis : 0) + K.preis) * 100) / 100;
@@ -231,7 +236,8 @@ export const BUCHEN = {
 export const AUF_ANFRAGE = ['Kundenverwaltung', 'Abläufe automatisieren', 'Video', 'Software, Cloud und IT'];
 
 /** B2B-Hinweis unter den Preisen. */
-export const B2B_HINWEIS = 'Alle Preise netto zzgl. gesetzlicher MwSt. Unser Angebot richtet sich an Unternehmen und Selbstständige.';
+// DACH seit 30.11.2026 (Can): Kunden in Österreich (EU) und der Schweiz – Umsatzsteuer nach den gesetzlichen Regeln (z. B. Reverse-Charge), keine Steuerberatung
+export const B2B_HINWEIS = 'Alle Preise netto zzgl. gesetzlicher MwSt. Unser Angebot richtet sich an Unternehmen und Selbstständige in Deutschland, Österreich und der Schweiz. Für Unternehmen außerhalb Deutschlands richtet sich die Umsatzsteuer nach den gesetzlichen Regeln (zum Beispiel Reverse-Charge).';
 /** Laufzeit als kleiner Hinweis. */
 export const LAUFZEIT_HINWEIS = `${LAUFZEIT_MONATE} Monate Mindestlaufzeit, danach Verlängerung um je ${VERLAENGERUNG_MONATE} Monate, wenn nicht ${KUENDIGUNGSFRIST_MONATE} Monate vor Ablauf gekündigt wird.`;
 /** Laufzeit als ganzer Satz für FAQ, Preise und llms.txt (AGB § 9) */
@@ -253,7 +259,7 @@ export const NICHT_ENTHALTEN = [
 export const NICHT_ANGEBOTEN = 'Einen Online-Shop bieten wir nicht an.';
 
 /** „Warum 24 Monate?“ (Jamil #6055 Fr. 31): Einrichtung ohne Einrichtungsgebühr, Aufwand verteilt sich auf die Laufzeit. */
-export const WARUM_24 = `Weil wir keine Einrichtungsgebühr nehmen. Beratung, Vorschau, Texte und den Aufbau Ihrer Website leisten wir am Anfang, bezahlt wird das nicht auf einmal, sondern verteilt über die ersten ${LAUFZEIT_MONATE} Monatspreise. So bleibt Ihr Monatspreis fest und planbar, ohne hohe Einmalkosten zu Beginn.`;
+export const WARUM_24 = `Weil wir bei Websites keine Einrichtungsgebühr nehmen. Beratung, Vorschau, Texte und den Aufbau Ihrer Website leisten wir am Anfang, bezahlt wird das nicht auf einmal, sondern verteilt über die ersten ${LAUFZEIT_MONATE} Monatspreise. So bleibt Ihr Monatspreis fest und planbar, ohne hohe Einmalkosten zu Beginn.`;
 
 /** Fragen zu den Paketen (/preise/). platzhalter = offene Entscheidung, nur in der Vorschau rot gezeigt. */
 export type PaketFrage = { q: string; a: string; platzhalter?: boolean };
@@ -263,7 +269,7 @@ export const FAQ_PAKETE: PaketFrage[] = [
   { q: 'Kann ich über den Preis verhandeln?',
     a: 'Bei den Paketen nicht. Jeder Kunde zahlt für dieselbe Leistung denselben Preis, das ist fair und für alle planbar. Bei größeren Vorhaben, etwa mit Kundenverwaltung oder automatisierten Abläufen, erstellen wir ein individuelles Angebot nach Ihrem Bedarf.' },
   { q: 'Gibt es Einrichtungskosten?',
-    a: 'Nein. Es gibt keine Einrichtungsgebühr. Einen einmaligen Festpreis zahlen Sie nur, wenn Sie etwas zusätzlich dazubuchen, zum Beispiel ein Logo.' }, // #6400; ohne „versteckt“ (UWG)
+    a: `Für die Website-Pakete nicht. Bei der ${K.name} fällt einmalig eine Einrichtung ${euroAb(K.einrichtung, K.einrichtungAb)} netto an; den genauen Betrag nennen wir Ihnen vorher im Angebot. Einen einmaligen Festpreis zahlen Sie sonst nur, wenn Sie etwas dazubuchen, zum Beispiel ein Logo.` }, // Can 30.11.2026 (Einrichtung Software)
   { q: 'Was kostet ein Paket im Jahr?',
     a: `${[...ABO_PAKETE.map((p) => `${p.name} ${euro(jahresPreis(p.preis))}`), `${K.name} ${euroAb(jahresPreis(K.preis), K.ab)}`].join(', ')} netto im Jahr, also 12 Monatspreise. Abgerechnet wird monatlich.` },
   { q: 'Wie lange läuft der Vertrag?',

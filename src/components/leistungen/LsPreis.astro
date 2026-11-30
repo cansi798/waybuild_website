@@ -1,0 +1,43 @@
+---
+// Abschnitt „Preis kompakt“ (AIDA: Wunsch → Handlung) der Leistungs- und Branchenseiten: EIN Satz + Ab-Preis + Knopf, in einem
+// Champagner-Kasten mit Metallgold-Rahmen. Beträge kommen IMMER fertig formatiert aus src/config/pakete-abo.ts (nie eintippen).
+import Icon from '../Icon.astro';
+import LsKopf from './LsKopf.astro';
+
+interface Props {
+  satz: string;
+  /** z. B. „ab 54,99 €“ oder „Auf Anfrage“ */
+  betrag: string;
+  /** z. B. „netto im Monat“ */
+  einheit: string;
+  /** kleine Zeile unter dem Betrag */
+  zusatz?: string;
+  knopf: { href: string; text: string };
+  link?: { href: string; text: string };
+  /** Kleingedrucktes unter dem Kasten (Laufzeit, MwSt.) */
+  fein?: string;
+  kenn?: string;
+  titel?: string;
+}
+const { satz, betrag, einheit, zusatz, knopf, link, fein, kenn = 'Preis', titel = 'Ein ==fester== Monatspreis' } = Astro.props;
+---
+
+<section class="section sn ls-band ls-preisband" id="preis" aria-labelledby="ls-preis-h">
+  <div class="wrap">
+    <div class="ls-preis">
+      <div class="ls-preis__text">
+        <LsKopf id="ls-preis-h" kenn={kenn} titel={titel} eng />
+        <p class="ls-preis__satz">{satz}</p>
+      </div>
+      <div class="ls-preis__zahl">
+        <p class="ls-preis__betrag"><b>{betrag}</b> <span>{einheit}</span></p>
+        {zusatz && <p class="ls-preis__zusatz">{zusatz}</p>}
+        <div class="ls-preis__knoepfe">
+          <a class="btn btn--lg ls-btn" href={knopf.href}>{knopf.text}</a>
+          {link && <a class="sn-link" href={link.href}>{link.text} <Icon name="arrow" size={18} /></a>}
+        </div>
+      </div>
+    </div>
+    {fein && <p class="ls-hinweis ls-preis__fein">{fein}</p>}
+  </div>
+</section>

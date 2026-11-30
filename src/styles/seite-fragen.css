@@ -3,7 +3,7 @@
  * Daten und FAQPage-JSON-LD unverändert (fragen.astro, config/fragen.ts). Tokens aus start-neu.css (.sn).
  * WebKit: Spalten minmax(0, 1fr) + min-width: 0, lange Fragen brechen um. */
 
-.sf.sn { padding-block: clamp(56px, 8vw, 112px); }
+/* Abstand: einheitlicher Abschnittsrhythmus aus .section (global.css), 30.11.2026 */
 .sf p { margin: 0; }
 
 .sf-raster { display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(32px, 5vw, 48px); }
@@ -31,7 +31,7 @@
 .sf-gruppen { min-width: 0; display: grid; gap: clamp(48px, 7vw, 88px); }
 .sf-gruppe { min-width: 0; scroll-margin-top: 100px; }
 .sf-gruppe__kopf { display: flex; align-items: baseline; gap: 16px; margin-bottom: clamp(16px, 2.5vw, 24px); }
-.sf-gruppe__nr { flex: none; font-family: var(--font-head); font-weight: 600; font-size: 0.95rem; color: #111827; font-variant-numeric: tabular-nums; }
+.sf-gruppe__nr { flex: none; font-family: var(--font-head); font-weight: 650; font-size: 0.95rem; color: #8A6A00; font-variant-numeric: tabular-nums; }
 .sf-gruppe__kopf .sn-h3 { min-width: 0; overflow-wrap: break-word; }
 
 /* Akkordeon */
@@ -40,7 +40,7 @@
 .sf-frage summary { display: flex; align-items: center; justify-content: space-between; gap: 20px; min-height: 64px; padding: 18px 4px;
   cursor: pointer; list-style: none; border-radius: 8px; }
 .sf-frage summary::-webkit-details-marker { display: none; }
-.sf-frage summary:focus-visible { outline: 3px solid var(--sn-tinte); outline-offset: 2px; }
+.sf-frage summary:focus-visible { outline: 3px solid #8A6A00; outline-offset: 2px; }
 .sf-frage h3 { margin: 0; min-width: 0; font-family: var(--font-head); font-weight: 600; font-size: clamp(1.02rem, 0.98rem + 0.2vw, 1.12rem);
   line-height: 1.45; letter-spacing: -0.01em; color: var(--ink); overflow-wrap: break-word; text-wrap: pretty; transition: color 0.25s ease; }
 .sf-frage summary:hover h3 { color: #111827; }

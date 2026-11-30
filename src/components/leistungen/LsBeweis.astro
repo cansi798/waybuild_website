@@ -1,0 +1,70 @@
+---
+// Abschnitt „Beweis“ (AIDA: Wunsch) der Leistungs- und Branchenseiten: höchstens drei echte Projekte als kompakte Karten
+// (Bild, Name, EIN Ergebnis-Satz) + Link „Alle Beispiele“. Ersetzt die langen Referenzkarten und die Sichtbarkeits-Felder.
+// Standard: drei Projekte aus REFERENZEN (src/config/startseite.ts). Die Ergebnis-Sätze fassen NUR dort belegte Angaben zusammen
+// (keine erfundenen Zahlen, Vorschau ehrlich gekennzeichnet). Bilder: <Bild> aus src/assets/bilder/referenzen/ (lazy, unter dem
+// ersten Bildschirm; der Bildrahmen hat einen Champagner-Grund, damit vor dem Laden kein grauer Kasten steht).
+import Bild from '../Bild.astro';
+import Icon from '../Icon.astro';
+import LsKopf from './LsKopf.astro';
+import { REFERENZEN } from '../../config/startseite';
+import { href } from '../../lib/paths';
+import type { BeweisKarte } from './typen';
+
+/** Ergebnis in einem Satz, nur aus `gemacht`/`ergebnis` in REFERENZEN abgeleitet (Messwerte: alte Website gegen Vorschau). */
+const SATZ: Record<string, string> = {
+  'Bauwelt Handwerk': 'Online mit Kostenrechner und Anfrage für den Vor-Ort-Termin.',
+  'Destar Lackdoktor': 'Hauptinhalt am Handy nach 1,8 statt 11,1 Sekunden sichtbar.',
+  Funkelfilm: 'Startseite mit 1,0 MB statt 47,8 MB Daten.',
+};
+const STANDARD: BeweisKarte[] = REFERENZEN.liste
+  .filter((r) => r.name && r.bild && SATZ[r.name])
+  .slice(0, 3)
+  .map((r) => ({
+    bild: r.bild!,
+    alt: `Startseite der Website von ${r.name}${r.status === 'vorschau' ? ' (Vorschau)' : ''}`,
+    name: r.name!,
+    unter: [r.branche, r.ort].filter(Boolean).join(' · '),
+    satz: SATZ[r.name!],
+    etikett: REFERENZEN.etikett[r.status],
+  }));
+
+interface Props {
+  karten?: BeweisKarte[];
+  kenn?: string;
+  titel?: string;
+  /** feine Zeile unter den Karten */
+  fein?: string;
+}
+const {
+  karten = STANDARD,
+  kenn = 'Beispiele',
+  titel = 'Aus ==unserer Arbeit==',
+  fein = '„Vorschau“ heißt: fertig gebaut, noch nicht online. Messwerte: alte Website gegen Vorschau.',
+} = Astro.props;
+---
+
+<section class="section sn ls-band ls-beweis" aria-labelledby="ls-beweis-h">
+  <div class="wrap">
+    <LsKopf id="ls-beweis-h" kenn={kenn} titel={titel} />
+    <ul class="ls-beweise">
+      {karten.slice(0, 3).map((k) => (
+        <li class="ls-bkarte">
+          <div class="ls-bkarte__bild">
+            <Bild name={k.bild} alt={k.alt} widths={[400, 800]} sizes="(min-width: 1100px) 360px, (min-width: 700px) 30vw, 40vw" class="ls-bkarte__img" />
+            {k.etikett && <span class="ls-bkarte__etikett">{k.etikett}</span>}
+          </div>
+          <div class="ls-bkarte__inhalt">
+            <h3 class="ls-bkarte__name">{k.name}</h3>
+            {k.unter && <p class="ls-bkarte__unter">{k.unter}</p>}
+            <p class="ls-bkarte__satz">{k.satz}</p>
+          </div>
+        </li>
+      ))}
+    </ul>
+    <div class="ls-beweis__fuss">
+      <a class="sn-link" href={href('/beispiele/')}>Alle Beispiele ansehen <Icon name="arrow" size={18} /></a>
+      {fein && <p class="ls-hinweis">{fein}</p>}
+    </div>
+  </div>
+</section>

@@ -1,0 +1,25 @@
+---
+// Kachelraster der Übersichten /leistungen/ und /branchen/ (Runde 2, 30.11.2026): je Kachel Goldsiegel mit Icon, Name, EINE kurze
+// Zeile und Pfeil; die ganze Kachel ist der Link. Beim Hover wischt ein Glanz einmal darüber („vergoldet“), nur ohne reduzierte Bewegung.
+import Icon from '../Icon.astro';
+import type { NavKachel } from './typen';
+
+interface Props { kacheln: NavKachel[] }
+const { kacheln } = Astro.props;
+---
+
+<ul class="ls-navkacheln">
+  {kacheln.map((k) => (
+    <li>
+      <a class="ls-navkachel" href={k.href}>
+        <span class="ls-siegel" aria-hidden="true"><Icon name={k.icon} size={24} /></span>
+        <span class="ls-navkachel__text">
+          <strong class="ls-navkachel__name">{k.name}</strong>
+          <span class="ls-navkachel__kurz">{k.kurz}</span>
+          {k.etikett && <span class="ls-kachel__etikett">{k.etikett}</span>}
+        </span>
+        <span class="ls-navkachel__pfeil" aria-hidden="true"><Icon name="arrow" size={18} /></span>
+      </a>
+    </li>
+  ))}
+</ul>

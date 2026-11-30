@@ -1,0 +1,98 @@
+---
+// Englische Startseite /en/ (30.11.2026, Mehrsprachigkeit; Entsprechung von / laut config/i18n.ts). Gleiche Abfolge wie die deutsche
+// Startseite nach KISS + AIDA: Hero mit Bühne (Aufmerksamkeit) → Problem → Lösung (Interesse) → Website + Web-App, erst sehen, Preise
+// (Wunsch) → nächster Schritt (Handlung). Texte: config/i18n/en.ts, Preise aus config/pakete-abo.ts. Stil: start-neu.css, start-6176.css
+// (Hero), components/en/en.css. Kein <style>-Block (wie index.astro).
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import EnHero from '../../components/en/EnHero.astro';
+import EnPakete from '../../components/en/EnPakete.astro';
+import EnErstsehen from '../../components/en/EnErstsehen.astro';
+import NaechsterSchritt from '../../components/NaechsterSchritt.astro';
+import ProblemIcon from '../../components/start6176/ProblemIcon.astro';
+import Icon from '../../components/Icon.astro';
+import { hl } from '../../lib/hl';
+import { href } from '../../lib/paths';
+import { START_EN as T, SCHRITT_EN, PREIS_HINWEIS, LAUFZEIT } from '../../config/i18n/en';
+import { enSeite, enService } from '../../config/i18n/schema-en';
+import '../../styles/start-neu.css';
+import '../../styles/start-6176.css';
+import '../../styles/wow.css';
+import '../../components/en/en.css';
+
+const beschreibung = T.seoText();
+---
+
+<BaseLayout
+  lang="en"
+  title={T.seoTitel}
+  description={beschreibung}
+  schema={[enSeite(Astro.site, 'WebPage', '/en/', T.seoTitel, beschreibung), enService(Astro.site, beschreibung)]}
+>
+  {/* A · Aufmerksamkeit */}
+  <EnHero />
+
+  {/* I · Interesse: Problem → Lösung – wie J6Problem (KISS 30.11.2026): je Paar EINE Karte, Problem golden durchgestrichen, darunter Lösung + ein Satz */}
+  <section class="section sn jp jp--neu" id="problem" aria-labelledby="jp-h">
+    <div class="wrap">
+      <div class="sn-kopf jp__kopf">
+        <h2 id="jp-h" class="sn-h2 sn-h2--klein"><Fragment set:html={hl(T.problem.titel)} /></h2>
+      </div>
+      <ul class="jp-paare">
+        {T.problem.karten.map((k) => (
+          <li class="jp-paar">
+            <p class="jp-paar__problem">
+              <span class="jp-paar__ico" aria-hidden="true"><ProblemIcon icon={k.icon} size={20} /></span>
+              <span><span class="sr-only">{T.problem.heute}: </span><s class="jp-paar__alt">{k.problem}</s></span>
+            </p>
+            <h3 class="jp-paar__titel">{k.titel}</h3>
+            <p class="jp-paar__satz">{k.kurz}</p>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  {/* Website + Web-App */}
+  <section class="section sn en" aria-labelledby="en-leistungen-h">
+    <div class="wrap">
+      <div class="sn-kopf">
+        <h2 id="en-leistungen-h" class="sn-h2 sn-h2--klein" set:html={hl(T.leistungen.titel)} />
+        <p class="sn-lead">{T.leistungen.lead}</p>
+      </div>
+      <div class="en-duo">
+        {T.leistungen.karten.map((k) => (
+          <article class="en-duo__karte reveal">
+            <div class="en-duo__kopf">
+              <span class="en-siegel" aria-hidden="true"><Icon name={k.icon} size={24} /></span>
+              <p class="en-duo__marke">{k.marke}</p>
+            </div>
+            <h3 class="en-duo__titel">{k.einzeiler}</h3>
+            <p class="en-duo__text">{k.text}</p>
+            <ol class="en-fluss" aria-label={`${k.marke}: ${k.fluss.join(', ')}`}>{k.fluss.map((f) => <li><span>{f}</span></li>)}</ol>
+            <ul class="en-haken">{k.vorteile.map((v) => <li>{v}</li>)}</ul>
+            <a class="sn-link" href={href(`/en/services/#${k.id}`)}>{T.leistungen.mehr} <Icon name="arrow" size={18} /></a>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  {/* D · Wunsch: erst sehen, dann entscheiden – wie J6Erstsehen (Prozess-Linie, je Station höchstens 1 Satz) */}
+  <EnErstsehen />
+
+  {/* Preise */}
+  <section class="section sn en" id="pricing" aria-labelledby="en-preise-h">
+    <div class="wrap">
+      <div class="sn-kopf sn-kopf--mitte">
+        <p class="sn-kenn">{T.preise.kenn}</p>
+        <h2 id="en-preise-h" class="sn-h2" set:html={hl(T.preise.titel)} />
+      </div>
+      <EnPakete kompakt />
+      <p class="en-fein en-fein--mitte">{LAUFZEIT} {PREIS_HINWEIS}</p>
+      <p class="en-weiter"><a class="sn-link" href={href('/en/pricing/')}>{T.preise.link} <Icon name="arrow" size={18} /></a></p>
+    </div>
+  </section>
+
+  {/* A · Handlung */}
+  <NaechsterSchritt lang="en" satz={SCHRITT_EN.satz.start} />
+</BaseLayout>

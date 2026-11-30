@@ -4,16 +4,18 @@
 // Je Bereich die neuesten zwei bis drei Einträge, Daten aus den Sammlungen ratgeber/blog und aus src/config/fragen.ts.
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PageHeader from '../components/PageHeader.astro';
-import { SEITEN_FOTO } from '../config/bilder';
 import Icon from '../components/Icon.astro';
 import { getCollection } from 'astro:content';
 import { href } from '../lib/paths';
 import { FRAGEN_TITEL, fragenNachThema } from '../config/fragen';
-import SnAbschluss from '../components/startneu/SnAbschluss.astro';
+import NaechsterSchritt from '../components/NaechsterSchritt.astro'; // 30.11.2026 Customer Journey (nächster Schritt)
+import { SCHRITT_SATZ } from '../config/naechster-schritt';
 import '../styles/start-neu.css';
+import '../styles/seite-rhythmus.css';
 import '../styles/seite-wissen.css';
-// Neues Aussehen im Stil der Startseite (Jamil Talk qh87y3sj #5892, 14.11.2026): drei ruhige Karten mit Nummer statt Icon-Kachel,
-// Einträge als Liste mit feinen Linien, Abschluss wie auf der Startseite. Stil: src/styles/seite-wissen.css (.swi-).
+import type { IconName } from '../config/site';
+// KISS-Runde 2 (30.11.2026): ein Abschnitt mit drei Karten (Symbol im goldenen Siegel, ein Satz, neueste Einträge), dann Nächster
+// Schritt. Stil: seite-rhythmus.css + seite-wissen.css (.swi-).
 
 const datumText = (d: Date) => d.toLocaleDateString('de-DE', { day: 'numeric', month: 'long', year: 'numeric' });
 
@@ -38,10 +40,10 @@ const blog = (await getCollection('blog'))
   .slice(0, 3)
   .map((b) => ({ titel: b.data.title, path: `/blog/${b.id}/`, info: datumText(b.data.date), entwurf: !!b.data.draft }));
 
-const BEREICHE: { titel: string; text: string; path: string; alle: string; eintraege: { titel: string; path: string; info: string; entwurf?: boolean }[] }[] = [
-  { titel: 'Ratgeber', text: 'Kurz erklärt: was eine Website kostet, mieten oder kaufen, Software, Cloud und IT.', path: '/ratgeber/', alle: 'Alle Ratgeber', eintraege: ratgeber },
-  { titel: FRAGEN_TITEL, text: 'Antworten zu Paketen und Preisen, Ablauf, Technik und Vertrag.', path: '/fragen/', alle: 'Alle Fragen', eintraege: fragen },
-  { titel: 'Blog', text: 'Einordnungen zu Websites, Sichtbarkeit bei Google und in der KI-Suche für kleine und mittlere Unternehmen.', path: '/blog/', alle: 'Zum Blog', eintraege: blog },
+const BEREICHE: { icon: IconName; titel: string; text: string; path: string; alle: string; eintraege: { titel: string; path: string; info: string; entwurf?: boolean }[] }[] = [
+  { icon: 'book', titel: 'Ratgeber', text: 'Website, Software, Cloud und IT, kurz erklärt.', path: '/ratgeber/', alle: 'Alle Ratgeber', eintraege: ratgeber },
+  { icon: 'frage', titel: FRAGEN_TITEL, text: 'Pakete, Ablauf, Technik und Vertrag.', path: '/fragen/', alle: 'Alle Fragen', eintraege: fragen },
+  { icon: 'pen', titel: 'Blog', text: 'Sichtbarkeit bei Google und in der KI-Suche.', path: '/blog/', alle: 'Zum Blog', eintraege: blog },
 ];
 ---
 
@@ -50,22 +52,18 @@ const BEREICHE: { titel: string; text: string; path: string; alle: string; eintr
   description="Wissen von webgold an einem Ort: Ratgeber zu Website, Software und Cloud, häufige Fragen zu Paketen und Ablauf sowie Beiträge im Blog."
   breadcrumb={[{ name: 'Wissen', path: '/wissen/' }]}
 >
-  <PageHeader eyebrow="Ratgeber, Fragen und Blog" title="==Wissen==" foto={SEITEN_FOTO.wissen} lead="Hier finden Sie unsere Ratgeber, die häufigsten Fragen und den Blog an einem Ort. Kurz erklärt, rund um Website, Software und Cloud für Unternehmen." />
+  <PageHeader eyebrow="Ratgeber, Fragen und Blog" title="==Wissen==" grafik="wissen" lead="Kurz erklärt, rund um Website, Software und Cloud. Alles an einem Ort." />
 
   <section class="section sn swi" aria-labelledby="swi-h">
     <div class="wrap">
-      <!-- von uns ergänzt (#5892): Kopf über den drei Bereichen -->
-      <div class="sn-kopf">
-        <div>
-          <p class="sn-kenn">Drei Bereiche</p>
-          <h2 id="swi-h" class="sn-h2 sn-h2--klein">Kurz erklärt, <mark class="hl">wenn Sie es brauchen</mark>.</h2>
-        </div>
-        <p class="sn-lead">Lesen Sie in Ruhe nach, bevor Sie entscheiden. Je Bereich sehen Sie hier die neuesten Einträge.</p>
+      <div class="sn-kopf sn-kopf--mitte">
+        <p class="sn-kenn">Drei Bereiche</p>
+        <h2 id="swi-h" class="sn-h2">Lesen, <mark class="hl">wenn Sie es brauchen</mark>.</h2>
       </div>
       <ul class="swi-raster">
-        {BEREICHE.map((b, i) => (
+        {BEREICHE.map((b) => (
           <li class="swi-karte">
-            <span class="swi-karte__nr" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+            <span class="swi-karte__ico" aria-hidden="true"><Icon name={b.icon} size={24} /></span>
             <h3 class="sn-h3"><a href={href(b.path)}>{b.titel}</a></h3>
             <p class="swi-karte__text">{b.text}</p>
             {b.eintraege.length > 0 && (
@@ -89,6 +87,6 @@ const BEREICHE: { titel: string; text: string; path: string; alle: string; eintr
     </div>
   </section>
 
-  <SnAbschluss />
+  <NaechsterSchritt satz={SCHRITT_SATZ.wissen} />
 </BaseLayout>
 

@@ -1,0 +1,29 @@
+---
+// Feste Leiste unten am Handy/Tablet für englische Seiten (Gegenstück zu StickyBar.astro, das deutsch bleibt): „Free consultation“ +
+// WhatsApp mit englischer Vorlage. BaseLayout bindet sie bei lang='en' statt StickyBar ein. Am PC (≥ 960 px) ausgeblendet.
+import { href } from '../../lib/paths';
+import { whatsappLink } from '../../config/site';
+import { UI_EN } from '../../config/i18n/en';
+import Icon from '../Icon.astro';
+---
+
+<aside class="en-sticky" aria-label={UI_EN.stickyLabel}>
+  <a class="btn btn--primary btn--sm en-sticky__btn" href={href(UI_EN.ctaPfad)}>{UI_EN.cta}</a>
+  <a class="btn btn--ghost btn--sm en-sticky__btn en-sticky__wa" href={whatsappLink(UI_EN.waText)} target="_blank" rel="noopener" aria-label={`${UI_EN.whatsappSchreiben} ${UI_EN.neuerTab}`}>
+    <Icon name="whatsapp" size={18} /> {UI_EN.whatsapp}
+  </a>
+</aside>
+
+<style>
+  .en-sticky {
+    position: fixed; inset: auto 0 0 0; z-index: 48;
+    background: rgb(255 255 255 / 97%); border-top: 1px solid var(--line);
+    padding: 8px 12px calc(8px + env(safe-area-inset-bottom));
+    display: flex; gap: 8px; align-items: center;
+    height: calc(var(--stickybar-h) + env(safe-area-inset-bottom));
+    box-shadow: 0 -8px 24px rgb(17 24 39 / 8%);
+  }
+  .en-sticky__btn { flex: 1 1 0; min-width: 0; padding: 9px 10px; font-size: var(--fs-body); line-height: 1.15; text-align: center; white-space: normal; }
+  .en-sticky__wa { flex: 0 0 auto; border-color: var(--line); }
+  @media (min-width: 960px) { .en-sticky { display: none; } }
+</style>

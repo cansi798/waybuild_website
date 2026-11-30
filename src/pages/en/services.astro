@@ -1,0 +1,89 @@
+---
+// /en/services/ – englische Leistungsseite (30.11.2026, Mehrsprachigkeit; Entsprechung von /leistungen/). KISS: zwei Leistungen
+// (Website #websites, Individuelle Software/Web-App #software) → So läuft es ab → nächster Schritt. Texte: config/i18n/en.ts.
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import NaechsterSchritt from '../../components/NaechsterSchritt.astro';
+import Icon from '../../components/Icon.astro';
+import { hl } from '../../lib/hl';
+import { href } from '../../lib/paths';
+import { LEISTUNGEN_EN as L, SCHRITT_EN, UI_EN, WEBSITE_AB, SOFTWARE_AB, EINRICHTUNG_SOFTWARE } from '../../config/i18n/en';
+import { enSeite, enService } from '../../config/i18n/schema-en';
+import '../../styles/start-neu.css';
+import '../../components/en/en.css';
+
+const nr = (i: number) => String(i + 1).padStart(2, '0');
+---
+
+<BaseLayout
+  lang="en"
+  title={L.seoTitel}
+  description={L.seoText}
+  schema={[enSeite(Astro.site, 'WebPage', '/en/services/', L.seoTitel, L.seoText), enService(Astro.site, L.seoText)]}
+>
+  <PageHeader eyebrow={L.eyebrow} title={L.titel} unter={L.unter} lead={L.lead} grafik="website" grafikLabel="Graphic: a website builds itself, on desktop and on mobile">
+    <div class="en-weiter en-weiter--links">
+      <a class="btn btn--lg" href={href(UI_EN.ctaPfad)}>{SCHRITT_EN.knopf}</a>
+    </div>
+  </PageHeader>
+
+  <section class="section sn en" id="websites" aria-labelledby="en-web-h">
+    <div class="wrap">
+      <div class="sn-kopf">
+        <p class="sn-kenn">{L.website.kenn}</p>
+        <h2 id="en-web-h" class="sn-h2 sn-h2--klein" set:html={hl(L.website.titel)} />
+        <p class="sn-lead">{L.website.lead}</p>
+      </div>
+      <ul class="en-karten en-karten--4">
+        {L.website.punkte.map((p) => (
+          <li class="en-karte reveal">
+            <span class="en-siegel" aria-hidden="true"><Icon name={p.icon} size={24} /></span>
+            <h3>{p.titel}</h3>
+            <p>{p.text}</p>
+          </li>
+        ))}
+      </ul>
+      <p class="en-weiter"><a class="sn-link" href={href('/en/pricing/')}>{WEBSITE_AB()} <Icon name="arrow" size={18} /></a></p>
+    </div>
+  </section>
+
+  <section class="section sn en" id="software" aria-labelledby="en-app-h">
+    <div class="wrap">
+      <div class="sn-kopf">
+        <p class="sn-kenn">{L.software.kenn}</p>
+        <h2 id="en-app-h" class="sn-h2 sn-h2--klein" set:html={hl(L.software.titel)} />
+        <p class="sn-lead">{L.software.lead}</p>
+      </div>
+      <ul class="en-karten en-karten--4">
+        {L.software.beispiele.map((p) => (
+          <li class="en-karte reveal">
+            <span class="en-siegel" aria-hidden="true"><Icon name={p.icon} size={24} /></span>
+            <h3>{p.titel}</h3>
+            <p>{p.text}</p>
+          </li>
+        ))}
+      </ul>
+      <p class="en-weiter"><a class="sn-link" href={href('/en/pricing/#pk-software')}>{SOFTWARE_AB()}, {EINRICHTUNG_SOFTWARE} <Icon name="arrow" size={18} /></a></p>
+    </div>
+  </section>
+
+  <section class="section sn en" aria-labelledby="en-ablauf-h">
+    <div class="wrap">
+      <div class="sn-kopf">
+        <p class="sn-kenn">{L.ablauf.kenn}</p>
+        <h2 id="en-ablauf-h" class="sn-h2 sn-h2--klein" set:html={hl(L.ablauf.titel)} />
+      </div>
+      <ol class="en-schritte en-schritte--4">
+        {L.ablauf.schritte.map((s, i) => (
+          <li class="en-schritt reveal">
+            <span class="en-schritt__nr" aria-hidden="true">{nr(i)}</span>
+            <h3>{s.titel}</h3>
+            <p>{s.text}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <NaechsterSchritt lang="en" satz={SCHRITT_EN.satz.leistungen} />
+</BaseLayout>

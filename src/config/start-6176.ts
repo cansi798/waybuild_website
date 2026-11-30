@@ -39,6 +39,8 @@ export const ALT_ZEIGEN = {
   browserBox: false, // separate Box „Läuft einfach im Browser“ unter dem Wechsler (#6397) – seit Jamil #6424 kleiner Hinweis im Wechsler; true = Box wieder
   heroSchnell: true, // Jamil #6927: schlanke Schnellstart-Zeile im Hero; false = wieder weg
   heroZeile: false, // „Keine Tickets. Kein CMS. Keine Technikkenntnisse.“ im Hero – seit Jamil #6417 aus; true = wieder sichtbar
+  // WOW-Überarbeitung 30.11.2026 (docs/superpowers/specs/2026-11-30-wow-redesign-design.md, „Der goldene Moment“):
+  heroBuehne: true, // Hero als helle, goldene Bühne („veredelt“) mit Browserfenster, Branchenwechsel + 3 Benachrichtigungen (J6Buehne, J_HERO_BUEHNE); false = Hero wie vorher (nur Text)
   // Jamil #6408–#6412 (19.11.2026, „diese abschnitte entfernen“): ausgeblendet, nicht gelöscht – true = wieder sichtbar
   wachsenAbschnitt: false, // „Starten Sie dort, wo Sie heute stehen.“ (J6Wachsen, Treppe Website → WebApp)
   prozessAbschnitt: false, // „Bevor wir Software entwickeln, verstehen wir Ihren Arbeitsalltag.“ (J6Prozess)
@@ -66,7 +68,8 @@ export const HERO_PREISE = {
   /** Zusatz hinter den Preisen (Jamil #6399: „netto“). Alternative: ' zzgl. MwSt.' */
   mwst: ' netto',
 };
-const preis = (n: number) => `${n.toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}\u00a0€`;
+// 30.11.2026: ganze Beträge ohne Cent (299 €), sonst mit Cent (54,99 €) – wie euro() in pakete-abo.ts; vorher immer 2 Nachkommastellen
+const preis = (n: number) => `${n.toLocaleString('de-DE', { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 })}\u00a0€`;
 
 /** 1. Hero (Jamil #6176) */
 export const J_HERO = {
@@ -83,14 +86,21 @@ export const J_HERO = {
   // KISS 30.11.2026 (vorher: 'Wir entwickeln Ihren individuellen Webauftritt und maßgeschneiderte Software – und verbinden beides zu einem
   // System, das exakt so funktioniert, wie Ihr Betrieb arbeitet.')
   unter: 'Ihre Website und Ihre Software aus einer Hand – verbunden zu einem System, das so arbeitet wie Ihr Betrieb.',
+  /** 30.11.2026: kürzere Subline nur für Handys (< 640 px), damit die Bühne im ersten Bildschirm sichtbar wird */
+  unterKurz: 'Website und Software aus einer Hand – verbunden zu einem System.',
   zeile: 'Keine Tickets. Kein CMS. Keine Technikkenntnisse.',
   /** Jamil #6959 (22.11.2026): dezente Zeile direkt über der H1 – ohne Superlativ */
-  hinweis: 'Für Gründer und etablierte Betriebe', // Jamil #7015 (vorher „Ideal für Gründer und Betriebe, die sich neu aufstellen“)
+  // 30.11.2026 (Kunde: kleine Unternehmen und Mittelstand, alle Branchen); vorher 'Für Gründer und etablierte Betriebe' (Jamil #7015,
+  // davor „Ideal für Gründer und Betriebe, die sich neu aufstellen“)
+  hinweis: 'Für kleine Unternehmen und den Mittelstand – in jeder Branche',
   knopf: 'Kostenlose Beratung', // Ziel: Kontakt, Anliegen Erstberatung (ANLIEGEN.erstberatung)
   /** Ruhige Zeile direkt unter den Knöpfen (Jamil #6396, wörtlich; Preise aus HERO_PREISE) */
+  // 30.11.2026: Software hat jetzt eine einmalige Einrichtung (pakete-abo.ts) → „ohne hohe Einmalkosten“ gilt nur noch für Websites.
+  // vorher: [`Websites ab … / Monat`, `Individuelle Software ab … / Monat – ohne hohe Einmalkosten. Kostenlose Vorschau vorab.`]
   preiszeile: [
-    `Websites ab ${preis(HERO_PREISE.website)}${HERO_PREISE.mwst}\u00a0/ Monat`,
-    `Individuelle Software ab ${preis(HERO_PREISE.software)}${HERO_PREISE.mwst}\u00a0/ Monat – ohne hohe Einmalkosten. Kostenlose Vorschau vorab.`,
+    `Websites ab ${preis(HERO_PREISE.website)}${HERO_PREISE.mwst}\u00a0/ Monat, ohne Einrichtungsgebühr`,
+    `Individuelle Software ab ${preis(HERO_PREISE.software)}${HERO_PREISE.mwst}\u00a0/ Monat`,
+    'Kostenlose Vorschau vorab.',
   ],
   /** Hero-Visual (Jamil #6192, 18.11.2026; Sicherung davor: Tag vor-jamil-6192-20261118): statt nur eines Handys drei echte
    *  Beispiele, je Nachricht (links) → sichtbares Ergebnis (rechts, eigenes CSS-Mockup) → Häkchen mit Jamils Ergebnis-Text.
@@ -120,6 +130,54 @@ export const J_HERO = {
   },
 } as const;
 
+/** WOW-Hero „Der goldene Moment“ (30.11.2026, Schalter ALT_ZEIGEN.heroBuehne): Bühne unter dem Hero-Text (J6Buehne.astro, styles/hero-buehne.css).
+ *  Browserfenster mit der Website eines erfundenen Musterbetriebs (keine echten Firmen, Personen oder Fotos), daraus schweben drei
+ *  Benachrichtigungen: Website → Anfrage → Termin → Angebot. Uhrzeiten am Abend = Feierabend-Gefühl. Grafik ist aria-hidden, `sr` beschreibt sie.
+ *  Seit Nachbesserung 30.11.2026 (Kunde: alle Branchen): nach der ersten Sequenz wechselt das Fenster ruhig zwischen drei Beispielbetrieben
+ *  (`beispiele`, erster = Standbild ohne JS/bei reduzierter Bewegung). Vorher nur der Handwerksbetrieb (`fenster` + `karten`, jetzt beispiele[0]).
+ *  `bild` = Illustration in J6Buehne.astro, `stil` = Farbwelt des Musterbetriebs (hero-buehne.css), `icon` je Kachel/Karte ebenfalls dort. */
+export const J_HERO_BUEHNE = {
+  hinweis: 'Beispielhafte Darstellung', // UWG: Darstellung als Beispiel kennzeichnen
+  sr: 'Beispielhafte Darstellung: die neue Website eines Musterbetriebs, im Wechsel aus Handwerk, Praxis und Maschinenbau. Am Abend kommt über die Website eine Anfrage herein, danach werden Termin oder Rückruf eingeplant und ein Angebot oder Auftrag liegt als Entwurf bereit.',
+  tab: 'Ihre neue Website',
+  menue: ['Leistungen', 'Über uns', 'Kontakt'],
+  beispiele: [
+    {
+      stil: 'handwerk', bild: 'bad',
+      adresse: 'meisterbetrieb-muster.de', firma: 'Meisterbetrieb Muster',
+      zeile: 'Bad · Heizung · Sanitär', titel: 'Ihr neues Bad. Aus einer Hand.', knopf: 'Anfrage senden',
+      kacheln: [{ icon: 'tropfen', text: 'Badsanierung' }, { icon: 'flamme', text: 'Heizung' }, { icon: 'schluessel', text: 'Wartung' }],
+      karten: [
+        { art: 'anfrage', titel: 'Neue Anfrage', text: 'Badsanierung', zeit: '21:47' },
+        { art: 'termin', titel: 'Termin bestätigt', text: 'Do 10:00 · vor Ort', zeit: '21:48' },
+        { art: 'angebot', titel: 'Angebot bereit', text: 'Zum Freigeben', zeit: '21:52' },
+      ],
+    },
+    {
+      stil: 'praxis', bild: 'praxis',
+      adresse: 'praxis-muster.de', firma: 'Praxis Muster',
+      zeile: 'Physiotherapie', titel: 'Wieder gut in Bewegung.', knopf: 'Termin anfragen',
+      kacheln: [{ icon: 'herz', text: 'Physiotherapie' }, { icon: 'puls', text: 'Krankengymnastik' }, { icon: 'haus', text: 'Hausbesuche' }],
+      karten: [
+        { art: 'anfrage', titel: 'Terminanfrage', text: 'Physiotherapie', zeit: '20:58' },
+        { art: 'rueckruf', titel: 'Rückruf eingeplant', text: 'Mo 8:30', zeit: '20:59' },
+        { art: 'angebot', titel: 'Bestätigung bereit', text: 'Zum Senden', zeit: '21:03' },
+      ],
+    },
+    {
+      stil: 'industrie', bild: 'werk',
+      adresse: 'muster-maschinenbau.de', firma: 'Muster Maschinenbau GmbH',
+      zeile: 'Sondermaschinen · Service', titel: 'Maschinen, die zu Ihrer Fertigung passen.', knopf: 'Projekt anfragen',
+      kacheln: [{ icon: 'zahnrad', text: 'Sondermaschinen' }, { icon: 'paket', text: 'Ersatzteile' }, { icon: 'schluessel', text: 'Service' }],
+      karten: [
+        { art: 'anfrage', titel: 'Neue Anfrage', text: 'Ersatzteil mit Zeichnung', zeit: '21:36' },
+        { art: 'rueckruf', titel: 'Rückruf eingeplant', text: 'Di 9:00 · Vertrieb', zeit: '21:37' },
+        { art: 'auftrag', titel: 'Auftrag angelegt', text: 'Positionen übernommen', zeit: '21:41' },
+      ],
+    },
+  ],
+} as const;
+
 /** 2. Problem-Section: Texte seit Jamil #6198 (18.11.2026) WÖRTLICH (Überschrift wie #6176, neue Subheadline, 4 neue Problemkarten,
  *  Abschlusszeile). Vorher (#6176): Einleitung „Viele Unternehmen möchten … Stattdessen entstehen:“ + kürzere Kartentexte. */
 export const J_PROBLEM = {
@@ -138,13 +196,17 @@ export const J_PROBLEM = {
  *  keine). Gestaltung #6374: keine Mockups, je Karte ein schlichtes einfarbiges Linien-Icon, viel Weißraum. Karte 2 aus #6377 eingefügt,
  *  die bisherigen Karten 2/3 rücken auf 3/4 (Auslegung, im Talk gefragt). Icons: J6Problem.astro. */
 export const J_PROBLEM_NEU = {
-  titel: 'Wo Betriebe heute ==Kunden und Zeit== verlieren', // Jamil #6483 „A“ (vorher „Wo im Arbeitsalltag oft unnötig Zeit liegen bleibt“)
+  // WOW 30.11.2026 (Gefühlssprache, Spec „Der goldene Moment“); vorher: 'Wo Betriebe heute ==Kunden und Zeit== verlieren' (Jamil #6483 „A“,
+  // davor „Wo im Arbeitsalltag oft unnötig Zeit liegen bleibt“)
+  titel: 'Es ist 21 Uhr. Sie schreiben ==noch Angebote==.',
   karten: [
     // KISS 30.11.2026: Texte gekürzt (Kern unverändert, frühere Fassung im Git-Verlauf)
-    { icon: 'brief', titel: 'Die Website ist nur eine Visitenkarte', text: 'Anfragen kommen unvollständig per E-Mail – oder gehen im Trubel unter.' },
-    { icon: 'puzzle', titel: 'Fertige Programme passen nicht', text: 'Was die Software nicht kann, landet wieder in Excel und auf Notizzetteln.' },
-    { icon: 'pfeile', titel: 'Alles wird mehrfach abgetippt', text: 'Von der E-Mail in Excel, in den Kalender, ins Rechnungsprogramm. Das kostet Zeit und bringt Fehler.' },
-    { icon: 'lupe', titel: 'Jeder sucht die aktuelle Info', text: 'Mal im Chat, mal im Ordner, mal auf dem Zettel. Neue Mitarbeiter blicken wochenlang nicht durch.' },
+    // WOW 30.11.2026: Titel aus Ihrer Sicht (Texte unverändert). vorher: 'Die Website ist nur eine Visitenkarte' · 'Fertige Programme passen nicht'
+    // · 'Alles wird mehrfach abgetippt' · 'Jeder sucht die aktuelle Info'
+    { icon: 'brief', titel: 'Ihre Website ist nur eine Visitenkarte', text: 'Anfragen kommen unvollständig per E-Mail – oder gehen im Trubel unter.' },
+    { icon: 'puzzle', titel: 'Die Software passt nicht zu Ihnen', text: 'Was die Software nicht kann, landet wieder in Excel und auf Notizzetteln.' },
+    { icon: 'pfeile', titel: 'Sie tippen alles mehrfach ab', text: 'Von der E-Mail in Excel, in den Kalender, ins Rechnungsprogramm. Das kostet Zeit und bringt Fehler.' },
+    { icon: 'lupe', titel: 'Und wo war noch mal die Info?', text: 'Mal im Chat, mal im Ordner, mal auf dem Zettel. Neue Mitarbeiter blicken wochenlang nicht durch.' },
   ],
 } as const;
 
@@ -155,22 +217,28 @@ export const J_PROBLEM_NEU = {
 export const J_PROBLEM_WEG = {
   // marke „So machen wir es“ seit Jamil #7030 entfernt
   /** Jamil #7086 (23.11.2026): Weg-Leiste über den Karten + Marken je Seite, damit klar ist: das ist der Weg mit webgold (Problem → Lösung) */
-  weg: { titel: 'Ihr Weg mit webgold', start: 'In 4 Schritten vom Problem zur Lösung', problem: 'Das Problem', mit: 'Lösung mit webgold' }, // Jamil #7110
+  // WOW 30.11.2026: Marken als Vorher/Nachher (vorher: problem 'Das Problem', mit 'Lösung mit webgold', Jamil #7110)
+  weg: { titel: 'Ihr Weg mit webgold', start: 'In 4 Schritten vom Problem zur Lösung', problem: 'Heute', mit: 'Mit webgold' },
   loesungen: [
     // Karte 1: eigener Text seit Jamil #6984/#6989 (22.11.2026), WÖRTLICH; J_MASS bleibt unverändert (vorher J_MASS.schritte[0] „Ein individueller
     // Online-Kalkulator auf der Website“ / zeigt).
     // KISS 30.11.2026: Lösungstexte auf einen Satz gekürzt (frühere Fassungen Jamil #6984–#6993/#7237 im Git-Verlauf)
-    { schritt: 0, text: 'zeigt', titel: 'Ihre Website wird zum Eingang',
-      inhalt: 'Anfragen kommen vollständig an – direkt in Ihrer Software. Auf Wunsch im Premium-Design.' },
+    // WOW 30.11.2026: Titel als Gefühl danach (vorher: 'Ihre Website wird zum Eingang' · 'Software nach Ihren Abläufen' · 'Alles an einem Ort')
+    { schritt: 0, text: 'zeigt', titel: 'Ihre Website arbeitet für Sie',
+      inhalt: 'Anfragen kommen vollständig an – direkt in Ihrer Software. Auf Wunsch im Premium-Design.',
+      kurz: 'Anfragen kommen vollständig an – direkt in Ihre Software.' }, // kurz: Startseite seit 30.11.2026 (KISS, ≤ 9 Wörter)
     // Karte 2: eigener Text seit Jamil #6985 (22.11.2026), WÖRTLICH (vorher J_MASS.schritte[3] / warum)
-    { schritt: 3, text: 'warum', titel: 'Software nach Ihren Abläufen',
-      inhalt: 'Wir bauen genau das, was Ihr Betrieb braucht. Von der Kundenverwaltung bis zur Terminbuchung.' },
+    { schritt: 3, text: 'warum', titel: 'Software, die zu Ihnen passt',
+      inhalt: 'Wir bauen genau das, was Ihr Betrieb braucht. Von der Kundenverwaltung bis zur Terminbuchung.',
+      kurz: 'Gebaut für Ihre Abläufe – nicht umgekehrt.' },
     // Karte 3 (doppelt abtippen): eigener Text seit Jamil #6988 (22.11.2026), WÖRTLICH (vorher J_MASS.schritte[1] / zeigt)
     { schritt: 1, text: 'zeigt', titel: 'Einmal eingeben. Fertig.',
-      inhalt: 'Aus der Anfrage wird direkt ein Auftrag mit Aufgaben – ohne Abtippen.' },
+      inhalt: 'Aus der Anfrage wird direkt ein Auftrag mit Aufgaben – ohne Abtippen.',
+      kurz: 'Aus der Anfrage wird direkt ein Auftrag.' },
     // Karte 4 (aktuelle Info suchen): eigener Text seit Jamil #6992/#6993 (22.11.2026), WÖRTLICH (vorher J_MASS.schritte[2] / zeigt)
-    { schritt: 2, text: 'zeigt', titel: 'Alles an einem Ort',
-      inhalt: 'Absprachen, Dokumente, Auftragsstand: Jeder im Team sieht sofort, was zu tun ist.' },
+    { schritt: 2, text: 'zeigt', titel: 'Alle wissen Bescheid',
+      inhalt: 'Absprachen, Dokumente, Auftragsstand: Jeder im Team sieht sofort, was zu tun ist.',
+      kurz: 'Absprachen, Dokumente, Stand: alles an einem Ort.' },
   ],
 } as const;
 
@@ -183,6 +251,9 @@ export const J_HERO_SCHNELL = {
   /** Name des Formulars für Screenreader (aria-label). Die sichtbare Zeile darüber (#6948) und die Kleinschrift darunter sind seit
    *  Jamil #7010/#7011 (22.11.2026) entfernt; das Feld behält aria-label + Platzhalter. */
   formular: 'Kostenlose Vorschau Ihrer neuen Startseite',
+  /** 30.11.2026: kleiner Link unter dem Feld für alle ohne Website. Der Anker öffnet im Abschluss (J6Start) den Modus „Ich habe noch keine Website“. */
+  ohneWebsite: 'Noch keine Website? Hier ohne Adresse anfragen',
+  ohneWebsiteAnker: '#start-ohne-website',
 } as const;
 
 /** Jamil #7088 / #7099 Variante a (23.11.2026): „Was Ihre Web-App alles kann“ – Baukasten-Raster VOR dem echten Beispiel (Bauwelt).
@@ -295,12 +366,17 @@ export const J_MASS = {
 /** 4. „Erst sehen, dann entscheiden“ (Jamil #6388, 19.11.2026). Texte WÖRTLICH. Badges in den Karten (`pills`, `zeiten`, `sprache`)
  *  sind nur Deko (aria-hidden) und wiederholen, was im Kartentext steht. Der Blitz (⚡) ist ein eigenes SVG-Icon. */
 export const J_ERST = {
-  titel: 'Kein ==Aufwand== vorab. Kein ==Risiko==. Erst sehen, dann entscheiden.', // Jamil #6494 „C“ (davor #6491 „Keine Vorarbeit …“, ursprünglich „Kein Lastenheft …“)
+  // WOW 30.11.2026 (der Moment, in dem man den eigenen Auftritt zum ersten Mal sieht); vorher: 'Kein ==Aufwand== vorab. Kein ==Risiko==. Erst sehen,
+  // dann entscheiden.' (Jamil #6494 „C“, davor #6491 „Keine Vorarbeit …“, ursprünglich „Kein Lastenheft …“)
+  titel: 'Sehen Sie Ihre neue Website, ==bevor Sie entscheiden==.',
   // seit Jamil #6429 („2a“); vorher: 'Sie müssen weder seitenlange Konzepte schreiben noch die Katze im Sack kaufen. Wir denken uns in Ihren Betrieb hinein und liefern Ihnen kostenlos einen echten ersten Entwurf.'
   // KISS 30.11.2026 (vorher: 'Sie benötigen weder ein umfangreiches Konzept noch gehen Sie ein Risiko ein. Wir arbeiten uns in Ihre Abläufe ein und erstellen Ihnen kostenlos einen ersten konkreten Entwurf.')
-  unter: 'Kein Konzept nötig. Sie bekommen kostenlos einen ersten Entwurf – und entscheiden danach.',
+  // WOW 30.11.2026 (vorher: 'Kein Konzept nötig. Sie bekommen kostenlos einen ersten Entwurf – und entscheiden danach.')
+  unter: 'Kein Konzept, kein Aufwand: Sie bekommen kostenlos einen ersten Entwurf.',
   karten: [
-    { nr: '01', titel: 'Wir verstehen Ihren Betrieb', // Zusatz „(oder starten direkt)“ seit Jamil #6495 entfernt
+    // WOW 30.11.2026 (vorher: 'Wir verstehen Ihren Betrieb'; Zusatz „(oder starten direkt)“ seit Jamil #6495 entfernt)
+    { nr: '01', titel: 'Sie erzählen, wir hören zu',
+      kurz: 'Kurzes Gespräch – oder einfach Ihre Website-Adresse schicken.', // Startseite seit 30.11.2026 (KISS: 1 Satz je Station)
       varianten: [
         // Labels „Für Website & Software:“ (#6496) und „Nur für Ihre Website (Schnellstart):“ (#6498) entfernt, Absatz 2 neu (#6498)
         // Jamil #7231 (24.11.2026): Texte gekürzt, Kernbotschaft erhalten.
@@ -309,7 +385,8 @@ export const J_ERST = {
       ],
       pills: ['Gespräch: Unternehmens-DNA', 'Schnellstart: Nur URL senden'], oder: 'oder', // Pills seit #6500 ersetzt durch:
       knoepfe: ['Kostenloses Erstgespräch vereinbaren', 'Website-Vorschau anfordern'] }, // Jamil #6500
-    { nr: '02', titel: 'Kostenlose Vorschau, meist schon am nächsten Werktag', // Jamil #7231; „meist“: UWG/AGB § 7 (30.11.2026)
+    // 30.11.2026 KISS: Zeiten stehen in den Kennzahlen („in der Regel …“). vorher: 'Kostenlose Vorschau, meist schon am nächsten Werktag' (Jamil #7231)
+    { nr: '02', titel: 'Ihre kostenlose Vorschau',
       einleitung: 'Zum Anklicken statt Theorie:',
       punkte: [
         { name: 'Neue Website-Startseite:', text: 'bereits am nächsten Werktag' },
@@ -318,15 +395,18 @@ export const J_ERST = {
       schluss: 'Kostenlos und unverbindlich.',
       zeiten: ['Website: Nächster Werktag', 'Software: In 3 Werktagen'],
       /** Kennzahl-Leiste statt Zeit-Badges und Aufzählung (Jamil #6502); Inhalt wie vorher „bereits am nächsten Werktag / 3 Werktage später“ */
-      kennzahlen: [{ wert: '1 Werktag', text: 'in der Regel bis zur neuen Website-Startseite' }, { wert: '3 Werktage', text: 'in der Regel bis zum ersten Software-Prototyp' }] },
+      // 30.11.2026 kürzer (vorher: 'in der Regel bis zur neuen Website-Startseite' / 'in der Regel bis zum ersten Software-Prototyp')
+      kennzahlen: [{ wert: '1 Werktag', text: 'in der Regel bis zur Website-Vorschau' }, { wert: '3 Werktage', text: 'in der Regel bis zum Software-Prototyp' }] },
     { nr: '03', titel: 'Feinschliff in Ihrem Tempo',
-      text: 'Gefällt Ihnen die Vorschau, legen wir los. Wünsche schicken Sie per Sprachnachricht, Screenshot oder Text.', // KISS 30.11.2026
+      // 30.11.2026 KISS: 1 Satz (vorher: 'Gefällt Ihnen die Vorschau, legen wir los. Wünsche schicken Sie per Sprachnachricht, Screenshot oder Text.')
+      text: 'Wünsche per Sprachnachricht, Screenshot oder Text.',
       sprache: '0:12',
       /** Chat-Grafik statt Sprachnachrichten-Blase (Jamil #6503), nur Deko (aria-hidden) */
       chat: { text: 'Bitte Telefonnummer oben ergänzen', status: 'Umgesetzt' } },
     // 4. Karte (Jamil #6518), Text wörtlich; Verlauf-Grafik nur Deko (aria-hidden)
     { nr: '04', titel: 'Ihre Lösung wächst mit Ihnen',
-      text: 'Auch nach dem Start entwickeln wir weiter – immer dann, wenn Sie etwas brauchen.', // KISS 30.11.2026
+      // 30.11.2026 KISS (vorher: 'Auch nach dem Start entwickeln wir weiter – immer dann, wenn Sie etwas brauchen.')
+      text: 'Auch nach dem Start – wann immer Sie etwas brauchen.',
       // Jamil #6913: Kreislauf-Grafik statt Verlaufs-Karte „Weiterentwicklung“ (eigene SVG, Textalternative in `beschreibung`)
       kreis: { stationen: ['Wunsch schicken', 'Wir setzen um', 'Online', 'Wirkung prüfen'],
         mitte: ['ganz einfach –', 'per Sprachnachricht,', 'Text oder Screenshot'],
@@ -337,7 +417,8 @@ export const J_ERST = {
 /** 7. Abschluss „Bereit zu sehen …“ (Jamil #6402, 19.11.2026). Texte WÖRTLICH. Versand wie das Kontaktformular (eigenes
  *  PHP-Skript server/anfrage.php, in der Vorschau E-Mail-Programm), Honeypot, Datenschutz-Häkchen. `betreff` unterscheidet die Karten im Postfach. */
 export const J_START = {
-  titel: 'Bereit zu sehen, was in Ihrem Betrieb ==möglich== ist?',
+  // WOW 30.11.2026: emotionaler Schluss, Klammer zum Problem „Es ist 21 Uhr …“ (vorher: 'Bereit zu sehen, was in Ihrem Betrieb ==möglich== ist?')
+  titel: 'Feierabend. Und Ihre Website ==arbeitet weiter==.',
   unter: 'Zwei Wege zur kostenlosen Vorschau. Unverbindlich, ohne Vorbereitung.',
   gespraech: {
     art: 'Der persönliche Weg (Website & Software)',
@@ -359,6 +440,19 @@ export const J_START = {
     text: 'Ohne Termin: Website-Adresse schicken – in der Regel liegt Ihr Entwurf am nächsten Werktag bereit.',
     url: 'Ihre aktuelle Website-URL',
     urlBeispiel: 'z. B. www.webgold.io', // Jamil #7094
+    /** Kunde 30.11.2026: auch ohne bestehende Website anfragen (Umschalter, Anker #start-ohne-website, Feldnamen passend zu server/anfrage.php) */
+    ohne: {
+      schalter: 'Ich habe noch keine Website',
+      firma: 'Name Ihres Unternehmens',
+      branche: 'Was bieten Sie an?',
+      brancheBeispiel: 'z. B. Steuerkanzlei, Maschinenbau, Physiotherapie',
+      ort: 'Ort oder Region',
+      wunsch: 'Was soll die Website können?',
+      wunschBeispiel: 'z. B. Leistungen zeigen, Anfragen per Formular',
+      firmaFehler: 'Bitte geben Sie den Namen Ihres Unternehmens an.',
+      brancheFehler: 'Bitte sagen Sie kurz, was Sie anbieten.',
+      betreff: 'ohne bestehende Website',
+    },
     email: 'Ihre E-Mail-Adresse',
     emailZusatz: '(für den Vorschau-Link)',
     telefon: 'Telefonnummer für Rückfragen',
@@ -384,10 +478,13 @@ export const PREIS_WERT = 'Hochwertige Websites, individuell gestaltet – im Mo
 export const AGENTUR_ABO = 'Agentur-Qualität im Monatsabo';
 
 export const J_PREISE = {
-  titel: '==Klare Monatspreise==. Keine bösen Überraschungen.',
+  // WOW 30.11.2026 (vorher: '==Klare Monatspreise==. Keine bösen Überraschungen.')
+  titel: 'Ein fester Preis im Monat. ==Kein Kopfzerbrechen.==',
   // Satz 1 seit Jamil #7019 = PREIS_WERT (vorher „Starten Sie ohne fünfstellige Vorab-Investition.“)
   // KISS 30.11.2026 (vorher: PREIS_WERT + ' Alle Pakete sind monatlich planbar, flexibel kombinierbar – und Sie entscheiden erst, nachdem Sie unsere kostenlose Vorschau gesehen haben.')
-  unter: 'Fester Monatspreis, keine Einrichtungsgebühr. Sie entscheiden erst nach der kostenlosen Vorschau.',
+  // 30.11.2026 (Software jetzt mit einmaliger Einrichtung, KOMPLETTPAKET.einrichtung): „keine Einrichtungsgebühr“ nur für Websites.
+  // vorher: 'Fester Monatspreis, keine Einrichtungsgebühr. Sie entscheiden erst nach der kostenlosen Vorschau.'
+  unter: 'Websites ohne Einrichtungsgebühr. Sie entscheiden erst nach der kostenlosen Vorschau.',
   rolle: { basis: 'Basis', plus: 'Beliebt / Empfehlung', software: 'Erweiterung / Maßarbeit' },
   badge: { plus: 'Unsere Empfehlung', software: '+ Kombinierbar oder einzeln' },
   alles: 'Alles aus dem Profi-Website-Paket',
@@ -395,7 +492,9 @@ export const J_PREISE = {
   kombinierbar: '', // seit Jamil #6415 weg: „kombinierbar“ steht schon im Badge (vorher '(kombinierbar)')
   knopf: { basis: 'Kostenlose Vorschau starten', plus: 'Kostenlose Vorschau starten', software: 'Software-Idee besprechen' },
   // Abmahn-Check 30.11.2026: „netto“ + B2B-Hinweis (PAngV gilt nur gegenüber Verbrauchern), kein „versteckt“ (unterstellt Mitbewerbern etwas)
-  hinweis: 'Alle Preise netto zzgl. gesetzlicher MwSt. Angebot für Unternehmen und Selbstständige. Die erste Vorschau ist kostenlos und unverbindlich.',
+  // 30.11.2026: Einrichtung nur bei individueller Software (vorher: 'Alle Preise netto zzgl. gesetzlicher MwSt. Angebot für Unternehmen und
+  // Selbstständige. Die erste Vorschau ist kostenlos und unverbindlich.')
+  hinweis: 'Alle Preise netto zzgl. gesetzlicher MwSt. Angebot für Unternehmen und Selbstständige. Website-Pakete ohne Einrichtungsgebühr; individuelle Software zzgl. einmaliger Einrichtung. Die erste Vorschau ist kostenlos und unverbindlich.',
 } as const;
 
 /** 5. „Keine Angst vor dem Umstieg“ (Jamil #6391, 19.11.2026) als ruhige „Sorglos-Matrix“ 2 × 2: Kundenfrage (Einwand) als

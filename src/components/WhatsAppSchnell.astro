@@ -1,0 +1,127 @@
+---
+// WhatsApp-Schnellanfrage (Can, 30.11.2026: „WhatsApp bei Mobil: Anfrage unkompliziert und schnell, aber wesentlich vorausgefüllt,
+// damit es losgehen kann“). Am Handy (≤ 900 px) öffnet jeder wa.me-Link zuerst dieses kleine Blatt: 4 kurze Felder → „In WhatsApp
+// öffnen“ mit fertig formulierter Nachricht. Nichts geht an unseren Server, nichts wird gespeichert. Ohne JS / am PC: normaler Link
+// mit Vorlage (whatsappLink() in site.ts). Kontext: data-wa-kontext am Link (z. B. Paket) wird angehängt.
+// Einbindung einmal in BaseLayout. Schalter: WA_SCHNELL in site.ts.
+import Icon from './Icon.astro';
+import { href } from '../lib/paths';
+import { phoneTel } from '../config/site';
+const nummer = phoneTel().replace('+', '');
+---
+
+<dialog class="was" id="wa-schnell" aria-labelledby="was-titel" data-nummer={nummer}>
+  <form class="was__blatt" method="dialog" novalidate>
+    <div class="was__kopf">
+      <span class="was__ico" aria-hidden="true"><Icon name="whatsapp" size={22} /></span>
+      <div>
+        <h2 id="was-titel" class="was__titel">Kurz per WhatsApp anfragen</h2>
+        <p class="was__unter">Vier Angaben, dann ist Ihre Nachricht fertig.</p>
+      </div>
+      <button class="was__zu" type="button" value="zu" aria-label="Schließen" data-was-zu>×</button>
+    </div>
+
+    <fieldset class="was__wahl">
+      <legend class="sr-only">Worum geht es?</legend>
+      <label><input type="radio" name="anliegen" value="Neue Website" checked /> <span>Neue Website</span></label>
+      <label><input type="radio" name="anliegen" value="Website überarbeiten" /> <span>Website erneuern</span></label>
+      <label><input type="radio" name="anliegen" value="Individuelle Software" /> <span>Software</span></label>
+    </fieldset>
+
+    <label class="was__feld"><span>Ihr Name</span><input name="name" autocomplete="name" enterkeyhint="next" /></label>
+    <label class="was__feld"><span>Firma und Branche</span><input name="firma" autocomplete="organization" placeholder="z. B. Muster GmbH, Maschinenbau" enterkeyhint="next" /></label>
+    <label class="was__feld"><span>Ihre Website</span><input name="website" inputmode="url" autocomplete="url" placeholder="z. B. www.ihre-firma.de" enterkeyhint="next" /></label>
+    <label class="was__check"><input type="checkbox" name="keine" /> <span>Ich habe noch keine Website</span></label>
+    <label class="was__feld"><span>Ort</span><input name="ort" autocomplete="address-level2" placeholder="z. B. Hamburg" enterkeyhint="done" /></label>
+
+    <button class="btn btn--lg was__los" type="submit"><Icon name="whatsapp" size={20} /> In WhatsApp öffnen</button>
+    <p class="was__fein">
+      <a href="#" data-was-direkt>Ohne Angaben direkt schreiben</a> · Beim Öffnen gehen Ihre Angaben an WhatsApp.
+      Lieber ohne WhatsApp? <a href={href('/kontakt/')}>Zum Formular</a>
+    </p>
+  </form>
+</dialog>
+
+<style>
+  .was { border: 0; padding: 0; margin: auto auto 0; width: 100%; max-width: 520px; max-height: 92dvh; background: transparent; color: #111827; }
+  .was::backdrop { background: rgb(17 24 39 / 45%); backdrop-filter: blur(2px); }
+  .was__blatt {
+    display: grid; gap: 12px; padding: 20px 18px calc(18px + env(safe-area-inset-bottom));
+    background: linear-gradient(180deg, #FFFEFB 0%, #FBF6E6 100%); border-radius: 22px 22px 0 0;
+    border-top: 2px solid transparent; border-image: linear-gradient(90deg, #B8901C, #EFBF04, #FFE9A0, #D4AF37, #9E7A12) 1;
+    box-shadow: 0 -20px 50px -20px rgb(140 109 18 / 35%); overflow-y: auto; max-height: 92dvh;
+  }
+  @media (min-width: 560px) { .was { margin: auto; } .was__blatt { border-radius: 22px; } }
+  .was__kopf { display: grid; grid-template-columns: auto 1fr auto; gap: 12px; align-items: center; }
+  .was__ico { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: #25D366; color: #fff; }
+  .was__titel { margin: 0; font-size: var(--fs-h3); line-height: 1.2; }
+  .was__unter { margin: 2px 0 0; color: #475569; font-size: var(--fs-small); }
+  .was__zu { width: 44px; height: 44px; border: 0; border-radius: 50%; background: #F4E9C8; color: #111827; font-size: 1.5rem; line-height: 1; cursor: pointer; }
+  .was__wahl { display: flex; gap: 8px; flex-wrap: wrap; border: 0; padding: 0; margin: 0; }
+  .was__wahl label { flex: 1 1 auto; }
+  .was__wahl input { position: absolute; opacity: 0; pointer-events: none; }
+  .was__wahl span { display: block; text-align: center; padding: 10px 12px; border-radius: 999px; border: 1px solid #E9DDB5; background: #fff; font-weight: 700; font-size: var(--fs-small); cursor: pointer; }
+  .was__wahl input:checked + span { background: #EFBF04; border-color: #D4AF37; }
+  .was__wahl input:focus-visible + span { outline: 3px solid #D4AF37; outline-offset: 2px; }
+  .was__feld { display: grid; gap: 4px; font-weight: 700; font-size: var(--fs-small); }
+  .was__feld input { font: inherit; font-weight: 500; font-size: 1rem; padding: 12px 14px; border-radius: 12px; border: 1px solid #E3D6AE; background: #fff; color: #111827; min-height: 48px; }
+  .was__feld input:focus { outline: 3px solid rgb(212 175 55 / 45%); border-color: #D4AF37; }
+  .was__check { display: flex; gap: 10px; align-items: center; font-size: var(--fs-small); font-weight: 600; margin-top: -4px; }
+  .was__check input { width: 20px; height: 20px; accent-color: #D4AF37; }
+  .was__los { justify-content: center; gap: 10px; background: #25D366; border-color: #25D366; color: #fff; }
+  .was__los:hover { background: #1EBE5A; border-color: #1EBE5A; color: #fff; }
+  .was__fein { margin: 0; color: #475569; font-size: var(--fs-small); line-height: 1.5; text-align: center; }
+  .was__fein a { color: #111827; text-decoration-color: #D4AF37; text-underline-offset: 3px; }
+  .was[data-keine] .was__feld:has(input[name='website']) { display: none; }
+  @media (prefers-reduced-motion: no-preference) {
+    .was[open] .was__blatt { animation: was-hoch .32s cubic-bezier(.22, 1, .36, 1); }
+  }
+  @keyframes was-hoch { from { transform: translateY(40px); opacity: 0; } to { transform: none; opacity: 1; } }
+</style>
+
+<script>
+  const dlg = document.getElementById('wa-schnell') as HTMLDialogElement | null;
+  const MOBIL = window.matchMedia('(max-width: 900px)');
+  if (dlg && typeof dlg.showModal === 'function') {
+    const form = dlg.querySelector('form') as HTMLFormElement;
+    const nummer = dlg.dataset.nummer || '';
+    let kontext = '';
+    const wa = (text: string) => `https://wa.me/${nummer}?text=${encodeURIComponent(text)}`;
+    const oeffne = (url: string) => { dlg.close(); window.open(url, '_blank', 'noopener'); };
+
+    document.addEventListener('click', (e) => {
+      const a = (e.target as HTMLElement).closest<HTMLAnchorElement>('a[href^="https://wa.me/"]');
+      if (!a || !MOBIL.matches || dlg.contains(a)) return;
+      e.preventDefault();
+      kontext = a.dataset.waKontext || '';
+      dlg.showModal();
+      (form.querySelector('input[name="name"]') as HTMLInputElement | null)?.focus({ preventScroll: true });
+    });
+
+    const keine = form.querySelector('input[name="keine"]') as HTMLInputElement;
+    keine.addEventListener('change', () => dlg.toggleAttribute('data-keine', keine.checked));
+    dlg.querySelector('[data-was-zu]')?.addEventListener('click', () => dlg.close());
+    dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
+    dlg.querySelector('[data-was-direkt]')?.addEventListener('click', (e) => {
+      e.preventDefault();
+      oeffne(wa('Hallo webgold, ich hätte gern eine kostenlose Vorschau.'));
+    });
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const f = new FormData(form);
+      const wert = (k: string) => String(f.get(k) || '').trim();
+      const zeilen = [
+        'Hallo webgold, ich hätte gern eine kostenlose Vorschau.',
+        `Anliegen: ${wert('anliegen')}`,
+        wert('name') && `Name: ${wert('name')}`,
+        wert('firma') && `Firma/Branche: ${wert('firma')}`,
+        keine.checked ? 'Website: noch keine' : wert('website') && `Website: ${wert('website')}`,
+        wert('ort') && `Ort: ${wert('ort')}`,
+        kontext && `Interesse: ${kontext}`,
+        `Gesehen auf: ${location.pathname}`,
+      ].filter(Boolean);
+      oeffne(wa(zeilen.join('\n')));
+    });
+  }
+</script>

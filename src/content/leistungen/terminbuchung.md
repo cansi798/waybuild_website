@@ -16,35 +16,25 @@ fragen:
     antwort: "Ja. Nach der Buchung kommt eine Bestätigung, vor dem Termin eine Erinnerung. Beides läuft automatisch."
   - frage: "Passt eine Terminbuchung zu jedem Betrieb?"
     antwort: "Nicht unbedingt. Wenn vor einem Termin erst Fragen geklärt werden müssen, ist eine Anfrage oft der bessere Weg. Das besprechen wir offen mit Ihnen."
-# von uns ergänzt (#5892): probleme
 probleme:
-  - titel: "Hin und Her bis zum Termin"
-    text: "Per Telefon und E-Mail dauert es oft mehrere Nachrichten, bis ein passender Termin steht."
-  - titel: "Kunden möchten abends buchen"
-    text: "Viele denken nach Feierabend an ihren Termin. Wer dann erst anrufen muss, schiebt es auf."
-  - titel: "Vergessene Termine"
-    text: "Wer nicht erscheint, kostet Sie Zeit, die Sie anders hätten nutzen können."
+  - icon: chat
+    titel: "Hin und Her bis zum Termin"
+    text: "Per Telefon und E-Mail dauert es oft mehrere Nachrichten."
+  - icon: clock
+    titel: "Kunden möchten abends buchen"
+    text: "Wer nach Feierabend erst anrufen muss, schiebt es auf."
+  - icon: calendar
+    titel: "Vergessene Termine"
+    text: "Wer nicht erscheint, kostet Sie Zeit."
 umfang:
-  - titel: "Buchung auf Ihrer Website"
-    text: "Kunden sehen freie Termine und buchen direkt, ohne Anruf und ohne auf eine Rückmeldung zu warten."
-  - titel: "Ihre Regeln"
-    text: "Wir stimmen mit Ihnen ab, welche Terminarten es gibt, wie lange sie dauern und zu welchen Zeiten gebucht werden kann."
-  - titel: "Bestätigung und Erinnerung"
-    text: "Nach der Buchung erhält Ihr Kunde eine Bestätigung, vor dem Termin eine Erinnerung. Beides kommt automatisch."
-  - titel: "Gut zu finden"
-    text: "Wir binden die Buchung dort ein, wo Ihre Kunden sich entscheiden, und achten darauf, dass sie auch auf dem Handy gut bedienbar ist."
-umfangHinweis: "Wenn vor einem Termin erst Fragen zu klären sind, ist ein gutes Anfrageformular oft der bessere Weg, mehr dazu unter [Anfragen](/leistungen/anfragen/)."
-schritte:
-  - titel: "Verstehen"
-    text: "Im kostenlosen Erstgespräch, rund 20 Minuten, klären wir, welche Termine Sie anbieten und wie Ihre Kunden heute einen Termin bekommen."
-  - titel: "Verbinden"
-    text: "Wir richten die Buchung ein und verbinden sie mit Ihrer Website, sodass Kunden sie an den richtigen Stellen finden."
-  - titel: "Verbessern"
-    text: "Hakt die Buchung an einer Stelle, sprechen Sie uns an. Wir passen sie gemeinsam mit Ihnen an."
-passt: "Die Terminbuchung passt, wenn Ihre Leistungen gut planbar sind, zum Beispiel Beratungen, Behandlungen oder Vor-Ort-Termine, und Sie weniger Zeit mit Terminabsprachen verbringen möchten. Ob sie zu Ihrem Betrieb passt, besprechen wir in der kostenlosen Erstberatung."
+  - icon: calendar
+    text: "Buchung direkt auf der Website"
+  - icon: key
+    text: "Ihre Regeln für Termine"
+  - icon: mail
+    text: "Bestätigung und Erinnerung automatisch"
+  - icon: phone
+    text: "Gut bedienbar am Handy"
+paketText: "Die Terminbuchung ist kein fester Teil der Pakete, nach der kostenlosen Erstberatung machen wir Ihnen ein Angebot."
 verwandt: [anfragen, ablaeufe, nachfassen]
 ---
-
-Viele Kunden möchten einen Termin dann vereinbaren, wenn sie gerade daran denken, zum Beispiel abends oder am Wochenende. Wer dann erst anrufen oder auf eine Antwort warten muss, schiebt es auf oder meldet sich woanders.
-
-Für Sie bedeutet die Abstimmung per Telefon und E-Mail oft ein Hin und Her, bis ein passender Termin steht. Und vergessene Termine kosten Zeit, die Sie anders hätten nutzen können.

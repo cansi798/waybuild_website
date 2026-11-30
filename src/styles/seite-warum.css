@@ -1,65 +1,46 @@
-/* /warum-waybuild/ im Stil der neuen Startseite (Jamil, Talk qh87y3sj #5892, 14.11.2026). Präfix .sw2-.
- * Farben/Token aus .sn (start-neu.css). Hintergründe: Papier → Weiß (SnVergleich) → Hauch → Weiß → Papier → Hauch (SnAbschluss).
- * Keine Icon-Kacheln: Nummern, ruhige Punkte, feine Linien. Grids mit minmax(0, 1fr) + min-width: 0 (WebKit, kein Querscrollen). */
+/* /warum-wir/ (KISS-Runde 2, 30.11.2026). Präfix .sw2-. Abstände, Übergänge und Kennzeilen aus seite-rhythmus.css,
+ * Grundbausteine aus start-neu.css (.sn). Symbole in goldenen Siegeln, warme Schatten, Schrift Anthrazit / #475569.
+ * Grids mit minmax(0, 1fr) + min-width: 0 (WebKit, kein Querscrollen). */
 
 .sw2-ph-cta { display: flex; flex-wrap: wrap; gap: 12px; margin: 24px 0 0; }
 
 /* gemeinsame Bausteine */
-.sw2-nr { display: block; font-family: var(--font-head); font-weight: 700; font-size: 0.95rem; letter-spacing: 0.04em; color: #111827; }
+.sw2-ico { display: grid; place-items: center; flex: none; width: 52px; height: 52px; border-radius: 50%; color: #111827;
+  background: linear-gradient(135deg, #FFF6D6, #FBF6E6); box-shadow: inset 0 0 0 1.5px #D4AF37; }
+.sw2-ico--klein { width: 40px; height: 40px; box-shadow: inset 0 0 0 1px #D4AF37; }
 .sw2-liste { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); }
-.sw2-liste li { min-width: 0; display: flex; align-items: flex-start; gap: 14px; padding: 14px 0; border-top: 1px solid var(--sn-linie);
-  line-height: 1.6; color: var(--ink); overflow-wrap: break-word; }
+.sw2-liste li { min-width: 0; display: flex; align-items: flex-start; gap: 14px; padding: 12px 0; border-top: 1px solid #EFE4C4;
+  line-height: 1.6; color: #111827; overflow-wrap: break-word; }
 .sw2-liste li:first-child { border-top: 0; }
 .sw2-liste li > span:last-child { min-width: 0; }
-.sw2-punktzeichen { flex: none; width: 8px; height: 8px; margin-top: 0.62em; border-radius: 50%; background: var(--sn-tuerkis); }
 .sw2-zeichen { flex: none; display: inline-grid; place-items: center; width: 26px; height: 26px; margin-top: 0.05em; border-radius: 50%; }
-.sw2-zeichen--ja { background: var(--sn-hauch); color: #111827; }
-.sw2-zeichen--nein { background: var(--sn-sand); color: var(--ink-soft); }
+.sw2-zeichen--ja { background: linear-gradient(135deg, #B8901C 0%, #EFBF04 32%, #FFE9A0 50%, #D4AF37 68%, #9E7A12 100%); color: #111827; }
+.sw2-zeichen--nein { background: #F1F5F9; color: #475569; }
 
-/* 1 · Was uns unterscheidet */
-/* .sw2-unterschied */ /* Hintergrund: zentral im Wechsel Weiß/Creme (global.css, Jamil #5915) */
-.sw2-unterschied .sn-kopf .sn-h2 { max-width: 16ch; }
-.sw2-punkte { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); column-gap: clamp(28px, 4vw, 56px); }
-@media (min-width: 700px) { .sw2-punkte { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (min-width: 1100px) { .sw2-punkte { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-.sw2-punkt { min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 10px;
-  padding: clamp(22px, 3vw, 32px) 0 clamp(28px, 4vw, 40px); border-top: 1px solid var(--sn-linie); }
-.sw2-punkt h3 { overflow-wrap: break-word; hyphens: auto; }
-.sw2-punkt p { line-height: 1.7; color: var(--ink-soft); text-wrap: pretty; overflow-wrap: break-word; }
-.sw2-punkt .sn-link { justify-self: start; margin-top: 2px; }
-/* „Digitalisierungspartner“ passt unter 390 px nicht in die Zeile: etwas kleiner statt Querscrollen (Jamil #5215) */
-@media (max-width: 389px) { #unterschied-h { font-size: 1.7rem; overflow-wrap: break-word; } }
+/* 1 · Was uns unterscheidet: sechs Kacheln */
+.sw2-kacheln { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+@media (min-width: 640px) { .sw2-kacheln { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1100px) { .sw2-kacheln { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; } }
+.sw2-kachel { min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; justify-items: start; gap: 10px;
+  padding: clamp(22px, 3vw, 30px); border-radius: 24px; background: var(--paper); box-shadow: 0 30px 60px -36px rgb(140 109 18 / 28%); }
+.sw2-kachel h3 { overflow-wrap: break-word; hyphens: auto; }
+.sw2-kachel p { line-height: 1.6; color: #475569; text-wrap: pretty; overflow-wrap: break-word; }
+.sw2-kachel .sn-link { margin-top: -4px; }
 
-/* 3 · Eigenbetrieb */
-/* .sw2-eigen */ /* Hintergrund: zentral im Wechsel Weiß/Creme (global.css, Jamil #5915) */
-.sw2-eigen__innen { display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(28px, 4vw, 48px); }
-@media (min-width: 900px) { .sw2-eigen__innen { grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); column-gap: clamp(40px, 6vw, 96px); align-items: center; } }
+/* 3 · Eigene IT: Symbol-Chips */
+.sw2-eigen__innen { display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(24px, 4vw, 48px); }
+@media (min-width: 960px) { .sw2-eigen__innen { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); column-gap: clamp(40px, 6vw, 88px); align-items: center; } }
+.sw2-eigen .sn-kopf { margin-bottom: 0; }
 .sw2-eigen .sn-h2 { max-width: 18ch; }
-.sw2-eigen__lead { margin-top: 18px !important; }
-.sw2-eigen .sw2-liste { padding: clamp(10px, 2vw, 18px) clamp(20px, 3vw, 32px); border-radius: 24px; background: var(--paper); } /* Gegenfarbe des Abschnitts (global.css, Jamil #5915) */
-.sw2-eigen .sw2-liste li { border-top-color: var(--sn-linie-t); }
+.sw2-chips { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+@media (min-width: 560px) { .sw2-chips { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.sw2-chips li { min-width: 0; display: flex; align-items: center; gap: 12px; padding: 10px 14px 10px 10px; border-radius: 18px; background: var(--paper);
+  box-shadow: 0 20px 40px -32px rgb(140 109 18 / 30%); font-weight: 600; font-size: 0.95rem; line-height: 1.4; color: #111827; overflow-wrap: break-word; }
 
 /* 4 · Für wen */
-/* .sw2-fuerwen */ /* Hintergrund: zentral im Wechsel Weiß/Creme (global.css, Jamil #5915) */
 .sw2-fit { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; }
 @media (min-width: 860px) { .sw2-fit { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 24px; } }
-.sw2-fit__karte { min-width: 0; display: grid; align-content: start; gap: 14px; padding: clamp(24px, 3.4vw, 40px); border-radius: 28px; }
-.sw2-fit__karte--ja { background: var(--paper); }
-.sw2-fit__karte--nein { background: var(--white); box-shadow: inset 0 0 0 1px var(--sn-linie); }
-.sw2-fit__karte--nein .sw2-liste li { color: var(--ink-soft); }
-
-/* 5 · Säulen */
-/* .sw2-saeulen */ /* Hintergrund: zentral im Wechsel Weiß/Creme (global.css, Jamil #5915) */
-.sw2-saeulen__liste { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
-@media (min-width: 640px) { .sw2-saeulen__liste { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; } }
-@media (min-width: 1100px) { .sw2-saeulen__liste { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
-.sw2-saeule { position: relative; min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 10px;
-  padding: clamp(24px, 3vw, 32px); border-radius: 28px; background: var(--paper); /* Gegenfarbe des Abschnitts (global.css, Jamil #5915) */
-  transition: transform 0.5s var(--sn-kurve), box-shadow 0.5s var(--sn-kurve); }
-.sw2-saeule:hover { transform: translateY(-3px); box-shadow: var(--sn-schatten); }
-.sw2-saeule h3 { overflow-wrap: break-word; hyphens: auto; }
-.sw2-saeule__text { line-height: 1.7; color: var(--ink-soft); text-wrap: pretty; overflow-wrap: break-word; }
-.sw2-saeule__ab { padding-top: 10px; border-top: 1px solid var(--sn-linie); font-size: 0.9rem; font-weight: 600; color: #111827; }
-.sw2-saeule .sn-link { justify-self: start; }
-
-@media (prefers-reduced-motion: reduce) { .sw2-saeule { transition: none; } .sw2-saeule:hover { transform: none; } }
+.sw2-fit__karte { min-width: 0; display: grid; align-content: start; gap: 12px; padding: clamp(22px, 3.2vw, 36px); border-radius: 24px; }
+.sw2-fit__karte--ja { background: var(--paper); box-shadow: 0 30px 60px -36px rgb(140 109 18 / 28%); }
+.sw2-fit__karte--nein { background: #FFFFFF; box-shadow: inset 0 0 0 1px #EFE4C4; }
+.sw2-fit__karte--nein .sw2-liste li { color: #475569; }

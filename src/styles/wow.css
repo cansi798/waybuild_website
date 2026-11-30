@@ -3,7 +3,9 @@
    1 Goldener Schein im Hero, der sich sehr langsam bewegt
    2 Goldene Unterstreichung unter „Gefunden“ und „Einfacher“, die nach dem Einblenden gezogen wird
    3 Lichtkante über den Hauptknopf (alle paar Sekunden)
-   4 Dünne goldene Fortschrittsleiste oben beim Scrollen (nur Browser mit scroll-timeline, sonst unsichtbar) */
+   4 Dünne goldene Fortschrittsleiste oben beim Scrollen (nur Browser mit scroll-timeline, sonst unsichtbar)
+   Seit 30.11.2026 ist der Hero eine helle, goldene Bühne (.jh--buehne, styles/hero-buehne.css): Schein 1 liegt auf dem Champagner-Verlauf,
+   Marker 2 ist kräftiger und im Metallgold-Verlauf. */
 
 /* 1 Goldener Schein */
 .jh.jh--mitte::before,
@@ -23,8 +25,14 @@
 /* 2 Unterstreichung der Schlüsselwörter (Markup <mark class="hl"> aus lib/hl.ts) */
 .jh__titel mark.hl {
   background-image: linear-gradient(90deg, #EFBF04, #FFDE21);
-  background-repeat: no-repeat; background-position: 0 92%; background-size: 100% .14em;
+  background-repeat: no-repeat; background-position: 0 92%; background-size: 100% var(--hl-dicke, .14em); /* vorher fest .14em */
   padding-bottom: .02em;
+}
+/* 30.11.2026 Hero-Bühne „veredelt“ (ALT_ZEIGEN.heroBuehne): Marker etwas kräftiger im Metallgold-Verlauf (wie Blattgold).
+   vorher (dunkle Fassung desselben Tages): linear-gradient(90deg, #EFBF04, #FFDE21 70%, #EFBF04) mit Goldschein (text-shadow) */
+.jh--buehne .jh__titel mark.hl {
+  --hl-dicke: .2em; background-position: 0 90%;
+  background-image: linear-gradient(90deg, #B8901C 0%, #EFBF04 32%, #FFE9A0 50%, #D4AF37 68%, #9E7A12 100%);
 }
 
 /* 3 Lichtkante über den Hauptknopf */
@@ -42,16 +50,17 @@
   .jh.jh--mitte::before { animation: wow-schweben-a 18s ease-in-out infinite alternate; }
   .jh.jh--mitte::after { animation: wow-schweben-b 22s ease-in-out infinite alternate; }
 
-  .jh__titel mark.hl { background-size: 0% .14em; animation: wow-strich 900ms cubic-bezier(.22, 1, .36, 1) 700ms forwards; }
+  .jh__titel mark.hl { background-size: 0% var(--hl-dicke, .14em); animation: wow-strich 900ms cubic-bezier(.22, 1, .36, 1) 700ms forwards; }
   .jh__titel .jh__satz + .jh__satz mark.hl { animation-delay: 1000ms; }
 
   .jh .jh-btn::after { animation: wow-glanz 5s ease-in-out 2.2s infinite; }
   .jh .jh-btn { transition: transform .25s cubic-bezier(.22, 1, .36, 1), box-shadow .25s ease; }
   .jh .jh-btn:hover { transform: translateY(-2px) scale(1.02); }
 
+  /* 30.11.2026 (Can, KISS): Fortschrittsleiste aus – der Goldene Faden (goldener-faden.css) reicht. Schalter: „none“ → „block“ = wieder da */
   @supports (animation-timeline: scroll()) {
     .wow-fortschritt {
-      display: block; position: fixed; inset: 0 0 auto 0; height: 3px; z-index: 1000; pointer-events: none;
+      display: none; position: fixed; inset: 0 0 auto 0; height: 3px; z-index: 1000; pointer-events: none;
       background: linear-gradient(90deg, #EFBF04, #FFDE21); transform-origin: 0 50%; transform: scaleX(0);
       animation: wow-fortschritt linear both; animation-timeline: scroll(root block);
     }
@@ -60,6 +69,6 @@
 
 @keyframes wow-schweben-a { from { transform: translate3d(0, 0, 0) scale(1); } to { transform: translate3d(-12%, 10%, 0) scale(1.15); } }
 @keyframes wow-schweben-b { from { transform: translate3d(0, 0, 0) scale(1.1); } to { transform: translate3d(14%, -8%, 0) scale(.95); } }
-@keyframes wow-strich { to { background-size: 100% .14em; } }
+@keyframes wow-strich { to { background-size: 100% var(--hl-dicke, .14em); } } /* vorher fest .14em */
 @keyframes wow-glanz { 0%, 70% { transform: translateX(-120%); } 85%, 100% { transform: translateX(120%); } }
 @keyframes wow-fortschritt { to { transform: scaleX(1); } }

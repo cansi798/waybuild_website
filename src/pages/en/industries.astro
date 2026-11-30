@@ -1,0 +1,57 @@
+---
+// /en/industries/ – englische Branchenübersicht (30.11.2026, Mehrsprachigkeit; Entsprechung von /branchen/). KISS wie die deutsche Seite:
+// Seitenkopf → Kacheln (Icon, Name, ein Satz) → „Ihre Branche ist nicht dabei?“ → nächster Schritt. Die Branchen-Detailseiten gibt es nur
+// auf Deutsch, daher keine Links je Kachel. Texte: config/i18n/en.ts (BRANCHEN_EN, Reihenfolge wie config/branchen.ts).
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import NaechsterSchritt from '../../components/NaechsterSchritt.astro';
+import Icon from '../../components/Icon.astro';
+import { href } from '../../lib/paths';
+import { ohneHl } from '../../lib/hl';
+import { aboPreisAb } from '../../config/pakete-abo';
+import { BRANCHEN_EN as B, SCHRITT_EN, eur } from '../../config/i18n/en';
+import { enSeite } from '../../config/i18n/schema-en';
+import '../../styles/start-neu.css';
+import '../../components/en/en.css';
+
+const pfad = '/en/industries/';
+const schema = [{
+  ...enSeite(Astro.site, 'CollectionPage', pfad, ohneHl(B.titel), B.seoText),
+  mainEntity: { '@type': 'ItemList', itemListElement: B.liste.map((b, i) => ({ '@type': 'ListItem', position: i + 1, name: `Website for ${b.name.toLowerCase()}` })) },
+}];
+---
+
+<BaseLayout lang="en" title={B.seoTitel} description={B.seoText} schema={schema}>
+  <PageHeader eyebrow={B.eyebrow} title={B.titel} unter={B.unter} lead={B.lead} grafik="branchen"
+    grafikLabel="Graphic: six industry symbols such as tools, practice, law firm, cutlery, scissors and a gear light up in gold one after another">
+    <div class="en-weiter en-weiter--links">
+      <a class="btn btn--lg" href={href('/en/contact/')}>{SCHRITT_EN.knopf}</a>
+      <a class="sn-link" href={href('/en/pricing/')}>from {eur(aboPreisAb())} net a month</a>
+    </div>
+  </PageHeader>
+
+  <section class="section sn en" aria-labelledby="en-branchen-h">
+    <div class="wrap">
+      <h2 id="en-branchen-h" class="sr-only">{B.listeTitel}</h2>
+      <ul class="en-branchen">
+        {B.liste.map((b) => (
+          <li class="en-branche reveal">
+            <span class="en-siegel" aria-hidden="true"><Icon name={b.icon} size={24} /></span>
+            <div class="en-branche__text"><strong>{b.name}</strong><p>{b.kurz}</p></div>
+          </li>
+        ))}
+      </ul>
+
+      <div class="en-fehlt">
+        <span class="en-siegel" aria-hidden="true"><Icon name="frage" size={22} /></span>
+        <div>
+          <h3 class="sn-h4">{B.fehlt}</h3>
+          <p>{B.fehltText}</p>
+        </div>
+        <a class="sn-link" href={href('/en/contact/')}>{B.fehltLink} <Icon name="arrow" size={18} /></a>
+      </div>
+    </div>
+  </section>
+
+  <NaechsterSchritt lang="en" satz={SCHRITT_EN.satz.branchen} />
+</BaseLayout>

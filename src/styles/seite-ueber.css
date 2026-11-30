@@ -1,62 +1,42 @@
-/* /ueber-uns/ im Stil der neuen Startseite (Jamil, Talk qh87y3sj #5892, 14.11.2026). Präfix .su-.
- * Farben/Token aus .sn (start-neu.css). Hintergründe: Weiß → Papier (Team) → Weiß (Werte) → Papier (Arbeitsweise) → Hauch (SnAbschluss).
- * Keine Icon-Kacheln: Nummern, Initialen, feine Linien. Grids mit minmax(0, 1fr) + min-width: 0 (WebKit, kein Querscrollen). */
+/* /ueber-uns/ (KISS-Runde 2, 30.11.2026). Präfix .su-. Abstände, Übergänge und Kennzeilen aus seite-rhythmus.css,
+ * Grundbausteine aus start-neu.css (.sn). Gold als Schrift nur #8A6A00, Symbole in goldenen Siegeln, warme Schatten.
+ * Grids mit minmax(0, 1fr) + min-width: 0 (WebKit, kein Querscrollen). */
 
-.su-nr { display: block; font-family: var(--font-head); font-weight: 700; font-size: 0.95rem; letter-spacing: 0.04em; color: #111827; }
-
-/* 1 · Mission */
-/* .su-mission */ /* Hintergrund: zentral im Wechsel Weiß/Creme (global.css, Jamil #5915) */
+/* 1 · Mission + Fakten */
+.su-mission__raster { display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(24px, 4vw, 48px); align-items: center; }
+@media (min-width: 960px) { .su-mission__raster { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); } }
 .su-mission .sn-kopf { margin-bottom: 0; }
-.su-mission .sn-kopf .sn-h2 { max-width: 24ch; }
-.su-akzent { color: #111827; }
-.su-mission__text { display: grid; gap: 16px; }
-.su-mission__text > p:not(.sn-lead) { line-height: 1.7; color: var(--ink-soft); max-width: 52ch; text-wrap: pretty; }
-.su-mission .hint { margin-top: 32px; }
+.su-mission .sn-kopf .sn-h2 { max-width: 18ch; }
+.su-fakten__liste { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.su-fakten__liste li { min-width: 0; display: grid; gap: 4px; padding: 18px 10px; border-radius: 20px; background: var(--paper); text-align: center;
+  box-shadow: inset 0 0 0 1px #EFE4C4, 0 24px 48px -36px rgb(140 109 18 / 30%); }
+.su-fakten__liste strong { font-family: var(--font-head); font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2.2rem); line-height: 1.1; color: #111827; }
+.su-fakten__liste span { font-size: 0.9rem; line-height: 1.35; color: #475569; overflow-wrap: break-word; hyphens: auto; }
+.su-gruendung { grid-column: 1 / -1; display: grid; gap: 12px; }
+.su-gruendung p { line-height: 1.7; max-width: 68ch; }
 
-/* 2 · Team */
-/* .su-team */ /* Hintergrund: zentral im Wechsel Weiß/Creme (global.css, Jamil #5915) */
+/* 2 · Team (Initialen statt Fotos, Can 30.11.2026) */
 .su-personen { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; }
 @media (min-width: 800px) { .su-personen { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; } }
-.su-person { min-width: 0; display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 20px; align-items: start;
-  padding: clamp(20px, 3vw, 32px); border-radius: 28px; background: var(--paper); } /* Gegenfarbe des Abschnitts (global.css, Jamil #5915) */
-@media (min-width: 560px) { .su-person { grid-template-columns: 120px minmax(0, 1fr); gap: 24px; } }
-.su-person__foto { width: 100%; aspect-ratio: 1; border-radius: 24px; overflow: hidden; background: var(--sn-hauch); display: grid; place-items: center; }
-.su-person__foto picture, .su-person__bild { display: block; width: 100%; height: 100%; }
-.su-person__bild { object-fit: cover; object-position: 50% 30%; }
-.su-person__initialen { font-family: var(--font-head); font-weight: 700; font-size: clamp(1.6rem, 1.2rem + 1.4vw, 2.2rem); letter-spacing: -0.02em; color: #111827; }
+.su-person { min-width: 0; display: grid; grid-template-columns: 80px minmax(0, 1fr); gap: 20px; align-items: start;
+  padding: clamp(20px, 3vw, 32px); border-radius: 28px; background: var(--paper); box-shadow: 0 30px 60px -36px rgb(140 109 18 / 28%); }
+@media (min-width: 560px) { .su-person { grid-template-columns: 96px minmax(0, 1fr); gap: 24px; } }
+.su-person__foto { width: 100%; aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center;
+  background: linear-gradient(135deg, #B8901C 0%, #EFBF04 32%, #FFE9A0 50%, #D4AF37 68%, #9E7A12 100%); }
+.su-person__initialen { font-family: var(--font-head); font-weight: 700; font-size: clamp(1.4rem, 1.1rem + 1.2vw, 2rem); letter-spacing: -0.02em; color: #111827; }
 .su-person__text { min-width: 0; display: grid; gap: 4px; align-content: start; padding-top: 4px; }
 .su-person__text h3 { overflow-wrap: break-word; }
-.su-person__rolle { font-size: 0.95rem; font-weight: 600; color: #111827; overflow-wrap: break-word; }
-.su-person__zitat { margin: 12px 0 0; padding: 14px 0 0; border-top: 1px solid var(--sn-linie); }
-.su-person__zitat p { font-size: 1rem; line-height: 1.65; color: var(--ink); text-wrap: pretty; }
+.su-person__rolle { font-size: 0.95rem; font-weight: 600; color: #8A6A00; overflow-wrap: break-word; }
+.su-person__aufgabe { margin-top: 6px !important; line-height: 1.6; color: #475569; }
 
-/* 3 · Werte */
-/* .su-werte */ /* Hintergrund: zentral im Wechsel Weiß/Creme (global.css, Jamil #5915) */
-.su-werte__liste { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); column-gap: clamp(24px, 3vw, 40px); }
+/* 3 · Werte: Symbol im goldenen Siegel, Titel, ein Satz */
+.su-werte__liste { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
 @media (min-width: 640px) { .su-werte__liste { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (min-width: 1100px) { .su-werte__liste { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
-.su-wert { min-width: 0; display: grid; align-content: start; gap: 10px; padding: clamp(22px, 3vw, 32px) 0 clamp(26px, 3vw, 36px); border-top: 1px solid var(--sn-linie); }
-.su-wert__titel { font-family: var(--font-head); font-weight: 700; font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2rem); line-height: 1.15; letter-spacing: -0.025em;
-  color: var(--ink); overflow-wrap: break-word; hyphens: auto; }
-.su-wert p { line-height: 1.7; color: var(--ink-soft); text-wrap: pretty; overflow-wrap: break-word; }
-
-/* 4 · Arbeitsweise */
-/* .su-weise */ /* Hintergrund: zentral im Wechsel Weiß/Creme (global.css, Jamil #5915) */
-.su-weise__liste { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
-@media (min-width: 860px) { .su-weise__liste { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; } }
-.su-schritt { min-width: 0; display: grid; align-content: start; gap: 10px; padding: clamp(24px, 3vw, 32px); border-radius: 28px; background: var(--paper); } /* Gegenfarbe des Abschnitts (global.css, Jamil #5915) */
-.su-schritt h3 { overflow-wrap: break-word; hyphens: auto; }
-.su-schritt p { line-height: 1.7; color: var(--ink-soft); text-wrap: pretty; overflow-wrap: break-word; }
-.su-wert__link { color: #111827; font-weight: 600; text-underline-offset: 3px; } /* Jamil #6011, Audit #5953 W3 */
-
-/* Jamil #6055: Gründungsgeschichte (Fr. 10, Entwurf nur Vorschau), Fakten (Fr. 11), Aufgabe je Person (Fr. 19) */
-.su-gruendung { margin-top: clamp(28px, 4vw, 48px); display: grid; gap: 12px; } /* Kasten volle Breite (Jamil #6978), Text bleibt lesbar */
-.su-gruendung p { line-height: 1.7; max-width: 68ch; }
-.su-gruendung--entwurf { padding: 20px 22px; border: 2px dashed #EFBF04; border-radius: 16px; background: #fffbea; }
-.su-gruendung__etikett { justify-self: start; padding: 2px 10px; border-radius: 999px; background: #EFBF04; color: #2b2000; font-size: 0.85rem; font-weight: 700; }
-.su-fakten { margin-top: clamp(28px, 4vw, 48px); }
-.su-fakten__liste { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr)); }
-.su-fakten__liste li { display: grid; gap: 2px; padding: 16px; border: 1px solid var(--sn-linie); border-radius: 16px; background: var(--white); text-align: center; }
-.su-fakten__liste strong { font-family: var(--font-head); font-size: clamp(1.6rem, 1.3rem + 1.2vw, 2.4rem); line-height: 1.1; color: #111827; }
-.su-fakten__liste span { font-size: 0.95rem; color: var(--ink-soft); }
-.su-person__aufgabe { margin-top: 6px !important; line-height: 1.6; }
+@media (min-width: 1100px) { .su-werte__liste { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; } }
+.su-wert { min-width: 0; display: grid; justify-items: center; align-content: start; gap: 10px; padding: clamp(22px, 3vw, 32px) 18px; border-radius: 24px;
+  background: var(--paper); text-align: center; box-shadow: 0 30px 60px -36px rgb(140 109 18 / 28%); }
+.su-wert__ico { display: grid; place-items: center; width: 60px; height: 60px; border-radius: 50%; color: #111827;
+  background: linear-gradient(135deg, #FFF6D6, #FBF6E6); box-shadow: inset 0 0 0 1.5px #D4AF37; }
+.su-wert__titel { font-family: var(--font-head); font-weight: 700; font-size: var(--fs-h3); line-height: 1.2; letter-spacing: -0.02em; color: #111827; }
+.su-wert p { line-height: 1.6; color: #475569; text-wrap: pretty; overflow-wrap: break-word; }
+.su-wert__link { color: #111827; font-weight: 600; text-underline-offset: 3px; text-decoration-color: #D4AF37; } /* Jamil #6011, Audit #5953 W3 */

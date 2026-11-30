@@ -2,7 +2,7 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Hint from '../components/Hint.astro';
 import { company, HOURS } from '../config/site';
-import { ABO_PAKETE, KOMPLETTPAKET, EINMALIG_DAZU, LAUFZEIT_MONATE, VERLAENGERUNG_MONATE, KUENDIGUNGSFRIST_MONATE, SEITEN_MAX } from '../config/pakete-abo';
+import { ABO_PAKETE, KOMPLETTPAKET, EINMALIG_DAZU, euro, LAUFZEIT_MONATE, VERLAENGERUNG_MONATE, KUENDIGUNGSFRIST_MONATE, SEITEN_MAX } from '../config/pakete-abo';
 // AGB für das Website-Abo (nur B2B), neu gefasst am 30.11.2026 passend zum Angebot auf der Website:
 // Pakete aus config/pakete-abo.ts, 24 Monate Mindestlaufzeit, danach Verlängerung um je 12 Monate, Kündigungsfrist 3 Monate.
 // Laufzeit-Zahlen kommen aus pakete-abo.ts (LAUFZEIT_MONATE, VERLAENGERUNG_MONATE, KUENDIGUNGSFRIST_MONATE) – nie fest eintippen.
@@ -141,7 +141,9 @@ const pakete = ABO_PAKETE.map((p) => `„${p.name}“`).join(' und ');
       <h2>§ 8 Vergütung und Zahlung</h2>
       <p>
         (1) Es gelten die Preise bei Vertragsschluss. Alle Preise verstehen sich netto zuzüglich der gesetzlichen
-        Umsatzsteuer. Eine Einrichtungsgebühr fällt nicht an.
+        Umsatzsteuer. Für die Website-Pakete fällt keine Einrichtungsgebühr an. Für „{KOMPLETTPAKET.name}“ fällt eine
+        einmalige Einrichtungsgebühr an (ab {euro(KOMPLETTPAKET.einrichtung)} netto); ihre Höhe steht im Angebot. Sie ist mit
+        Bereitstellung der Software fällig.
       </p>
       <p>
         (2) Der Monatspreis ist ab dem Livegang der Website bzw. ab Bereitstellung der Software jeweils monatlich im

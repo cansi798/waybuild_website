@@ -7,12 +7,19 @@ import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import Breadcrumbs from '../components/Breadcrumbs.astro';
 import StickyBar from '../components/StickyBar.astro';
+import WhatsAppSchnell from '../components/WhatsAppSchnell.astro';
 import { company, isMissing, SHOW_HINTS, PHONE_IS_PLACEHOLDER, phoneTel } from '../config/site';
 import { launchTodos } from '../config/launch';
 import { href, absolute } from '../lib/paths';
 import { IS_PREVIEW } from '../lib/env';
+// Mehrsprachigkeit (30.11.2026, Can): lang steuert <html lang>, og:locale, hreflang, JSON-LD inLanguage und die Sprache von Kopf-/Fußzeile.
+import { sprache, alternativen, STANDARD, type Sprache } from '../config/i18n';
+import EnStickyBar from '../components/en/EnStickyBar.astro';
+import { UI_EN } from '../config/i18n/en';
 
 interface Props {
+  /** Sprache der Seite (Standard 'de'); englische Seiten liegen unter /en/ (config/i18n.ts) */
+  lang?: Sprache;
   title: string;
   description: string;
   /** Zusätzliche JSON-LD-Objekte für diese Seite */
@@ -30,8 +37,13 @@ interface Props {
   ohneKontaktkopf?: boolean;
 }
 
-const { title, description, schema = [], noindex = false, breadcrumb, hideMobileCta = false, thema } = Astro.props;
+const { title, description, schema = [], noindex = false, breadcrumb, hideMobileCta = false, thema, lang = 'de' } = Astro.props;
+const en = lang === 'en';
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
+// hreflang: nur für Seiten mit Entsprechung in einer anderen Sprache (PFAD_PAARE), x-default = deutsche Fassung
+const sprachFassungen = alternativen(Astro.url.pathname);
+const xDefault = sprachFassungen.find((a) => a.code === STANDARD);
+const ogLocaleAlt = sprachFassungen.filter((a) => a.code !== lang).map((a) => sprache(a.code).locale);
 const siteRoot = absolute('/', Astro.site);
 // ?v= erzwingt neues Vorschaubild bei WhatsApp/LinkedIn & Co. nach Bildwechsel (09.11.2026: „ab 79,99 €“, Jamil #5251; 19.11.2026: „ab 54,99 €“, Jamil #6400)
 const ogImage = absolute(OG_BILD, Astro.site);
@@ -52,7 +64,7 @@ const organization = {
   slogan: company.slogan,
   foundingDate: company.foundingYear, // Jamil #6055 Fr. 11
   ...(company.sameAs.length ? { sameAs: company.sameAs } : {}),
-  ...(hasAddress ? { priceRange: '€€', areaServed: { '@type': 'Country', name: 'Deutschland' } } : {}),
+  ...(hasAddress ? { priceRange: '€€', areaServed: [{ '@type': 'Country', name: 'Deutschland' }, { '@type': 'Country', name: 'Österreich' }, { '@type': 'Country', name: 'Schweiz' }] } : {}),
   email: company.email,
   // Themen, für die waybuild steht – hilft Suchmaschinen und KI-Suchen bei der Einordnung
   knowsAbout: ['Website-Abo', 'Web-App', 'Website-Erstellung', 'Webhosting', 'Website-Betreuung', 'Individuelle Software', 'Nextcloud', 'IT-Betreuung', 'Wettbewerbsanalyse'],
@@ -89,7 +101,7 @@ const website = {
   '@id': `${siteRoot}#website`,
   url: siteRoot,
   name: company.name,
-  inLanguage: 'de-DE',
+  inLanguage: sprache(lang).inLanguage, // 'de-DE' bzw. 'en-GB' (30.11.2026)
   publisher: { '@id': `${siteRoot}#organization` },
 };
 
@@ -110,7 +122,7 @@ const jsonLd = [organization, website, ...(breadcrumbSchema ? [breadcrumbSchema]
 ---
 
 <!doctype html>
-<html lang="de" data-thema={thema} data-hero-stil={HERO_STIL}>
+<html lang={lang} data-thema={thema} data-hero-stil={HERO_STIL}>
   <head>
     <meta charset="utf-8" />
     <script is:inline>document.documentElement.classList.add('js');</script>
@@ -121,13 +133,18 @@ const jsonLd = [organization, website, ...(breadcrumbSchema ? [breadcrumbSchema]
     <meta name="robots" content={IS_PREVIEW ? 'noindex, nofollow' : noindex ? 'noindex, follow' : 'index, follow, max-image-preview:large, max-snippet:-1'} />
     <meta name="theme-color" content="#111827" />
     <link rel="icon" href={href('/favicon.ico')} sizes="any" />
+    <link rel="icon" href={href('/favicon.svg')} type="image/svg+xml" /><!-- webgold-Favicon „w“ in Markengold, 30.11.2026 -->
     <link rel="icon" href={href('/icon-192.png')} type="image/png" sizes="192x192" />
     <link rel="apple-touch-icon" href={href('/apple-touch-icon.png')} />
     <link rel="manifest" href={href('/site.webmanifest')} />
     <link rel="sitemap" href={href('/sitemap-index.xml')} />
+    {/* Sprachfassungen (30.11.2026): nur bei Seiten mit Entsprechung, x-default = Deutsch */}
+    {sprachFassungen.map((a) => <link rel="alternate" hreflang={a.code} href={absolute(a.pfad, Astro.site)} />)}
+    {xDefault && <link rel="alternate" hreflang="x-default" href={absolute(xDefault.pfad, Astro.site)} />}
 
     <meta property="og:type" content="website" />
-    <meta property="og:locale" content="de_DE" />
+    <meta property="og:locale" content={sprache(lang).locale} />
+    {ogLocaleAlt.map((l) => <meta property="og:locale:alternate" content={l} />)}
     <meta property="og:site_name" content={company.name} />
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
@@ -146,7 +163,7 @@ const jsonLd = [organization, website, ...(breadcrumbSchema ? [breadcrumbSchema]
     <slot name="head" />
   </head>
   <body>
-    <a class="skip-link" href="#main">Zum Inhalt springen</a>
+    <a class="skip-link" href="#main">{en ? UI_EN.skip : 'Zum Inhalt springen'}</a>
     {IS_PREVIEW && (
       <aside class="preview-bar" aria-label="Vorschau-Hinweis">{/* Landmark (axe region), nur Vorschau */}
         <span class="preview-bar__text">Vorschau, noch nicht veröffentlicht</span>
@@ -158,13 +175,16 @@ const jsonLd = [organization, website, ...(breadcrumbSchema ? [breadcrumbSchema]
         )}
       </aside>
     )}
-    <Header thema={thema} />
+    <Header thema={thema} lang={lang} />
     <main id="main" data-stapel={Astro.props.stapel ? "" : undefined}>
-      {breadcrumb && <Breadcrumbs items={breadcrumb} />}
+      {breadcrumb && !en && <Breadcrumbs items={breadcrumb} />}{/* Brotkrumen nur deutsch (EN-Seiten ohne) */}
       <slot />
     </main>
-    <Footer thema={thema} ohneKontaktkopf={!!Astro.props.ohneKontaktkopf} />
-    {!hideMobileCta && <StickyBar thema={thema} nachHero={!!Astro.props.stapel} />}{/* nachHero: nur Startseite, Leiste erst nach dem Hero-Knopf (#5204) */}
+    <Footer thema={thema} ohneKontaktkopf={!!Astro.props.ohneKontaktkopf} lang={lang} />
+    {/* WhatsApp-Schnellanfrage am Handy (30.11.2026) – deutsches Formular, daher nur auf deutschen Seiten; EN-Links öffnen WhatsApp direkt */}
+    {!en && <WhatsAppSchnell />}
+    {/* nachHero: nur Startseite, Leiste erst nach dem Hero-Knopf (#5204); EN: eigene Leiste mit englischen Texten */}
+    {!hideMobileCta && (en ? <EnStickyBar /> : <StickyBar thema={thema} nachHero={!!Astro.props.stapel} />)}
     <script data-reveal-script>
       // Reveal beim Scrollen (nur mit JS; ohne JS ist alles sichtbar)
       const reveals = document.querySelectorAll('.reveal');

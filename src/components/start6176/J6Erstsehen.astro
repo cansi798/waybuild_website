@@ -8,9 +8,13 @@ import "../../styles/erst-6388.css";
 // als Zeile darunter. Grundform (ohne JS / reduzierte Bewegung): senkrechte Liste, Linie voll, alle Stationen sichtbar und lesbar.
 // Mit Bewegung füllt das Skript unten die Gold-Linie beim Scrollen und schaltet die Punkte nacheinander aktiv. Ab 900 px waagerecht.
 // Stil: styles/erst-6388.css.
+// WOW 30.11.2026: EIN Grafik-Moment in Station 02 – eine kleine Vorschau baut sich aus der Unschärfe auf (Kopf, Knopf, Karten),
+// dann erscheint „Ihre Vorschau ist da“. Startet einmal, sobald die Grafik im Bild ist (IntersectionObserver unten). Grundform
+// (ohne JS, reduzierte Bewegung): fertige Vorschau steht. Neue Überschrift/Unterzeile/Station 01 in J_ERST (vorher-Wortlaut dort).
 import { J_ERST as T } from '../../config/start-6176';
 const [k1, k2, k3, k4] = T.karten;
-const mitte = k4.kreis.mitte.join(' '); // „ganz einfach – per Sprachnachricht, Text oder Screenshot“
+// KISS 30.11.2026: je Station Titel + höchstens 1 Satz. Entfallen: Einleitung/Schluss in 02 („Zum Anklicken …“, „Kostenlos und
+// unverbindlich.“ – steht in Überschrift/Unterzeile) und die Zeile „ganz einfach – per Sprachnachricht …“ in 04 (doppelt zu 03).
 ---
 
 <section class="section sn je" id="erst-sehen" aria-labelledby="je-h">
@@ -27,9 +31,7 @@ const mitte = k4.kreis.mitte.join(' '); // „ganz einfach – per Sprachnachric
         <div class="je-prozess__kopf"><span class="je-prozess__punkt" aria-hidden="true">{k1.nr}</span></div>
         <div class="je-prozess__inhalt">
           <h3 class="je-prozess__titel">{k1.titel}</h3>
-          {k1.varianten.map((v) => (
-            <p class="je-prozess__text">{v.name && <><b>{v.name}</b> </>}{v.text}</p>
-          ))}
+          <p class="je-prozess__text">{k1.kurz}</p>{/* KISS 30.11.2026: 1 Satz statt zwei (k1.varianten bleibt für llms.txt) */}
           {/* Seit Jamil #6500: zwei echte Knöpfe, Sprung zu den Formularen in Abschnitt 7 (Fokus aufs erste Feld) */}
           <div class="je-ctas">
             <a class="btn je-btn je-btn--voll" href="#start-gespraech" data-je-ziel="start-gespraech">{k1.knoepfe[0]}</a>
@@ -44,13 +46,19 @@ const mitte = k4.kreis.mitte.join(' '); // „ganz einfach – per Sprachnachric
         <div class="je-prozess__kopf"><span class="je-prozess__punkt" aria-hidden="true">{k2.nr}</span></div>
         <div class="je-prozess__inhalt">
           <h3 class="je-prozess__titel">{k2.titel}</h3>
-          <p class="je-prozess__text">{k2.einleitung}</p>
+          <div class="je-bau" data-je-bau aria-hidden="true">
+            <div class="je-bau__leiste"><i></i><i></i><i></i><span>vorschau.ihr-unternehmen.de</span></div>
+            <div class="je-bau__seite">
+              <span class="je-bau__teil je-bau__teil--kopf"><b></b><b></b><em></em></span>
+              <span class="je-bau__teil je-bau__teil--karten"><i></i><i></i><i></i></span>
+            </div>
+            <span class="je-bau__fertig"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M20 6 9 17l-5-5" /></svg>Ihre Vorschau ist da</span>
+          </div>
           <ul class="je-kennzahlen">
             {k2.kennzahlen.map((z) => (
               <li><span class="je-kennzahl__wert">{z.wert}</span><span class="je-kennzahl__text">{z.text}</span></li>
             ))}
           </ul>
-          <p class="je-prozess__text">{k2.schluss}</p>
         </div>
       </li>
 
@@ -70,7 +78,6 @@ const mitte = k4.kreis.mitte.join(' '); // „ganz einfach – per Sprachnachric
         <div class="je-prozess__inhalt">
           <h3 class="je-prozess__titel">{k4.titel}</h3>
           <p class="je-prozess__text">{k4.text}</p>
-          <p class="je-prozess__mitte">{mitte}</p>
           <span class="je-prozess__wieder" aria-hidden="true">
             <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M3 10a7 7 0 1 1 2 5" /><path d="M3 5v5h5" /></svg>
             … und von vorn
@@ -122,10 +129,20 @@ const mitte = k4.kreis.mitte.join(' '); // „ganz einfach – per Sprachnachric
 </script>
 
 <script>
+  // WOW 30.11.2026: Vorschau-Grafik in Station 02 baut sich einmal auf, sobald sie zu gut der Hälfte im Bild ist
+  const bau = document.querySelector<HTMLElement>('[data-je-bau]');
+  if (bau && !matchMedia('(prefers-reduced-motion: reduce)').matches && 'IntersectionObserver' in window) {
+    bau.classList.add('je-bau--warten');
+    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { bau.classList.add('ist-gebaut'); io.disconnect(); } }, { threshold: 0.6 });
+    io.observe(bau);
+  }
+</script>
+
+<script>
   // Knöpfe in Station 01 (Jamil #6500): weich zum Formular scrollen und das erste Feld fokussieren
   document.querySelectorAll<HTMLAnchorElement>('[data-je-ziel]').forEach((a) => a.addEventListener('click', (e) => {
     const form = document.getElementById(a.dataset.jeZiel ?? '');
-    const feld = form?.querySelector<HTMLInputElement>('input:not([type=hidden]):not(.js7-hp)');
+    const feld = form?.querySelector<HTMLInputElement>('input:not([type=hidden]):not(.js7-hp):not(:disabled)'); // :disabled seit „ohne Website“ (30.11.2026)
     if (!form || !feld) return;
     e.preventDefault();
     const ruhig = matchMedia('(prefers-reduced-motion: reduce)').matches;

@@ -12,8 +12,10 @@
 import { hl } from '../../lib/hl';
 import J6Icon from './J6Icon.astro';
 import J6Fluss from './J6Fluss.astro';
+import J6Buehne from './J6Buehne.astro'; // WOW-Hero „Der goldene Moment“ (30.11.2026)
 import { J_HERO as T, J_HERO_SCHNELL as HS, J_START as JS, ALT_ZEIGEN } from '../../config/start-6176';
 import '../../styles/hero-6369.css';
+import '../../styles/hero-buehne.css'; // helle, goldene Bühne + Link „Noch keine Website?“ + deckende Kopfzeile (30.11.2026)
 import { ANLIEGEN } from '../../config/startseite';
 import { href } from '../../lib/paths';
 import { company } from '../../config/site';
@@ -24,16 +26,23 @@ const zeigeSchnell = ALT_ZEIGEN.heroSchnell && !ALT_ZEIGEN.abschlussCtaAlt; // A
 // Jamil #6968: Knopf springt zum Abschluss „Bereit zu sehen …“ (#kontakt-start, J6Start) – sanft per scroll-behavior: smooth (global.css),
 // ohne JS normaler Anker. Nur wenn der alte Abschluss-CTA aktiv ist, wie früher zur Kontaktseite.
 const kontakt = ALT_ZEIGEN.abschlussCtaAlt ? href(`/kontakt/?paket=${encodeURIComponent(ANLIEGEN.erstberatung.paket)}`) : '#kontakt-start';
+// 30.11.2026 WOW: helle, goldene Bühne mit Browserfenster + Benachrichtigungen (J6Buehne; ab 1100 px zweispaltig, Text links, Bühne rechts)
+// – nur ohne alte Animation/Beispiele.
+// ALT_ZEIGEN.heroBuehne = false → Hero wie vorher (hell, nur Text).
+const buehne = ALT_ZEIGEN.heroBuehne && !ALT_ZEIGEN.heroAnimation && !ALT_ZEIGEN.heroBeispieleAlt;
 ---
 
-{/* Seit Jamil #6478: ohne Animation einspaltig und mittig (jh--mitte), Inhalte blenden dezent ein (hero-6369.css) */}
-<section class={`section section--dark jh${ALT_ZEIGEN.heroBeispieleAlt ? '' : ' jh--fluss'}${!ALT_ZEIGEN.heroAnimation && !ALT_ZEIGEN.heroBeispieleAlt ? ' jh--mitte' : ''}`} aria-labelledby="jh-h1">
+{/* Seit Jamil #6478: ohne Animation einspaltig und mittig (jh--mitte), Inhalte blenden dezent ein (hero-6369.css); seit 30.11.2026 + jh--buehne */}
+<section class={`section section--dark jh${ALT_ZEIGEN.heroBeispieleAlt ? '' : ' jh--fluss'}${!ALT_ZEIGEN.heroAnimation && !ALT_ZEIGEN.heroBeispieleAlt ? ' jh--mitte' : ''}${buehne ? ' jh--buehne' : ''}`} aria-labelledby="jh-h1">
   <div class="wrap jh__raster">
     <div class="jh__text">
       {/* Jamil #6959: dezente Zeile über der H1 (blendet mit dem Hero ein, hero-6369.css) */}
       <p class="jh__hinweis">{T.hinweis}</p>
       <h1 id="jh-h1" class="jh__titel">{T.titel.split(/(?<=\.)\s+/).map((z, i) => <>{i > 0 && ' '}<span class="jh__satz" set:html={hl(z)} /></>)}</h1>
-      <p class="jh__unter">{T.unter}</p>
+      {/* 30.11.2026: mit Bühne auf Handys die kurze Subline (unterKurz), sonst die lange; vorher nur {T.unter} */}
+      {buehne
+        ? <p class="jh__unter"><span class="jh__unter-lang">{T.unter}</span><span class="jh__unter-kurz">{T.unterKurz}</span></p>
+        : <p class="jh__unter">{T.unter}</p>}
       {ALT_ZEIGEN.heroZeile && <p class="jh__zeile">{T.zeile}</p>}{/* Jamil #6417: ausgeblendet */}
       <div class="jh-knopfe">
         <a class="btn btn--lg jh-btn" href={kontakt}>{T.knopf}</a>
@@ -54,9 +63,15 @@ const kontakt = ALT_ZEIGEN.abschlussCtaAlt ? href(`/kontakt/?paket=${encodeURICo
           </div>
         </form>
       )}
+      {/* 30.11.2026: Link für alle ohne Website – außerhalb des Formulars (dessen Skript in J6Start bleibt unberührt); der Anker
+          öffnet im Abschluss den Modus „Ich habe noch keine Website“ */}
+      {zeigeSchnell && <p class="jh-ohne"><a href={HS.ohneWebsiteAnker}>{HS.ohneWebsite}</a></p>}
       {/* Preiszeile (Jamil #6396): Preise in config/start-6176.ts → HERO_PREISE */}
       <p class="jh__preise">{T.preiszeile.map((t, i) => <>{i > 0 && <span class="jh__preise-punkt" aria-hidden="true"> · </span>}<span>{t}</span></>)}</p>
     </div>
+
+    {/* 30.11.2026 WOW: die Bühne „Ihre neue Website“ unter dem Text */}
+    {buehne && <J6Buehne />}
 
     {(ALT_ZEIGEN.heroAnimation || ALT_ZEIGEN.heroBeispieleAlt) && (
     <div class="jh__geraet" data-jh-geraet>

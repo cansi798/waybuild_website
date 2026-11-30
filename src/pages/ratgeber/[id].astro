@@ -10,7 +10,8 @@ import PreisBlock from '../../components/PreisBlock.astro';
 import { leistungBySlug, leistungAb } from '../../config/leistungen';
 import { href, absolute } from '../../lib/paths';
 import { ERSTBERATUNG_PFAD } from '../../config/startseite';
-import SnAbschluss from '../../components/startneu/SnAbschluss.astro';
+import NaechsterSchritt from '../../components/NaechsterSchritt.astro'; // 30.11.2026 Customer Journey (nächster Schritt)
+import { SCHRITT_SATZ } from '../../config/naechster-schritt';
 import '../../styles/start-neu.css';
 import '../../styles/seite-wissen.css';
 // Seit 14.11.2026 (Jamil Talk qh87y3sj #5892): ruhige Lesetypografie (.swi-lesen, max. 68ch) und Abschluss wie auf der Startseite.
@@ -103,7 +104,8 @@ const schema = [
     </div>
   </article>
   {!leistung && <PreisBlock ab="basis" merkmale={['website', 'seo', 'google-profil', 'optimierung']} kontakt={`${href('/kontakt/')}?leistung=business-website`} id="preis" />}
-  <SnAbschluss />
+  {/* 30.11.2026 Customer Journey: „nächster Schritt“ mit seitenbezogenem Satz (ersetzt SnAbschluss) */}
+  <NaechsterSchritt satz={SCHRITT_SATZ.artikel} />
 </BaseLayout>
 
 <style>

@@ -1,0 +1,60 @@
+---
+// Sprachumschalter „DE | EN“ (Can, 30.11.2026: „Englisch auswählbar, also zwischen mehreren Sprachen“). Eingebunden in Header.astro (PC,
+// rechts vor dem Knopf) und MobileMenu.astro (Handy). Jeder Eintrag verlinkt auf die Entsprechung der aktuellen Seite, sonst auf eine
+// passende Seite bzw. die Startseite der Sprache (umschaltZiel in config/i18n.ts). Aktive Sprache: Anthrazit mit Metallgold-Unterstreichung.
+// Weitere Sprachen erscheinen automatisch aus SPRACHEN. role="group" statt <nav>: kommt zweimal im DOM vor (Kopf + Menü), kein doppelter Landmark.
+import { href } from '../../lib/paths';
+import { SPRACHEN, spracheVon, umschaltZiel, type Sprache } from '../../config/i18n';
+
+interface Props { variante?: 'kopf' | 'menue'; lang?: Sprache }
+const { variante = 'kopf' } = Astro.props;
+const pfad = Astro.url.pathname;
+const aktiv = Astro.props.lang ?? spracheVon(pfad);
+const label = aktiv === 'en' ? 'Language' : 'Sprache';
+---
+
+<div class={`sw sw--${variante}`} role="group" aria-label={label}>
+  {variante === 'menue' && <span class="sw__titel" aria-hidden="true">{label}</span>}
+  <ul class="sw__liste">
+    {SPRACHEN.map((s) => (
+      <li>
+        <a
+          class="sw__link"
+          href={href(umschaltZiel(pfad, s.code))}
+          hreflang={s.code}
+          lang={s.code}
+          title={s.label}
+          aria-current={s.code === aktiv ? 'true' : undefined}
+        >{s.kurz}</a>
+      </li>
+    ))}
+  </ul>
+</div>
+
+<style>
+  .sw { display: inline-flex; align-items: center; gap: 10px; }
+  .sw__liste { display: flex; align-items: center; list-style: none; margin: 0; padding: 0; }
+  /* feiner Trenner „|“ in Gold zwischen den Sprachen */
+  .sw__liste li + li::before { content: ''; display: inline-block; width: 1px; height: 14px; margin-inline: 2px; vertical-align: middle; background: #D4AF37; opacity: 0.7; }
+  .sw__link {
+    position: relative; display: inline-flex; align-items: center; justify-content: center; min-width: 36px; min-height: 38px; padding: 0 8px;
+    font-size: var(--fs-small); font-weight: 600; letter-spacing: 0.06em; color: #475569; text-decoration: none; border-radius: 8px;
+    transition: color 0.2s ease, background-color 0.2s ease;
+  }
+  .sw__link:hover { color: #111827; background: rgb(212 175 55 / 10%); }
+  .sw__link:focus-visible { outline: 3px solid #8A6A00; outline-offset: 2px; }
+  /* aktive Sprache: Anthrazit, Metallgold-Unterstreichung */
+  .sw__link[aria-current] { color: #111827; font-weight: 750; }
+  .sw__link[aria-current]::after {
+    content: ''; position: absolute; left: 8px; right: 8px; bottom: 6px; height: 2px; border-radius: 2px;
+    background: linear-gradient(90deg, #B8901C 0%, #EFBF04 32%, #FFE9A0 50%, #D4AF37 68%, #9E7A12 100%);
+  }
+  /* Kopfzeile: nur am PC (Handy: im Menü) */
+  .sw--kopf { display: none; }
+  @media (min-width: 960px) { .sw--kopf { display: inline-flex; margin-right: 6px; } }
+  /* Handy-Menü: Zeile mit Titel, größere Ziele */
+  .sw--menue { justify-content: center; gap: 12px; padding: 4px 0; }
+  .sw--menue .sw__titel { font-size: var(--fs-small); color: #475569; }
+  .sw--menue .sw__link { min-width: 48px; min-height: 44px; font-size: var(--fs-body); }
+  .sw--menue .sw__link[aria-current]::after { bottom: 8px; }
+</style>

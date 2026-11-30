@@ -1,40 +1,35 @@
 ---
-// Preis-Seite (Jamil, Talk qh87y3sj #5056, 08.11.2026 „ok go“): die Pakete Basis · Plus sind die richtige Website,
-// optional dazu das Komplettpaket (Auftragsverwaltung, #5450–#5464). Daten AUSSCHLIESSLICH aus src/config/pakete-abo.ts (Preise nie fest in Texte schreiben).
-// SEIT 14.11.2026 im Stil der neuen Startseite (Jamil Talk qh87y3sj #5892): Pakete, Komplettpaket und „Einmalig dazu“ über die
-// Startseiten-Komponente SnAngebot (gleiche Optik, gleiches Buchungsfenster), danach Vergleich der Pakete · So starten Sie ·
-// Ausbaustufen · Hinweise · SnAbschluss. Stil: start-neu.css + src/styles/seite-preise.css (Präfix .spr-).
-// Die sechs Fragen und der Link „Alle Preise“ aus SnAngebot sind hier ausgeblendet (Paket-FAQ nur auf /fragen/, Jamil #5140–#5142).
-// Sprungmarken: #preise, #websites (vor den Paketen), #pakete, #pk-basis, #pk-plus, #komplettpaket, #einmalig, #baukasten (SnAngebot),
-// #vergleich, #start, #stundensaetze, #software, #cloud, #beratung – alle erhalten.
-// SnVergleich (Anbieter-Vergleich der Startseite) bewusst NICHT eingebunden: es trägt ebenfalls id="vergleich" (doppelte ID).
-// Vorher (Fundament/Wegweiser/Wahrzeichen aus site.ts PAKETE): Sicherung Branch vor-pakete-live-20261108.
-import { PREIS_WERT } from '../config/start-6176'; // Jamil #7019
-import { hl } from '../lib/hl';
+// Preis-Seite. Daten AUSSCHLIESSLICH aus src/config/pakete-abo.ts (Preise nie fest in Texte schreiben).
+// KISS-Runde 2 (30.11.2026, Can: „wenig Text, mehr Grafik“, „jeder Abschnitt eine Aussage“): Seitenkopf mit Motion-Grafik →
+// Pakete (drei Karten, Vorschau als eine Zeile, darunter aufklappbar „Alle Leistungen vergleichen“ und „Nicht im Preis enthalten“) →
+// Extras einmalig (eine Kachelreihe) → fünf Fragen → Nächster Schritt. Entfernt: „In fünf Schritten“ (steht auf der Startseite),
+// Wahlhilfe-Text (steckt in den Karten), Ausbaustufen (stehen unter /leistungen/), doppelte Absätze.
+// Rechtlich sichtbar: netto zzgl. MwSt. (B2B_HINWEIS), Laufzeit auf jeder Karte (LAUFZEIT_HINWEIS) und im Vergleich (LAUFZEIT_SATZ),
+// Einrichtung der Software auf der Karte (komplettEinrichtung()), „Nicht enthalten“ und RECHT im aufklappbaren Teil.
+// Sprungmarken: #preise, #websites, #pakete, #baukasten, #pk-basis, #pk-plus, #komplettpaket (SnAngebot), #vergleich,
+// #nicht-enthalten, #einmalig, #fragen. Stil: start-neu.css + seite-rhythmus.css + seite-preise.css (Präfix .spr-).
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PageHeader from '../components/PageHeader.astro';
 import Icon from '../components/Icon.astro';
 import SnAngebot from '../components/startneu/SnAngebot.astro';
-import { AGENTUR_ABO } from '../config/start-6176';
-import SnAbschluss from '../components/startneu/SnAbschluss.astro';
-import { SAEULEN } from '../config/angebot';
-import { leistungenNach } from '../config/leistungen';
+import NaechsterSchritt from '../components/NaechsterSchritt.astro';
+import { SCHRITT_SATZ } from '../config/naechster-schritt';
 import { serviceSchema } from '../lib/schema';
 import { href } from '../lib/paths';
+import type { IconName } from '../config/site';
 import {
-  ABO_PAKETE, KOMPLETTPAKET, euro, jahresPreis, jahresBrutto, aboPreisAb, komplettPreis, vergleichsZeilen, LAUFZEIT_MONATE, LAUFZEIT_SATZ, B2B_HINWEIS,
-  AUF_ANFRAGE, NICHT_ENTHALTEN, NICHT_ANGEBOTEN, RECHT, SEITEN_MAX,
+  ABO_PAKETE, KOMPLETTPAKET, EINMALIG_DAZU, BUCHEN, FAQ_PAKETE, euro, jahresPreis, jahresBrutto, aboPreisAb, einmalSumme,
+  komplettPreis, komplettEinrichtung, vergleichsZeilen, LAUFZEIT_MONATE, LAUFZEIT_SATZ, NICHT_ENTHALTEN, NICHT_ANGEBOTEN, RECHT,
 } from '../config/pakete-abo';
-import { START_ABLAUF_KURZ } from '../config/start-ablauf';
 import '../styles/start-neu.css';
+import '../styles/seite-rhythmus.css';
 import '../styles/seite-preise.css';
 
-const ausbau = SAEULEN.filter((s) => s.id !== 'websites');
 const zeilen = vergleichsZeilen();
 
-/** Für beide Pakete gleich (aus der Leistung „Website“ und den bisherigen Paketinhalten). */
+/** Für beide Website-Pakete gleich */
 const GLEICH: { t: string; w: string | true }[] = [
-  { t: 'Einrichtung', w: '0 €' },
+  { t: 'Einrichtung der Website', w: '0 €' }, // gilt nur für die Website-Pakete; Software hat eine einmalige Einrichtung (Can 30.11.2026)
   { t: 'Mobilfreundlich für Handy, Tablet und PC', w: true },
   { t: 'Texte mit Ihnen erarbeitet', w: true },
   { t: 'Technische Einbindung von Impressum und Datenschutzerklärung', w: true }, // RDG-Check 30.11.2026
@@ -42,114 +37,106 @@ const GLEICH: { t: string; w: string | true }[] = [
   { t: 'Änderungen per Nachricht, im fairen Rahmen', w: true },
 ];
 
-// Derselbe Ablauf in fünf Schritten wie auf der Startseite (Jamil #6055 Fr. 14; vorher drei eigene Schritte)
-const START = START_ABLAUF_KURZ.schritte.map((st) => ({ t: st.titel, x: st.text, z: st.zeit }));
+/** Extras einmalig: je Leistung ein Symbol (Reihenfolge wie EINMALIG_DAZU.liste) */
+const EXTRA_ICON: Record<string, IconName> = { logo: 'pen', papiere: 'doc', visitenkarten: 'ticket', signatur: 'mail' };
+const kontaktExtras = `${href('/kontakt/')}?dazu=${encodeURIComponent(EINMALIG_DAZU.gesamt.id)}&buchen=1`;
+
+/** Die fünf wichtigsten Paketfragen (Texte aus FAQ_PAKETE; alle Fragen auf /fragen/) */
+const FRAGEN = ['Wie lange läuft der Vertrag?', 'Gibt es Einrichtungskosten?', 'Sind die Preise netto?', 'Kann ich das Paket später wechseln?', 'Kann ich meine bestehende Domain mitnehmen?']
+  .map((q) => FAQ_PAKETE.find((f) => f.q === q && !f.platzhalter))
+  .filter((f): f is NonNullable<typeof f> => !!f);
 
 const preiseText = ABO_PAKETE.map((p) => `${p.name} ${euro(p.preis)}`).join(', ');
-const komplettText = `Dazu: ${KOMPLETTPAKET.name} ${komplettPreis()} im Monat, kombinierbar oder einzeln.`; // seit #6400 // Web-App einheitlich (Jamil #6038, Audit K2)
 ---
 
 <BaseLayout
   title={`Preise: Website-Abo ab ${euro(aboPreisAb())} im Monat`}
-  description={`${preiseText} im Monat netto, ohne Einrichtungskosten. Dazu: ${KOMPLETTPAKET.name} ${komplettPreis()}, auch einzeln.`}
+  description={`${preiseText} im Monat netto, ohne Einrichtungskosten. ${KOMPLETTPAKET.name} ${komplettPreis()} plus Einrichtung.`}
   schema={[serviceSchema(Astro.site)]}
   breadcrumb={[{ name: 'Preise', path: '/preise/' }]}
 >
-  <PageHeader eyebrow="Preise" title="Drei Pakete. ==Feste Monatspreise==." lead={`${PREIS_WERT} ${preiseText} im Monat, netto zzgl. MwSt. Keine Einrichtungskosten, bis zu ${SEITEN_MAX} Seiten, alle Kosten auf einen Blick. ${komplettText}`} />
+  <PageHeader eyebrow="Preise" title="Feste Preise. ==Ruhig planen==." unter="Sie wissen vorher, was es kostet. Jeden Monat." lead={`Websites ab ${euro(aboPreisAb())} im Monat netto, ohne Einrichtungsgebühr.`} grafik="preise" />
 
   <!-- alte Sprungmarken, direkt vor den Paketen -->
   <span id="preise" class="spr-anker" aria-hidden="true"></span>
   <span id="websites" class="spr-anker" aria-hidden="true"></span>
 
-  <!-- Pakete · Komplettpaket · Einmalig dazu · Sicherheit (Hintergrund Sand), Anker #pakete -->
-  <SnAngebot titel="Die Pakete ==im Überblick==" kenn={AGENTUR_ABO} />{/* Jamil #7120/#7126 c */} {/* Jamil #6891: H2 nicht wortgleich mit H1 */}
+  <!-- 1 · Pakete: drei Karten, darunter aufklappbar Vergleich und „Nicht enthalten“ -->
+  <SnAngebot titel="Wählen Sie ==Ihr Paket==." kenn="Ihre Pakete" lead="">
+    <div class="spr-auf" id="vergleich">
+      <details class="spr-auf__teil">
+        <summary><span class="spr-auf__ico" aria-hidden="true"><Icon name="layers" size={20} /></span><span>Alle Leistungen vergleichen</span><span class="spr-auf__zeichen" aria-hidden="true"></span></summary>
+        <div class="spr-vgl__tafel" role="region" aria-label="Paketvergleich" tabindex="0">
+          <table class="spr-vgl__tabelle">
+            <caption class="sr-only">Vergleich der Pakete {ABO_PAKETE.map((p) => p.name).join(' und ')}</caption>
+            <thead>
+              <tr><th scope="col">Leistung</th>{ABO_PAKETE.map((p) => <th scope="col">{p.name}<span>{euro(p.preis)} netto / Monat</span></th>)}</tr>
+            </thead>
+            <tbody>
+              {zeilen.map((z) => (
+                <tr><th scope="row">{z.text}</th>{z.werte.map((x) => <td>{typeof x === 'string' ? <span class="spr-vgl__wert">{x}</span> : x ? <><span class="spr-vgl__ja" aria-hidden="true"><Icon name="check" size={16} /></span><span class="sr-only">enthalten</span></> : <><span class="spr-vgl__nein" aria-hidden="true">–</span><span class="sr-only">nicht enthalten</span></>}</td>)}</tr>
+              ))}
+              {GLEICH.map((g) => (
+                <tr><th scope="row">{g.t}</th>{ABO_PAKETE.map(() => <td>{g.w === true ? <><span class="spr-vgl__ja" aria-hidden="true"><Icon name="check" size={16} /></span><span class="sr-only">enthalten</span></> : <span class="spr-vgl__wert">{g.w}</span>}</td>)}</tr>
+              ))}
+              <tr><th scope="row">Mindestlaufzeit</th>{ABO_PAKETE.map(() => <td>{LAUFZEIT_MONATE} Monate</td>)}</tr>
+              <tr class="spr-vgl__summe"><th scope="row">Kosten pro Jahr (netto)</th>{ABO_PAKETE.map((p) => <td>{euro(jahresPreis(p.preis))}<span>{euro(jahresBrutto(p.preis))} brutto</span></td>)}</tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="spr-auf__fein">{`${KOMPLETTPAKET.name}: ${komplettPreis()} im Monat netto, ${komplettEinrichtung()}.`} {LAUFZEIT_SATZ}</p>
+      </details>
+      <details class="spr-auf__teil" id="nicht-enthalten">
+        <summary><span class="spr-auf__ico" aria-hidden="true"><Icon name="doc" size={20} /></span><span>Nicht im Preis enthalten</span><span class="spr-auf__zeichen" aria-hidden="true"></span></summary>
+        <ul class="spr-nicht">{NICHT_ENTHALTEN.map((n) => <li>{n}</li>)}<li>{NICHT_ANGEBOTEN}</li></ul>
+        <p class="spr-auf__fein">{RECHT}</p>
+      </details>
+    </div>
+  </SnAngebot>
 
-  <!-- Hintergründe: Pakete Sand → Vergleich Weiß → Start Papier → Ausbaustufen Weiß → Abschluss Hauch -->
-  <section class="section sn spr-vgl" id="vergleich" aria-labelledby="spr-vgl-h">
+  <!-- 2 · Extras einmalig: eine Kachelreihe -->
+  <section class="section sn spr-extras" id="einmalig" aria-labelledby="spr-extras-h">
     <div class="wrap">
       <div class="sn-kopf sn-kopf--mitte">
-        <p class="sn-kenn">Im Überblick</p>
-        <h2 id="spr-vgl-h" class="sn-h2">Welches Paket <mark class="hl">passt</mark>?</h2>
-        <p class="sn-lead">Ein Haken heißt: im Paket inklusive. Wo sich der Umfang unterscheidet, steht er dabei.</p>
+        <p class="sn-kenn">Einmalig dazu</p>
+        <h2 id="spr-extras-h" class="sn-h2">Ihr Auftritt <mark class="hl">aus einem Guss</mark>.</h2>
       </div>
-      <div class="spr-vgl__tafel" role="region" aria-label="Paketvergleich" tabindex="0">
-        <table class="spr-vgl__tabelle">
-          <caption class="sr-only">Vergleich der Pakete {ABO_PAKETE.map((p) => p.name).join(' und ')}</caption>
-          <thead>
-            <tr><th scope="col">Leistung</th>{ABO_PAKETE.map((p) => <th scope="col" class:list={{ 'spr-vgl__tipp': p.empfohlen }}>{p.name}<span>{euro(p.preis)} netto / Monat</span></th>)}</tr>
-          </thead>
-          <tbody>
-            {zeilen.map((z) => (
-              <tr><th scope="row">{z.text}</th>{z.werte.map((x) => <td>{typeof x === 'string' ? <span class="spr-vgl__wert">{x}</span> : x ? <><span class="spr-vgl__ja" aria-hidden="true"><Icon name="check" size={16} /></span><span class="sr-only">enthalten</span></> : <><span class="spr-vgl__nein" aria-hidden="true">–</span><span class="sr-only">nicht enthalten</span></>}</td>)}</tr>
-            ))}
-            {GLEICH.map((g) => (
-              <tr><th scope="row">{g.t}</th>{ABO_PAKETE.map(() => <td>{g.w === true ? <><span class="spr-vgl__ja" aria-hidden="true"><Icon name="check" size={16} /></span><span class="sr-only">enthalten</span></> : <span class="spr-vgl__wert">{g.w}</span>}</td>)}</tr>
-            ))}
-            <tr><th scope="row">Mindestlaufzeit</th>{ABO_PAKETE.map(() => <td>{LAUFZEIT_MONATE} Monate</td>)}</tr>
-            <tr class="spr-vgl__summe"><th scope="row">Kosten pro Jahr (netto)</th>{ABO_PAKETE.map((p) => <td>{euro(jahresPreis(p.preis))}<span>{euro(jahresBrutto(p.preis))} brutto</span></td>)}</tr>
-          </tbody>
-        </table>
-      </div>
-      <p class="sn-fein sn-fein--mitte">{LAUFZEIT_SATZ} {B2B_HINWEIS}</p>
-    </div>
-  </section>
-
-  <section class="section sn spr-start" id="start" aria-labelledby="spr-start-h">
-    <div class="wrap">
-      <div class="sn-kopf">
-        <div class="spr-kopf__titel">
-          <p class="sn-kenn">So starten Sie</p>
-          <h2 id="spr-start-h" class="sn-h2" set:html={hl(START_ABLAUF_KURZ.titel) + '.'}></h2>
-        </div>
-        <!-- von uns ergänzt (#5892) -->
-        <p class="sn-lead">Vom ersten Gespräch bis zur fertigen Website begleiten wir Sie persönlich.</p>
-      </div>
-      <ol class="spr-schritte">
-        {START.map((st, i) => (
-          <li class="spr-schritt">
-            <span class="spr-schritt__nr" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
-            <h3 class="sn-h4">{st.t}</h3>
-            <p>{st.x}</p>
-            <p class="spr-schritt__zeit">{st.z}</p>
+      <ul class="spr-kacheln">
+        {EINMALIG_DAZU.liste.map((e) => (
+          <li class="spr-kachel">
+            <span class="spr-kachel__ico" aria-hidden="true"><Icon name={EXTRA_ICON[e.id] ?? 'spark'} size={22} /></span>
+            <span class="spr-kachel__name">{e.name}</span>
+            <b class="spr-kachel__preis">{euro(e.preis)}</b>
           </li>
         ))}
-      </ol>
-    </div>
-  </section>
-
-  <section class="section sn spr-ausbau" id="stundensaetze" aria-labelledby="spr-ausbau-h">
-    <div class="wrap">
-      <div class="sn-kopf">
-        <div class="spr-kopf__titel">
-          <p class="sn-kenn">Mehr als eine Website?</p>
-          <h2 id="spr-ausbau-h" class="sn-h2">Ausbaustufen <mark class="hl">auf Anfrage</mark></h2>
-        </div>
-        <p class="sn-lead">{`Die Website ist der erste Schritt. Für größere Vorhaben, zum Beispiel ${AUF_ANFRAGE.slice(0, 2).join(' oder ')}, erstellen wir ein individuelles Angebot.`}</p>
-      </div>
-      <ul class="spr-stufen">
-        {ausbau.map((s) => (
-          <li id={s.id} class="spr-stufe">
-            <p class="spr-stufe__tag">Individuelles Angebot</p>
-            <h3 class="sn-h3">{s.title}</h3>
-            <p class="spr-stufe__text">{s.claim}</p>
-            <ul class="spr-stufe__liste">
-              {/* Titel ohne Link: die alten Leistungsseiten sind gelöscht (Jamil, Talk qh87y3sj #5322) */}
-              {leistungenNach(s.id).filter((l) => l.slug !== 'abo-wartung').map((l) => <li><span class="sn-punkt" aria-hidden="true"></span><span>{l.title}</span></li>)}
-            </ul>
-          </li>
-        ))}
+        <li class="spr-kachel spr-kachel--alle">
+          <span class="spr-kachel__name">{EINMALIG_DAZU.gesamt.name}</span>
+          <b class="spr-kachel__preis">{euro(EINMALIG_DAZU.gesamt.preis)} <s>{euro(einmalSumme())}</s></b>
+          <a class="btn sn-btn spr-kachel__btn" href={kontaktExtras}>{BUCHEN.knopf}<span class="sr-only">: {EINMALIG_DAZU.gesamt.name}</span></a>
+        </li>
       </ul>
-      <!-- Nicht im Preis enthalten: bestätigte Liste, ohne Platzhalter (Jamil #6055 Fr. 9) -->
-      <div class="spr-nicht" id="nicht-enthalten">
-        <h3 class="sn-h4">Nicht im Preis enthalten</h3>
-        <ul class="spr-nicht__liste">{NICHT_ENTHALTEN.map((n) => <li>{n}</li>)}</ul>
-        <p>{NICHT_ANGEBOTEN}</p>
-      </div>
-      <p class="sn-fein">{RECHT}</p>
-      <p class="sn-fein spr-b2b">{B2B_HINWEIS}</p>
+      <p class="sn-fein sn-fein--mitte">{EINMALIG_DAZU.hinweis}</p>
     </div>
   </section>
 
-  <!-- Paket-FAQ: alle Fragen auf /fragen/ (Jamil #5140–#5142). Alter Abschluss „Unsicher, welches Paket passt?“ durch SnAbschluss ersetzt (#5892). -->
-  <SnAbschluss />
+  <!-- 3 · Fünf Fragen (alle auf /fragen/; FAQPage-JSON-LD nur dort) -->
+  <section class="section sn spr-fragen" id="fragen" aria-labelledby="spr-fragen-h">
+    <div class="wrap spr-fragen__raster">
+      <div class="sn-kopf spr-fragen__kopf">
+        <p class="sn-kenn">Gut zu wissen</p>
+        <h2 id="spr-fragen-h" class="sn-h2">Kurz <mark class="hl">beantwortet</mark>.</h2>
+        <a class="sn-link" href={href('/fragen/')}>Alle Fragen <Icon name="arrow" size={18} /></a>
+      </div>
+      <div class="spr-fragen__liste">
+        {FRAGEN.map((f) => (
+          <details class="spr-frage">
+            <summary><h3>{f.q}</h3><span class="spr-auf__zeichen" aria-hidden="true"></span></summary>
+            <p>{f.a}</p>
+          </details>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <NaechsterSchritt satz={SCHRITT_SATZ.preise} />
 </BaseLayout>

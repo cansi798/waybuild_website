@@ -1,0 +1,45 @@
+---
+// Abschnitt „Lösung“ (AIDA: Interesse) der Leistungs- und Branchenseiten: Icon-Raster mit 4–6 Kacheln (je Goldsiegel + 3–6 Wörter,
+// optional kleines Paket-Etikett), höchstens EINE feine Hinweiszeile, darunter eine schlanke Linkzeile (ersetzt „Passt gut dazu“).
+// Slot: optionale Zusatzzeile (Branchen: „Auf Wunsch dazu: individuelle Web-App“).
+import Icon from '../Icon.astro';
+import LsKopf from './LsKopf.astro';
+import type { LoesungKachel, LoesungLink } from './typen';
+
+interface Props {
+  kacheln: LoesungKachel[];
+  kenn?: string;
+  titel?: string;
+  hinweis?: string;
+  weiterTitel?: string;
+  weiter?: LoesungLink[];
+}
+const { kacheln, kenn = 'Leistung', titel = 'Was Sie ==bekommen==', hinweis, weiterTitel = 'Passt dazu', weiter = [] } = Astro.props;
+---
+
+<section class="section sn ls-band ls-loesung" aria-labelledby="ls-loesung-h">
+  <div class="wrap">
+    <LsKopf id="ls-loesung-h" kenn={kenn} titel={titel} />
+    <ul class="ls-kacheln">
+      {kacheln.slice(0, 6).map((k) => (
+        <li class="ls-kachel">
+          <span class="ls-siegel" aria-hidden="true"><Icon name={k.icon} size={22} /></span>
+          <span class="ls-kachel__text">{k.text}</span>
+          {k.etikett && <span class="ls-kachel__etikett">{k.etikett}</span>}
+        </li>
+      ))}
+    </ul>
+    {hinweis && <p class="ls-hinweis">{hinweis}</p>}
+    <slot />
+    {weiter.length > 0 && (
+      <nav class="ls-weiter" aria-label={weiterTitel}>
+        <p class="ls-weiter__titel">{weiterTitel}:</p>
+        <ul>
+          {weiter.map((w) => (
+            <li><a class="ls-chip" href={w.href}>{w.icon && <Icon name={w.icon} size={16} />}{w.text}</a></li>
+          ))}
+        </ul>
+      </nav>
+    )}
+  </div>
+</section>

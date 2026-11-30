@@ -1,5 +1,6 @@
 // Navigation mit Dropdown-Gruppen (Bauwelt-Muster): Desktop Dropdown, mobil aufklappbare Gruppen.
 // „Branchen“ entfernt (Jamil, Talk qh87y3sj #5261, 09.11.2026); die Seiten /website-fuer/ sind gelöscht und leiten auf /leistungen/ weiter (#5322).
+// 30.11.2026 Can: Branchenseiten neu unter /branchen/ (Daten: config/branchen.ts); /website-fuer/ bleibt Weiterleitung.
 // „Leistungen“ (Jamil, Talk qh87y3sj #5274 Vorschlag, #5276 „ok“, 09.11.2026): die vier Gruppen der Kundenreise mit den
 // 13 neuen Leistungsseiten (menuTitel + kurz aus src/content/leistungen/), auf dem Desktop als Mega-Panel in vier Spalten.
 // Bei „Gefunden werden“ und „Vertrauen gewinnen“ steht zusätzlich der Paket-Hinweis (tag), keine Preise.
@@ -18,6 +19,7 @@ export const NAV: NavItem[] = [
     children: [
       { label: 'Websites', path: '/leistungen/website/', icon: 'layout', desc: 'Gefunden werden und aus Besuchern Anfragen machen' },
       { label: 'Individuelle Software (Web-App)', path: '/leistungen/software/', icon: 'code', desc: 'Software nach Maß, genau für Ihre Abläufe' },
+      { label: 'Branchen', path: '/branchen/', icon: 'users', desc: 'Website-Abo passend für Ihre Branche' }, // 30.11.2026 Can
     ],
   },
   { label: 'Preise', path: '/preise/' },

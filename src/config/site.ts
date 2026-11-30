@@ -48,7 +48,10 @@ export const PHONE_IS_PLACEHOLDER = false; // echte Nummer seit Jamil #6055 Fr. 
 /** Telefon-Helfer: tel:-Link und WhatsApp-Link (wa.me) aus company.phone. */
 export const phoneTel = () => '+49' + company.phone.replace(/\s/g, '').replace(/^0/, '');
 // Vorlagetext wie auf der Startseite (Jamil #6038, Audit K1; vorher „… für Website as a Service.“)
-export const whatsappLink = (text = 'Hallo webgold, ich interessiere mich für eine kostenlose Erstberatung.') =>
+/** WhatsApp mit vorausgefüllter Vorlage (Can, 30.11.2026: „wesentlich vorausgefüllt, damit es losgehen kann“). Am Handy öffnet
+ *  WhatsAppSchnell.astro vorher ein kleines Blatt mit 4 Feldern. Vorher: 'Hallo webgold, ich interessiere mich für eine kostenlose Erstberatung.' */
+export const WA_VORLAGE = ['Hallo webgold, ich hätte gern eine kostenlose Vorschau.', 'Firma und Branche: ', 'Website (oder „noch keine“): ', 'Ort: '].join(String.fromCharCode(10));
+export const whatsappLink = (text = WA_VORLAGE) =>
   `https://wa.me/${phoneTel().replace('+', '')}?text=${encodeURIComponent(text)}`;
 /** Erreichbarkeit (Footer-Kopf, Kontakt, Menü, llms.txt). 9 bis 17 Uhr: Jamil, Talk qh87y3sj #5322 (Q4). */
 export const HOURS = 'Montag bis Freitag, 9 bis 17 Uhr';
@@ -165,7 +168,7 @@ export type IconName =
 
 /** Geschäftsmodell in Stichpunkten (Langfassung als Siegel: config/versprechen.ts). */
 export const MODELL = [
-  'Keine Einrichtungskosten',
+  'Websites ohne Einrichtungskosten', // Software: Einrichtung ab 1.000 € (Can 30.11.2026)
   `Bis zu ${SEITEN_MAX} Seiten`, // Jamil #6055 Fr. 30
   'Fester Monatspreis, netto zzgl. MwSt.',
   `${WAAS.laufzeitMonate} Monate Mindestlaufzeit`,
@@ -210,7 +213,7 @@ export const faqs = [
   },
   {
     q: 'Gibt es Einrichtungskosten?',
-    a: 'Nein. Es gibt keine Einrichtungsgebühr. Einen einmaligen Festpreis zahlen Sie nur, wenn Sie etwas zusätzlich dazubuchen, zum Beispiel ein Logo.',
+    a: `Für die Website-Pakete nicht. Bei der ${KOMPLETTPAKET.name} fällt einmalig eine Einrichtung ab ${formatEuro(KOMPLETTPAKET.einrichtung)} netto an; den genauen Betrag nennen wir Ihnen vorher im Angebot.`, // Can 30.11.2026
   },
   {
     q: 'Was kann ich einmalig dazubuchen?',

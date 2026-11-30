@@ -71,9 +71,45 @@
 .je-btn--rand:hover { background: #FBF3D5; color: #111827; }
 .je-btn:focus-visible { outline: 3px solid #EFBF04; outline-offset: 2px; }
 
-/* Station 02 Kennzahl-Leiste (Jamil #6502): zwei ruhige Spalten, Wert in Anthrazit, Beschriftung klein, feine Goldlinie */
-.je-kennzahlen { list-style: none; margin: 2px 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-.je-kennzahlen li { display: grid; gap: 4px; padding: 12px 14px 12px 16px; border-left: 3px solid #EFBF04; background: var(--white); border-radius: 0 12px 12px 0; }
-.je-kennzahl__wert { font-family: var(--font-head); font-weight: 800; font-size: var(--fs-h3); line-height: 1.15; color: #111827; letter-spacing: -0.02em; }
+/* Station 02 Kennzahlen (Jamil #6502; seit 30.11.2026 sauber als Zeilen statt zwei gequetschter Spalten): Wert links in fester Spalte,
+   Beschriftung rechts daneben, getrennt durch eine Metallgold-Haarlinie. Passt in die schmale Spalte am PC und aufs Handy. */
+.je-kennzahlen { list-style: none; margin: 2px 0 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 0;
+  border-radius: 12px; background: var(--white); border: 1px solid #EFE4C4; overflow: hidden; max-width: 320px; }
+.je-kennzahlen li { display: grid; grid-template-columns: 6.6em minmax(0, 1fr); gap: 12px; align-items: center; padding: 10px 14px; }
+.je-kennzahlen li + li { border-top: 1px solid transparent;
+  border-image: linear-gradient(90deg, rgb(212 175 55 / 0), #D4AF37 30%, #FFE9A0 50%, #D4AF37 70%, rgb(212 175 55 / 0)) 1; }
+.je-kennzahl__wert { font-family: var(--font-head); font-weight: 800; font-size: var(--fs-body); line-height: 1.2; color: #111827; letter-spacing: -0.01em; white-space: nowrap; }
 .je-kennzahl__text { font-size: var(--fs-small); line-height: 1.4; color: var(--ink-soft); }
-@media (max-width: 460px) { .je-kennzahlen { grid-template-columns: minmax(0, 1fr); } }
+
+/* ── WOW 30.11.2026: „Ihre Vorschau baut sich auf“ (Station 02) ───────────────────────────────────────────────────────────────
+   Kleines Browserfenster; mit .je-bau--warten (Skript, nur mit Bewegung) liegen die Teile unscharf und blass bereit, mit .ist-gebaut
+   werden sie nacheinander scharf (filter/opacity/transform), zuletzt springt das Abzeichen auf. Feste Maße → kein Layout-Shift. */
+.je-bau { position: relative; max-width: 320px; border-radius: 12px; overflow: hidden; background: #FFFEFB; border: 1px solid #EADBA6;
+  box-shadow: 0 30px 60px -30px rgb(140 109 18 / 28%); }
+.je-bau__leiste { display: flex; align-items: center; gap: 5px; padding: 6px 10px; background: #F1F5F9; border-bottom: 1px solid var(--line); }
+.je-bau__leiste i { width: 7px; height: 7px; border-radius: 50%; background: #CBD5E1; }
+.je-bau__leiste span { margin-left: 6px; padding: 1px 8px; border-radius: 999px; background: var(--white); font-size: var(--fs-small); color: #475569;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.je-bau__seite { display: grid; gap: 8px; padding: 10px 10px 40px; }
+.je-bau__teil { display: grid; gap: 6px; border-radius: 8px; }
+.je-bau__teil--kopf { padding: 12px; background: linear-gradient(135deg, #FBF6E6, #F4E9C8); }
+.je-bau__teil--kopf b { display: block; height: 7px; width: 72%; border-radius: 4px; background: #111827; }
+.je-bau__teil--kopf b + b { width: 48%; opacity: .6; }
+.je-bau__teil--kopf em { display: block; width: 36%; height: 12px; margin-top: 3px; border-radius: 999px; background: linear-gradient(135deg, #B8901C 0%, #EFBF04 32%, #FFE9A0 50%, #D4AF37 68%, #9E7A12 100%); }
+.je-bau__teil--karten { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.je-bau__teil--karten i { display: block; height: 24px; border-radius: 6px; background: #E2E8F0; }
+.je-bau__teil--karten i:nth-child(2) { background: #FBF3D5; }
+.je-bau__fertig { position: absolute; left: 10px; bottom: 9px; display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px;
+  border: 1px solid transparent; background: linear-gradient(#FFFFFF, #FFFFFF) padding-box, linear-gradient(135deg, #B8901C 0%, #EFBF04 32%, #FFE9A0 50%, #D4AF37 68%, #9E7A12 100%) border-box;
+  color: #111827; font-size: var(--fs-small); font-weight: 700; line-height: 1.4; box-shadow: 0 8px 18px -10px rgb(140 109 18 / 40%); }
+.je-bau__fertig svg { color: #8A6A00; flex: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .je-bau--warten .je-bau__teil { opacity: .3; filter: blur(5px) grayscale(1); transform: translateY(6px) scale(.97);
+    transition: opacity 600ms ease, filter 800ms ease, transform 700ms cubic-bezier(0.22, 1, 0.36, 1); }
+  .je-bau--warten .je-bau__teil--kopf em { transform: scale(0); transform-origin: 0 50%; transition: transform 500ms cubic-bezier(0.34, 1.5, 0.5, 1) 900ms; }
+  .je-bau--warten .je-bau__fertig { opacity: 0; transform: translateY(8px) scale(.9); transition: opacity 400ms ease 1500ms, transform 500ms cubic-bezier(0.34, 1.4, 0.5, 1) 1500ms; }
+  .je-bau--warten.ist-gebaut .je-bau__teil { opacity: 1; filter: none; transform: none; }
+  .je-bau--warten.ist-gebaut .je-bau__teil--karten { transition-delay: 450ms; }
+  .je-bau--warten.ist-gebaut .je-bau__teil--kopf em { transform: none; }
+  .je-bau--warten.ist-gebaut .je-bau__fertig { opacity: 1; transform: none; }
+}

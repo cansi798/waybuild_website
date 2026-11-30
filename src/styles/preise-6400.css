@@ -38,3 +38,40 @@
 .jpr-badge--plus { background: #FBF3D5; }
 .jpr-karte__rolle { white-space: nowrap; }
 .jpr-karten { padding-top: 12px; row-gap: 28px; }
+
+/* ── WOW 30.11.2026: EIN Motion-Moment – das empfohlene Paket bekommt Licht ──────────────────────────────────────────────────
+   1 Goldener Lichtrand (.jpr-licht, Ring per Maske): ein heller Glanz wandert langsam über den Rand (background-position).
+   2 Einmaliger Glanz über die Karte, wenn sie ins Bild scrollt (scroll-getrieben, nur wo animation-timeline: view() geht).
+   3 Ab 960 px hebt sich die Karte beim Hereinscrollen leicht über die beiden anderen (translate, kein Layout-Shift).
+   Ohne Unterstützung / reduzierte Bewegung: ruhiger, stehender Goldrand. Versalien-Kicker zurückgenommen (keine generische Optik). */
+.jpr-karte__rolle { text-transform: none; letter-spacing: 0; }
+.jpr-karte__einrichtung { margin: -4px 0 0; font-size: var(--fs-small); font-weight: 600; line-height: 1.45; color: var(--ink-soft); }
+.jpr-karte--tipp { isolation: isolate; border-color: transparent; background: #FFFEFB; box-shadow: 0 30px 60px -30px rgb(140 109 18 / 28%); }
+#preise-start .jpr-karte--tipp { box-shadow: 0 30px 60px -30px rgb(140 109 18 / 28%); }
+.jpr-licht { position: absolute; inset: -2px; z-index: 1; pointer-events: none; border-radius: 26px; padding: 2px;
+  /* Metallgold-Verlauf (Spec „veredelt“), zweimal hintereinander, damit der Glanz beim Wandern nahtlos bleibt */
+  background: linear-gradient(115deg, #B8901C 0%, #EFBF04 16%, #FFE9A0 25%, #D4AF37 34%, #9E7A12 50%, #EFBF04 66%, #FFE9A0 75%, #D4AF37 84%, #B8901C 100%);
+  background-size: 320% 100%; background-position: 50% 0;
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
+/* weicher Goldschein hinter der Karte (nur Deckkraft) und Glanzbahn über der Fläche (unter dem Text, z-index −1 im eigenen Stapel) */
+.jpr-karte--tipp::after { content: ''; position: absolute; inset: 0; z-index: -2; border-radius: inherit; pointer-events: none;
+  box-shadow: 0 0 48px -4px rgb(212 175 55 / 45%); opacity: .45; }
+.jpr-karte--tipp::before { content: ''; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none;
+  background: linear-gradient(105deg, transparent 38%, rgb(255 233 160 / 45%) 50%, transparent 62%) no-repeat;
+  background-size: 260% 100%; background-position: 130% 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .jpr-licht { animation: jpr-rand 7s ease-in-out infinite; }
+  .jpr-karte--tipp::after { animation: jpr-atmen 7s ease-in-out infinite; }
+  @supports (animation-timeline: view()) {
+    .jpr-karte--tipp::before { animation: jpr-glanz linear both; animation-timeline: view(); animation-range: entry 40% cover 55%; }
+    @media (min-width: 960px) {
+      .jpr-karte--tipp { animation: jpr-heben linear both; animation-timeline: view(); animation-range: entry 10% cover 45%; }
+    }
+  }
+}
+.jpr-karte--tipp .jpr-badge { z-index: 2; }
+@keyframes jpr-rand { 0%, 100% { background-position: 100% 0; } 50% { background-position: 0% 0; } }
+@keyframes jpr-atmen { 0%, 100% { opacity: .35; } 50% { opacity: .8; } }
+@keyframes jpr-glanz { from { background-position: 130% 0; } to { background-position: -30% 0; } }
+@keyframes jpr-heben { from { translate: 0 22px; } to { translate: 0 -10px; } }

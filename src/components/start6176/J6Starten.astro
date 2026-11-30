@@ -2,14 +2,19 @@
 // „Fangen Sie mit Ihrer Website an“ (Jamil #7260/#7261, 24.11.2026): Agentur-Qualität im Monatsabo – ohne die hohen
 // Einmalkosten einer klassischen Agentur (Vergleich nur mit dem Anbieter-TYP, keine erfundenen Zahlen). Website und Web-App
 // wachsen mit dem Unternehmen; Änderungen jederzeit per Sprachnachricht, Text oder Screenshot – animiert. Link zur Website-Leistung.
+// WOW 30.11.2026: Überschrift als Erleichterung („Wir kümmern uns.“) und EIN Motion-Moment: Mit jedem Wunsch (Sprachnachricht, Text,
+// Screenshot) baut sich rechts eine kleine Website Stück für Stück auf, am Ende kommt die Web-App als goldener Baustein dazu.
+// Grundform/reduzierte Bewegung: fertige Seite steht ruhig da.
 import Icon from '../Icon.astro';
 import { href } from '../../lib/paths';
+import { hl } from '../../lib/hl';
 
 const punkte = [
   // KISS 30.11.2026: Texte gekürzt
   { titel: 'Agentur-Qualität im Monatsabo', text: 'Professionell gestaltet und sauber gebaut – ohne hohe Einmalkosten.' },
   { titel: 'Wächst mit Ihnen', text: 'Heute die Website, später Schritt für Schritt die Web-App.' },
-  { titel: 'Änderungen? Eine Nachricht genügt', text: 'Per Sprachnachricht, Text oder Screenshot. Ohne Ticketsystem.' },
+  // WOW 30.11.2026 (vorher: 'Per Sprachnachricht, Text oder Screenshot. Ohne Ticketsystem.')
+  { titel: 'Änderungen? Eine Nachricht genügt', text: 'Per Sprachnachricht, Text oder Screenshot – auch nach Feierabend.' }, // vorher „auch abends vom Sofa“ (Mittelstand-Ton, 30.11.2026)
 ];
 ---
 
@@ -17,7 +22,8 @@ const punkte = [
   <div class="wrap js__raster">
     <div class="js__text">
       <div class="sn-kopf">
-        <h2 id="js-h" class="sn-h2 sn-h2--klein">Fangen Sie mit Ihrer Website an</h2>
+        {/* WOW 30.11.2026 (vorher: „Fangen Sie mit Ihrer Website an“) */}
+        <h2 id="js-h" class="sn-h2 sn-h2--klein"><Fragment set:html={hl('Ihre Website. ==Wir kümmern uns.==')} /></h2>
         <p class="sn-lead">Klein starten, jederzeit wachsen.</p>
       </div>
       <ul class="js-punkte">
@@ -57,11 +63,14 @@ const punkte = [
       </div>
 
       <div class="js-wachstum">
-        <div class="js-balken" aria-hidden="true">
-          <span class="js-balken__b js-balken__b--1"></span>
-          <span class="js-balken__b js-balken__b--2"></span>
-          <span class="js-balken__b js-balken__b--3"></span>
-          <span class="js-balken__b js-balken__b--4"></span>
+        <div class="js-seite" aria-hidden="true">
+          <div class="js-seite__leiste"><i></i><i></i><i></i><span>ihr-unternehmen.de</span></div>
+          <div class="js-seite__inhalt">
+            <span class="js-bau js-bau--1"><b></b><b></b><em></em></span>
+            <span class="js-bau js-bau--2"><i></i><i></i><i></i></span>
+            <span class="js-bau js-bau--3"><i></i><i></i></span>
+            <span class="js-bau js-bau--4">+ Web-App</span>
+          </div>
         </div>
         <span class="js-wachstum__label">Ihre Lösung wächst</span>
       </div>
@@ -73,6 +82,11 @@ const punkte = [
   .js { background: var(--paper, #f7f5f0); }
   .js__raster { display: grid; gap: clamp(28px, 4vw, 48px); align-items: center; }
   @media (min-width: 880px) { .js__raster { grid-template-columns: 1.05fr 0.95fr; } }
+  /* Handy (30.11.2026): Grafik direkt unter die Überschrift, die Punkte danach – sie verschwindet nicht unter dem Text */
+  @media (max-width: 879px) {
+    .js__text { display: contents; }
+    .js__text > .sn-kopf { order: 1; margin-bottom: 0; } .js-anim { order: 2; } .js-punkte { order: 3; margin-top: 0; } .js-link { order: 4; margin-top: 0; justify-self: start; }
+  }
 
   .js-punkte { list-style: none; margin: clamp(18px, 2.5vw, 26px) 0 0; padding: 0; display: grid; gap: 16px; }
   .js-punkt { display: grid; grid-template-columns: auto 1fr; gap: 12px; align-items: start; }
@@ -85,7 +99,7 @@ const punkte = [
 
   /* Animationsbühne */
   .js-anim { display: grid; gap: 16px; justify-items: center; padding: clamp(22px, 3vw, 32px); background: var(--white, #fff);
-    border: 1px solid rgb(17 24 39 / 8%); border-radius: 20px; box-shadow: 0 18px 44px -30px rgb(17 24 39 / 30%); }
+    border: 1px solid #EFE4C4; border-radius: 20px; box-shadow: 0 30px 60px -30px rgb(140 109 18 / 28%); } /* warm statt grau (30.11.2026) */
 
   .js-chat { width: min(320px, 100%); }
   .js-chat__label { display: block; margin-bottom: 6px; font-size: var(--fs-small); font-weight: 700; color: var(--ink-soft); }
@@ -96,12 +110,36 @@ const punkte = [
   .js-umgesetzt { padding: 4px 11px; border-radius: 999px; background: rgb(10 125 46 / 10%); color: #0a7d2e; font-weight: 700; font-size: var(--fs-small); }
 
   .js-wachstum { display: grid; justify-items: center; gap: 8px; }
-  .js-balken { display: flex; align-items: flex-end; gap: 8px; height: 72px; }
-  .js-balken__b { width: 26px; border-radius: 6px 6px 0 0; background: #EFBF04; }
-  .js-balken__b--1 { height: 30%; } .js-balken__b--2 { height: 50%; } .js-balken__b--3 { height: 72%; } .js-balken__b--4 { height: 100%; }
   .js-wachstum__label { font-family: var(--font-head); font-weight: 700; font-size: var(--fs-small); color: #111827; }
 
-  /* Grundform (ohne Bewegung): erster Typ sichtbar, Balken stehen */
+  /* WOW 30.11.2026: wachsende Mini-Website (statt Balken). Grundform: alle Bausteine stehen. Größen in em/%, kein Layout-Shift. */
+  .js-seite { width: min(300px, 100%); border-radius: 12px; overflow: hidden; background: #FFFEFB; border: 1px solid #EADBA6;
+    box-shadow: 0 30px 60px -30px rgb(140 109 18 / 28%); }
+  .js-seite__leiste { display: flex; align-items: center; gap: 5px; padding: 7px 10px; background: #F1F5F9; border-bottom: 1px solid #E5E7EB; }
+  .js-seite__leiste i { width: 7px; height: 7px; border-radius: 50%; background: #CBD5E1; }
+  .js-seite__leiste span { margin-left: 6px; padding: 1px 9px; border-radius: 999px; background: #fff; font-size: var(--fs-small); color: #475569; }
+  .js-seite__inhalt { display: grid; gap: 8px; padding: 12px; min-height: 150px; align-content: start; }
+  .js-bau { display: grid; gap: 6px; border-radius: 8px; }
+  .js-bau--1 { padding: 12px; background: linear-gradient(135deg, #FBF6E6, #F4E9C8); }
+  .js-bau--1 b { display: block; height: 7px; border-radius: 4px; background: #111827; width: 70%; }
+  .js-bau--1 b + b { width: 46%; opacity: .6; }
+  .js-bau--1 em { display: block; width: 34%; height: 12px; margin-top: 3px; border-radius: 999px; background: linear-gradient(135deg, #B8901C 0%, #EFBF04 32%, #FFE9A0 50%, #D4AF37 68%, #9E7A12 100%); }
+  .js-bau--2 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .js-bau--2 i, .js-bau--3 i { display: block; height: 26px; border-radius: 6px; background: #E2E8F0; }
+  .js-bau--3 { grid-template-columns: 2fr 1fr; }
+  .js-bau--3 i:first-child { background: #FBF3D5; }
+  .js-bau--4 { place-items: center; padding: 7px; border: 1.5px dashed #EFBF04; background: #FFFBEA; color: #111827;
+    font-family: var(--font-head); font-weight: 800; font-size: var(--fs-small); }
+  @media (prefers-reduced-motion: no-preference) {
+    .js-bau { transform-origin: 50% 100%; animation: 6s cubic-bezier(0.22, 1, 0.36, 1) infinite both; }
+    .js-bau--1 { animation-name: js-bau-1; } .js-bau--2 { animation-name: js-bau-2; } .js-bau--3 { animation-name: js-bau-3; } .js-bau--4 { animation-name: js-bau-4; }
+    @keyframes js-bau-1 { 0%, 4% { opacity: .12; transform: translateY(8px) scale(.96); } 12%, 94% { opacity: 1; transform: none; } 100% { opacity: .12; transform: translateY(8px) scale(.96); } }
+    @keyframes js-bau-2 { 0%, 36% { opacity: .12; transform: translateY(8px) scale(.96); } 44%, 94% { opacity: 1; transform: none; } 100% { opacity: .12; transform: translateY(8px) scale(.96); } }
+    @keyframes js-bau-3 { 0%, 68% { opacity: .12; transform: translateY(8px) scale(.96); } 76%, 94% { opacity: 1; transform: none; } 100% { opacity: .12; transform: translateY(8px) scale(.96); } }
+    @keyframes js-bau-4 { 0%, 82% { opacity: 0; transform: scale(.8); } 88% { opacity: 1; transform: scale(1.06); } 91%, 94% { opacity: 1; transform: none; } 100% { opacity: 0; transform: scale(.8); } }
+  }
+
+  /* Grundform (ohne Bewegung): erster Typ sichtbar, Mini-Website steht */
   .js-typ { opacity: 0; } .js-typ--1 { opacity: 1; }
 
   @media (prefers-reduced-motion: no-preference) {
@@ -110,8 +148,5 @@ const punkte = [
     @keyframes js-typen { 0%, 2% { opacity: 0; transform: translateY(5px); } 6%, 28% { opacity: 1; transform: none; } 33%, 100% { opacity: 0; transform: translateY(-4px); } }
     .js-umgesetzt { animation: js-check 6s ease-in-out infinite; }
     @keyframes js-check { 0%, 30% { opacity: 0.35; } 38%, 62% { opacity: 1; } 70%, 100% { opacity: 0.35; } }
-    .js-balken__b { transform-origin: bottom; animation: js-wachsen 6s ease-in-out infinite; }
-    .js-balken__b--1 { animation-delay: 0.3s; } .js-balken__b--2 { animation-delay: 1.8s; } .js-balken__b--3 { animation-delay: 3.3s; } .js-balken__b--4 { animation-delay: 4.6s; }
-    @keyframes js-wachsen { 0%, 8% { transform: scaleY(0.12); opacity: 0.4; } 16%, 100% { transform: scaleY(1); opacity: 1; } }
-  }
+    }
 </style>

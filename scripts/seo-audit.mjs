@@ -44,7 +44,9 @@ for (const file of files.sort()) {
   levels.forEach((l, i) => { if (i && l > levels[i - 1] + 1) report(file, `Überschriften-Sprung h${levels[i - 1]} → h${l}`); });
 
   if (!/<link rel="canonical" href="https:\/\/[^"]+\/"/.test(html)) report(file, 'Canonical fehlt oder ohne abschließenden Slash');
-  if (!/<html lang="de"/.test(html)) report(file, 'lang="de" fehlt');
+  // Sprache: deutsche Seiten lang="de", englische (/en/) lang="en"
+  const istEn = /(^|[\\/])en[\\/]/.test(file);
+  if (istEn ? !/<html lang="en/.test(html) : !/<html lang="de"/.test(html)) report(file, istEn ? 'lang="en" fehlt' : 'lang="de" fehlt');
   if (!/property="og:image"/.test(html)) report(file, 'og:image fehlt');
 
   for (const img of html.match(/<img\b[^>]*>/g) ?? []) if (!/\balt=/.test(img)) report(file, `Bild ohne alt: ${img.slice(0, 60)}`);

@@ -65,3 +65,78 @@
 .js7-direkt__btn--wa { background: #25D366; border-color: #25D366; color: #0B2E13; }
 .js7-direkt__btn--wa:hover { border-color: #1EBE5A; }
 @media (prefers-reduced-motion: reduce) { .js7-direkt__btn, .js7-direkt__btn:hover { transition: none; transform: none; } }
+
+/* ── Kunde 30.11.2026: „Ich habe noch keine Website“ im Schnellstart (#start-schnell) ──────────────────────────────────────────
+   Schalter als große, gut tippbare Zeile. Mit :has() (auch ohne JS): Häkchen an → Adressfeld weg, Betriebsfelder da.
+   Ohne :has()-Unterstützung bleiben beide sichtbar (Pflicht prüft das Skript in J6Start). */
+#start-ohne-website { scroll-margin-top: 96px; }
+.js7-ohne { display: grid; gap: 12px; }
+.js7-schalter { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px; align-items: center; min-height: 48px;
+  padding: 10px 14px; border-radius: 12px; border: 1.5px dashed #CBD5E1; background: #FFFEFB; cursor: pointer;
+  font-weight: 600; font-size: var(--fs-body); color: var(--ink); }
+.js7-schalter input { width: 20px; height: 20px; margin: 0; accent-color: #EFBF04; }
+.js7-schalter:has(input:checked) { border-style: solid; border-color: #EFBF04; background: #FBF3D5; }
+.js7-schalter:has(input:focus-visible) { outline: 3px solid var(--gold); outline-offset: 2px; }
+.js7-ohne__felder { display: grid; gap: 12px; }
+.js7-feld textarea { font-size: var(--fs-body); width: 100%; min-height: 84px; padding: 10px 14px; border-radius: 12px; border: 1.5px solid #CBD5E1;
+  background: #F8FAFC; font: inherit; font-weight: 450; color: var(--ink); resize: vertical; }
+.js7-feld textarea:focus-visible { outline: 3px solid var(--gold); outline-offset: 1px; border-color: #EFBF04; background: var(--white); }
+@supports selector(:has(*)) {
+  .js7-ohne__felder { display: none; }
+  .js7-karte:has([data-ohne-schalter]:checked) .js7-ohne__felder { display: grid; }
+  .js7-karte:has([data-ohne-schalter]:checked) .js7-feld--url { display: none; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .js7-karte:has([data-ohne-schalter]:checked) .js7-ohne__felder { animation: js7-auf 420ms cubic-bezier(0.22, 1, 0.36, 1); }
+}
+@keyframes js7-auf { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+
+/* Kicker in den Karten ohne Versalien (keine generische Eyebrow-Optik, 30.11.2026) */
+.js7-karte__art { text-transform: none; letter-spacing: 0; }
+
+/* ── 30.11.2026 (Can: „heller, passend zum Logo, edel – eben wie Gold“): Abschluss hell und edel ──────────────────────────
+   Elfenbein → Champagner-Verlauf (oben Elfenbein = weicher Übergang zum Abschnitt davor), goldenes „Feierabend-Licht“ oben rechts,
+   sehr zartes Goldraster, Metallgold-Haarlinie. Formulare weiß mit feiner Metallgold-Kante und warmem Schatten; beim Hereinscrollen
+   wischt einmal ein Glanz über die Kante („Veredelung“). Schrift Anthrazit/Schiefer (≥ 4,5 : 1). Nur transform/opacity/background-position. */
+#kontakt-bereich.js7--edel { --band: #FBF6E6; position: relative; isolation: isolate; overflow: clip; color: #111827;
+  background: linear-gradient(180deg, #FFFEFB 0%, #FBF6E6 34%, #F4E9C8 100%); }
+.js7-licht { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+.js7-licht__sonne { position: absolute; border-radius: 50%; aspect-ratio: 1.6; }
+.js7-licht__horizont { position: absolute; left: 0; right: 0; top: 0; }
+.js7--edel .js7-licht::before { content: ''; position: absolute; inset: 0; opacity: .5;
+  background-image: linear-gradient(rgb(212 175 55 / 14%) 1px, transparent 1px), linear-gradient(90deg, rgb(212 175 55 / 14%) 1px, transparent 1px);
+  background-size: 56px 56px;
+  -webkit-mask: radial-gradient(80% 70% at 80% 0%, #000, transparent 75%); mask: radial-gradient(80% 70% at 80% 0%, #000, transparent 75%); }
+.js7--edel .js7-licht__sonne { left: auto; right: -18%; top: -42%; margin-left: 0; width: min(1000px, 140vw);
+  background: radial-gradient(closest-side, rgb(255 233 160 / 85%), rgb(239 191 4 / 22%) 45%, rgb(239 191 4 / 0) 72%); filter: blur(10px); }
+.js7--edel .js7-licht__horizont { height: 1px;
+  background: linear-gradient(90deg, rgb(184 144 28 / 0) 6%, #B8901C 24%, #EFBF04 38%, #FFE9A0 50%, #D4AF37 62%, #9E7A12 76%, rgb(158 122 18 / 0) 94%); }
+#kontakt-bereich.js7--edel .js7__kopf { justify-items: center; text-align: center; margin-inline: auto; }
+#kontakt-bereich.js7--edel .js7__kopf .sn-h2 { max-width: 18ch; color: #111827; }
+#kontakt-bereich.js7--edel .js7__kopf .sn-lead { color: #475569; }
+#kontakt-bereich.js7--edel .js7-karte { position: relative; border: 1px solid transparent;
+  background: linear-gradient(#FFFFFF, #FFFFFF) padding-box, linear-gradient(135deg, #B8901C 0%, #EFBF04 32%, #FFE9A0 50%, #D4AF37 68%, #9E7A12 100%) border-box;
+  box-shadow: 0 30px 60px -30px rgb(140 109 18 / 28%); }
+/* Glanz, der einmal über die Goldkante wischt (Ring per Maske, nur background-position) */
+.js7--edel .js7-karte::after { content: ''; position: absolute; inset: -1px; border-radius: inherit; padding: 1.5px; pointer-events: none;
+  background: linear-gradient(110deg, rgb(255 233 160 / 0) 40%, #FFF6D6 50%, rgb(255 233 160 / 0) 60%) no-repeat; background-size: 300% 100%;
+  background-position: 130% 0;
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
+#kontakt-bereich.js7--edel .js7-vertrauen p { color: #374151; }
+#kontakt-bereich.js7--edel .js7-direkt__text { color: #475569; }
+#kontakt-bereich.js7--edel .js7-direkt__btn:not(.js7-direkt__btn--wa) { border-color: #E6D7A8; box-shadow: 0 12px 26px -18px rgb(140 109 18 / 30%); }
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .js7--edel { view-timeline: --js7-edel block; }
+    .js7--edel .js7-licht__sonne { animation: js7-sonne linear both; animation-timeline: --js7-edel; animation-range: entry 0% cover 40%; }
+    .js7--edel .js7-licht__horizont { transform-origin: 50% 50%; animation: js7-horizont linear both; animation-timeline: --js7-edel; animation-range: entry 0% entry 90%; }
+    .js7--edel .js7-karte::after { animation: js7-glanz linear both; animation-timeline: view(); animation-range: entry 30% cover 45%; }
+  }
+}
+@keyframes js7-sonne { from { opacity: 0.15; transform: translateY(18%) scale(0.7); } to { opacity: 1; transform: none; } }
+@keyframes js7-horizont { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes js7-glanz { from { background-position: 130% 0; } to { background-position: -30% 0; } }
+/* 30.11.2026: Vertrauenssatz + WhatsApp/Anruf in EINER Zeile unter den Formularen */
+#kontakt-bereich .js7-direkt { margin-top: clamp(24px, 3.5vw, 40px); }
+#kontakt-bereich.js7--edel .js7-direkt__text { color: #374151; font-weight: 600; text-align: center; }

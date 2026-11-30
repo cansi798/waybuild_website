@@ -1,0 +1,113 @@
+---
+// „See your new website before you decide“ auf /en/ (30.11.2026) – gleicher Aufbau und Stil wie J6Erstsehen.astro (styles/erst-6388.css):
+// vier Stationen auf einer Gold-Linie, je Titel + höchstens 1 Satz, in Station 02 baut sich eine kleine Vorschau auf. Texte: START_EN.erst
+// (config/i18n/en.ts). Grundform ohne JS / reduzierte Bewegung: Linie voll, alles sichtbar. Station 01: ein Knopf → /en/contact/.
+import { hl } from '../../lib/hl';
+import { href } from '../../lib/paths';
+import { START_EN } from '../../config/i18n/en';
+import '../../styles/erst-6388.css';
+const T = START_EN.erst;
+---
+
+<section class="section sn je" id="see-it-first" aria-labelledby="je-h">
+  <div class="wrap">
+    <div class="sn-kopf je__kopf">
+      <h2 id="je-h" class="sn-h2 sn-h2--klein"><Fragment set:html={hl(T.titel)} /></h2>
+      <p class="sn-lead">{T.unter}</p>
+    </div>
+
+    <ol class="je-prozess" data-je-prozess>
+      <li class="je-prozess__station" data-je-station style="--i:0">
+        <span class="je-prozess__strich" aria-hidden="true"><span class="je-prozess__fill"></span></span>
+        <div class="je-prozess__kopf"><span class="je-prozess__punkt" aria-hidden="true">{T.s1.nr}</span></div>
+        <div class="je-prozess__inhalt">
+          <h3 class="je-prozess__titel">{T.s1.titel}</h3>
+          <p class="je-prozess__text">{T.s1.text}</p>
+          <div class="je-ctas"><a class="btn je-btn je-btn--voll" href={href('/en/contact/')}>{T.s1.knopf}</a></div>
+        </div>
+      </li>
+
+      <li class="je-prozess__station" data-je-station style="--i:1">
+        <span class="je-prozess__strich" aria-hidden="true"><span class="je-prozess__fill"></span></span>
+        <div class="je-prozess__kopf"><span class="je-prozess__punkt" aria-hidden="true">{T.s2.nr}</span></div>
+        <div class="je-prozess__inhalt">
+          <h3 class="je-prozess__titel">{T.s2.titel}</h3>
+          <div class="je-bau" data-je-bau aria-hidden="true">
+            <div class="je-bau__leiste"><i></i><i></i><i></i><span>{T.s2.adresse}</span></div>
+            <div class="je-bau__seite">
+              <span class="je-bau__teil je-bau__teil--kopf"><b></b><b></b><em></em></span>
+              <span class="je-bau__teil je-bau__teil--karten"><i></i><i></i><i></i></span>
+            </div>
+            <span class="je-bau__fertig"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M20 6 9 17l-5-5" /></svg>{T.s2.fertig}</span>
+          </div>
+          <ul class="je-kennzahlen">
+            {T.s2.kennzahlen.map((z) => <li><span class="je-kennzahl__wert">{z.wert}</span><span class="je-kennzahl__text">{z.text}</span></li>)}
+          </ul>
+        </div>
+      </li>
+
+      <li class="je-prozess__station" data-je-station style="--i:2">
+        <span class="je-prozess__strich" aria-hidden="true"><span class="je-prozess__fill"></span></span>
+        <div class="je-prozess__kopf"><span class="je-prozess__punkt" aria-hidden="true">{T.s3.nr}</span></div>
+        <div class="je-prozess__inhalt">
+          <h3 class="je-prozess__titel">{T.s3.titel}</h3>
+          <p class="je-prozess__text">{T.s3.text}</p>
+        </div>
+      </li>
+
+      <li class="je-prozess__station je-prozess__station--letzte" data-je-station style="--i:3">
+        <div class="je-prozess__kopf"><span class="je-prozess__punkt" aria-hidden="true">{T.s4.nr}</span></div>
+        <div class="je-prozess__inhalt">
+          <h3 class="je-prozess__titel">{T.s4.titel}</h3>
+          <p class="je-prozess__text">{T.s4.text}</p>
+          <span class="je-prozess__wieder" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M3 10a7 7 0 1 1 2 5" /><path d="M3 5v5h5" /></svg>
+            {T.s4.wieder}
+          </span>
+        </div>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<script>
+  // Wie J6Erstsehen: Gold-Linie füllt sich beim Scrollen, Punkte werden nacheinander aktiv; Vorschau in Station 02 baut sich einmal auf.
+  // Nur mit Bewegung; sonst bleibt die Grundform aus erst-6388.css stehen.
+  const bahn = document.querySelector<HTMLElement>('[data-je-prozess]');
+  const ruhig = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (bahn && !ruhig) {
+    const stationen = [...bahn.querySelectorAll<HTMLElement>('[data-je-station]')];
+    const n = stationen.length;
+    const fuellungen = stationen.map((s) => s.querySelector<HTMLElement>('.je-prozess__fill'));
+    const punkte = stationen.map((s) => s.querySelector<HTMLElement>('.je-prozess__punkt'));
+    bahn.classList.add('je-prozess--anim');
+    let geplant = false;
+    const zeichne = () => {
+      geplant = false;
+      const r = bahn.getBoundingClientRect();
+      const vh = innerHeight || document.documentElement.clientHeight;
+      const start = vh * 0.82, ende = vh * 0.3;
+      const p = Math.min(1, Math.max(0, (start - r.top) / (start - ende)));
+      const voll = p * (n - 1);
+      fuellungen.forEach((f, i) => { if (f) f.style.setProperty('--seg', (Math.min(1, Math.max(0, voll - i))).toFixed(4)); });
+      const front = p >= 0.999 ? -1 : Math.min(n - 1, Math.ceil(voll - 0.001));
+      punkte.forEach((pt, i) => {
+        if (!pt) return;
+        pt.classList.toggle('is-an', i === 0 ? p > 0.02 : voll >= i - 0.001);
+        pt.classList.toggle('is-jetzt', i === front && (i > 0 ? voll < i : p > 0.02 && p < 1));
+      });
+      bahn.classList.toggle('is-fertig', p > 0.995);
+    };
+    const planen = () => { if (!geplant) { geplant = true; requestAnimationFrame(zeichne); } };
+    zeichne();
+    addEventListener('scroll', planen, { passive: true });
+    addEventListener('resize', planen, { passive: true });
+    document.fonts?.ready.then(planen);
+  }
+  const bau = document.querySelector<HTMLElement>('[data-je-bau]');
+  if (bau && !ruhig && 'IntersectionObserver' in window) {
+    bau.classList.add('je-bau--warten');
+    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { bau.classList.add('ist-gebaut'); io.disconnect(); } }, { threshold: 0.6 });
+    io.observe(bau);
+  }
+</script>

@@ -1,0 +1,173 @@
+---
+// „Nächster Schritt“ am Ende jeder Unterseite (30.11.2026, Customer Journey; Can: „hell, edel – eben wie Gold. Websites, die veredelt
+// werden.“; docs/superpowers/specs/2026-11-30-wow-redesign-design.md). Elfenbein läuft in Champagner, dahinter ein großes goldenes Siegel
+// (Metallgold-Ringe, dreht sehr langsam) und goldenes Licht. Ein emotionaler, seitenbezogener Satz (Prop `satz`, ==Wort== = Marker im
+// Metallgold), Vorschau-Satz aus config/vorschau.ts, Hauptknopf „Kostenlose Vorschau anfragen“ (→ /kontakt/), WhatsApp als heller
+// Rahmenknopf. Texte: src/config/naechster-schritt.ts.
+// Übergang: oben transparent (= Weiß/Creme des letzten Abschnitts), ein goldener Faden mit Punkt führt von dort zur Überschrift; unten
+// eine Metallgold-Haarlinie zur Fußzeile. Bewusst ohne Klasse .section: zählt nicht im Weiß/Creme-Wechsel (global.css).
+// id="kontakt-start" wie SnAbschluss: Footer.astro blendet damit seinen Kontaktkopf aus (kein doppelter Abschluss).
+// Motion nur transform/opacity/background-position: Faden und Marker scroll-getrieben (nur wo animation-timeline unterstützt wird, sonst
+// sofort im Endzustand), Licht atmet, Siegel dreht, Lichtkante über den Hauptknopf. reduced-motion = ruhig. Ohne JS voll funktionsfähig.
+import { hl } from '../lib/hl';
+import Icon from './Icon.astro';
+import { href } from '../lib/paths';
+import { whatsappLink } from '../config/site';
+import { VORSCHAU, ZAHLUNGS_ZUSATZ } from '../config/vorschau';
+import { SCHRITT_KNOPF, SCHRITT_WA, SCHRITT_WA_TEXT, SCHRITT_KENN, SCHRITT_ZEIT } from '../config/naechster-schritt';
+import type { Sprache } from '../config/i18n';
+import { SCHRITT_EN, UI_EN } from '../config/i18n/en'; // englische Texte (lang='en', 30.11.2026)
+
+interface Props {
+  /** Emotionaler Satz für diese Seite (H2), ==Wort== = Marker */
+  satz: string;
+  /** Optional eigener Erklärsatz; Standard: kostenlose Vorschau (config/vorschau.ts) */
+  text?: string;
+  /** Optional Ziel des Hauptknopfs als Pfad ohne Basis (z. B. '/kontakt/?branche=Handwerk'); Standard '/kontakt/' */
+  kontaktHref?: string;
+  /** Sprache (Standard 'de'); 'en' = englische Texte, Knopf → /en/contact/, WhatsApp-Vorlage englisch (config/i18n/en.ts) */
+  lang?: Sprache;
+}
+const en = Astro.props.lang === 'en';
+const {
+  satz,
+  text = en ? SCHRITT_EN.text : [VORSCHAU.abschluss, ZAHLUNGS_ZUSATZ].filter(Boolean).join(' '),
+  kontaktHref = en ? '/en/contact/' : '/kontakt/',
+} = Astro.props;
+const T = en
+  ? { kenn: SCHRITT_EN.kenn, knopf: SCHRITT_EN.knopf, wa: SCHRITT_EN.wa, waText: UI_EN.waText, zeit: SCHRITT_EN.zeit, neuerTab: ` ${UI_EN.neuerTab}` }
+  : { kenn: SCHRITT_KENN, knopf: SCHRITT_KNOPF, wa: SCHRITT_WA, waText: SCHRITT_WA_TEXT, zeit: SCHRITT_ZEIT, neuerTab: ' (öffnet in neuem Tab)' };
+---
+
+<section class="ns" id="kontakt-start" aria-labelledby="ns-h">
+  <div class="ns__buehne" aria-hidden="true">
+    <span class="ns__raster"></span>
+    <span class="ns__licht"></span>
+    <svg class="ns__siegel" viewBox="0 0 400 400" focusable="false">
+      <defs>
+        <linearGradient id="ns-metall" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#B8901C" /><stop offset=".32" stop-color="#EFBF04" /><stop offset=".5" stop-color="#FFE9A0" />
+          <stop offset=".68" stop-color="#D4AF37" /><stop offset="1" stop-color="#9E7A12" />
+        </linearGradient>
+      </defs>
+      <circle cx="200" cy="200" r="196" fill="none" stroke="url(#ns-metall)" stroke-width="1.5" />
+      <circle cx="200" cy="200" r="182" fill="none" stroke="url(#ns-metall)" stroke-width="1" stroke-dasharray="1.5 7" />
+      <circle cx="200" cy="200" r="150" fill="none" stroke="url(#ns-metall)" stroke-width=".75" />
+    </svg>
+    <span class="ns__faden"></span>
+  </div>
+  <div class="wrap ns__innen">
+    <p class="ns__kenn">{T.kenn}</p>
+    <h2 id="ns-h" class="ns__titel" set:html={hl(satz)} />
+    <p class="ns__text">{text}</p>
+    <div class="ns__knoepfe">
+      <a class="btn btn--lg ns__btn" href={href(kontaktHref)}>{T.knopf}</a>
+      <a class="btn btn--lg ns__wa" href={whatsappLink(T.waText)} target="_blank" rel="noopener">
+        <Icon name="whatsapp" size={20} /> {T.wa}<span class="sr-only">{T.neuerTab}</span>
+      </a>
+    </div>
+    <p class="ns__zeit">{T.zeit}</p>
+  </div>
+</section>
+
+<style>
+  .ns {
+    position: relative; overflow: hidden; overflow: clip; isolation: isolate; color: #111827; text-align: center;
+    padding-block: clamp(64px, 10vw, 136px) clamp(44px, 9vw, 120px); /* unten = Rhythmus .section; oben + Platz für den Faden */
+    /* oben transparent = weicher Übergang aus dem letzten Abschnitt, dann Elfenbein → Champagner */
+    background: linear-gradient(180deg, rgb(255 254 251 / 0) 0%, #FBF6E6 40%, #F4E9C8 100%);
+  }
+  /* Metallgold-Haarlinie unten (Übergang zur Fußzeile) */
+  .ns::after {
+    content: ''; position: absolute; inset: auto 0 0; height: 1px; z-index: -1;
+    background: linear-gradient(90deg, rgb(184 144 28 / 0), #B8901C 20%, #EFBF04 40%, #FFE9A0 50%, #D4AF37 62%, #9E7A12 80%, rgb(158 122 18 / 0));
+  }
+  .ns__buehne { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+  .ns__buehne > * { position: absolute; display: block; }
+  /* Sehr zartes Gold-Linienraster, nur unten in der Mitte */
+  .ns__raster {
+    inset: 0;
+    background-image: linear-gradient(rgb(212 175 55 / 12%) 1px, transparent 1px), linear-gradient(90deg, rgb(212 175 55 / 12%) 1px, transparent 1px);
+    background-size: 56px 56px; background-position: center bottom;
+    -webkit-mask-image: radial-gradient(ellipse 60% 70% at 50% 100%, #000 0%, transparent 75%);
+            mask-image: radial-gradient(ellipse 60% 70% at 50% 100%, #000 0%, transparent 75%);
+  }
+  /* Goldenes Licht hinter der Überschrift */
+  .ns__licht {
+    left: 50%; top: 52%; width: min(900px, 130vw); aspect-ratio: 16 / 9; margin: calc(min(900px, 130vw) * -9 / 32) 0 0 calc(min(900px, 130vw) / -2);
+    border-radius: 50%; filter: blur(40px);
+    background: radial-gradient(closest-side, rgb(255 233 160 / 75%) 0%, rgb(239 191 4 / 16%) 55%, rgb(239 191 4 / 0) 100%);
+  }
+  /* Großes goldenes Siegel */
+  .ns__siegel { left: 50%; top: 54%; width: min(720px, 120vw); height: auto; opacity: 0.55; transform: translate(-50%, -50%); }
+  /* Goldener Faden mit Punkt: kommt von oben aus der Seite und führt zur Überschrift */
+  .ns__faden {
+    left: 50%; top: 0; width: 2px; margin-left: -1px; height: clamp(40px, 8vw, 104px); border-radius: 2px;
+    background: linear-gradient(180deg, rgb(212 175 55 / 0), #D4AF37 55%, #B8901C);
+    transform-origin: 50% 0;
+  }
+  .ns__faden::after {
+    content: ''; position: absolute; left: 50%; bottom: -4px; width: 9px; height: 9px; margin-left: -4.5px; border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #FFE9A0, #EFBF04 45%, #B8901C);
+    box-shadow: 0 0 0 4px rgb(239 191 4 / 18%), 0 0 22px 4px rgb(239 191 4 / 40%);
+  }
+
+  .ns__innen { position: relative; display: grid; justify-items: center; gap: 18px; }
+  .ns__kenn { margin: 0; font-size: var(--fs-small); font-weight: 650; letter-spacing: 0.01em; color: #8A6A00; } /* ≥ 4,7 : 1, ohne Versalien */
+  .ns__titel {
+    margin: 0; max-width: 20ch; color: #111827;
+    font-size: var(--fs-h2); font-weight: 800; line-height: 1.08; letter-spacing: -0.035em; text-wrap: balance;
+  }
+  @media (min-width: 900px) { .ns__titel { font-size: var(--fs-display); max-width: 18ch; } }
+  /* Marker-Zug im Metallgold: Bild 200 % breit, halb Gold / halb leer; Zeichnen = background-position */
+  .ns__titel :global(mark.hl) {
+    color: inherit; background-color: transparent;
+    background-image: linear-gradient(90deg, #B8901C 0%, #EFBF04 16%, #FFE9A0 25%, #D4AF37 34%, #9E7A12 50%, rgb(158 122 18 / 0) 50%);
+    background-repeat: no-repeat; background-size: 200% 0.13em; background-position: 0% 96%;
+    padding-bottom: 0.04em;
+  }
+  .ns__text { margin: 4px 0 0; max-width: 58ch; font-size: var(--fs-lead); line-height: 1.55; color: #475569; text-wrap: pretty; } /* ≥ 6 : 1 */
+  .ns__knoepfe { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 14px; }
+  /* Hauptknopf: Markengold mit Metall-Lichtkante, Schrift Anthrazit (9,6 : 1) */
+  .ns__btn {
+    position: relative; overflow: hidden; isolation: isolate;
+    background: #EFBF04; color: #111827; border-color: #D4AF37;
+    box-shadow: inset 0 1px 0 rgb(255 233 160 / 90%), 0 18px 36px -20px rgb(140 109 18 / 45%);
+  }
+  .ns__btn:hover { background: #F5CB1F; border-color: #B8901C; color: #111827; }
+  .ns__btn::after {
+    content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+    background: linear-gradient(110deg, transparent 30%, rgb(255 255 255 / 60%) 50%, transparent 70%);
+    transform: translateX(-120%);
+  }
+  /* WhatsApp: heller Rahmenknopf mit Goldkante */
+  .ns__wa { background: #FFFEFB; color: #111827; border-color: #D4AF37; box-shadow: 0 14px 30px -22px rgb(140 109 18 / 35%); }
+  .ns__wa:hover { background: #FFFFFF; border-color: #B8901C; color: #111827; }
+  .ns__wa :global(.icon) { color: #8A6A00; }
+  .ns :focus-visible { outline: 3px solid #8A6A00; outline-offset: 3px; }
+  .ns__zeit { margin: 2px 0 0; font-size: var(--fs-small); color: #475569; }
+  @media (max-width: 599px) {
+    .ns__knoepfe { width: 100%; flex-direction: column; align-items: stretch; }
+    .ns__knoepfe .btn { white-space: normal; text-align: center; }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .ns__licht { animation: ns-atmen 14s ease-in-out infinite alternate; }
+    .ns__siegel { animation: ns-drehen 160s linear infinite; }
+    .ns__btn::after { animation: ns-glanz 6s ease-in-out 1.5s infinite; }
+    .ns__btn, .ns__wa { transition: transform .25s cubic-bezier(.22, 1, .36, 1), background-color .2s ease, border-color .2s ease; }
+    .ns__btn:hover, .ns__wa:hover { transform: translateY(-2px); }
+    /* Scroll-getrieben: nur wo unterstützt, sonst bleibt alles im Endzustand */
+    @supports (animation-timeline: view()) {
+      .ns__faden { animation: ns-faden linear both; animation-timeline: view(); animation-range: entry 0% cover 30%; }
+      .ns__faden::after { animation: ns-punkt linear both; animation-timeline: view(); animation-range: entry 20% cover 32%; }
+      .ns__titel :global(mark.hl) { animation: ns-strich linear both; animation-timeline: view(); animation-range: entry 60% cover 45%; }
+    }
+  }
+  @keyframes ns-atmen { from { transform: translateY(4%) scale(0.94); opacity: 0.75; } to { transform: translateY(0) scale(1.04); opacity: 1; } }
+  @keyframes ns-drehen { from { transform: translate(-50%, -50%) rotate(0deg); } to { transform: translate(-50%, -50%) rotate(360deg); } }
+  @keyframes ns-glanz { 0%, 70% { transform: translateX(-120%); } 85%, 100% { transform: translateX(120%); } }
+  @keyframes ns-faden { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+  @keyframes ns-punkt { from { opacity: 0; transform: scale(0.4); } to { opacity: 1; transform: scale(1); } }
+  @keyframes ns-strich { from { background-position: 100% 96%; } to { background-position: 0% 96%; } }
+</style>

@@ -5,12 +5,23 @@ import { company, phoneTel, whatsappLink, HOURS } from '../config/site';
 import { NAV } from '../config/nav';
 import { ANLIEGEN, ERSTBERATUNG_PFAD } from '../config/startseite';
 import Icon from './Icon.astro';
+import Sprachwahl from './en/Sprachwahl.astro'; // Sprachumschalter DE | EN (30.11.2026, Can)
+import type { Sprache } from '../config/i18n';
+import { NAV_EN, UI_EN } from '../config/i18n/en';
+
+// lang (30.11.2026): 'en' = englische Navigation, Knopf und Zeiten (config/i18n/en.ts); Deutsch unverändert.
+interface Props { lang?: Sprache }
+const { lang = 'de' } = Astro.props;
+const en = lang === 'en';
+const nav = en ? NAV_EN : NAV;
+// international lesbar auf Englisch: +49 151 …
+const telefonAnzeige = en ? `+49 ${company.phone.replace(/^0/, '')}` : company.phone;
 ---
 
 <div class="mm" id="mobileMenu">
-  <nav aria-label="Mobile Navigation">
+  <nav aria-label={en ? UI_EN.navMobil : 'Mobile Navigation'}>
     <ul class="mm__list">
-      {NAV.map((item) =>
+      {nav.map((item) =>
         item.children ? (
           <li>
             <details class="mm__group">
@@ -33,12 +44,13 @@ import Icon from './Icon.astro';
   </nav>
 
   <div class="mm__footer">
-    <a class="btn btn--primary btn--lg mm__cta" href={href(ERSTBERATUNG_PFAD)}>{ANLIEGEN.erstberatung.label}</a>
+    <Sprachwahl variante="menue" lang={lang} />
+    <a class="btn btn--primary btn--lg mm__cta" href={href(en ? UI_EN.ctaPfad : ERSTBERATUNG_PFAD)}>{en ? UI_EN.cta : ANLIEGEN.erstberatung.label}</a>
     <div class="mm__contact">
-      <a class="btn btn--ghost" href={`tel:${phoneTel()}`}><Icon name="phone" size={20} /> {company.phone}</a>
-      <a class="btn btn--ghost" href={whatsappLink()} target="_blank" rel="noopener"><Icon name="whatsapp" size={20} /> WhatsApp</a>
+      <a class="btn btn--ghost" href={`tel:${phoneTel()}`}><Icon name="phone" size={20} /> {telefonAnzeige}</a>
+      <a class="btn btn--ghost" href={en ? whatsappLink(UI_EN.waText) : whatsappLink()} target="_blank" rel="noopener"><Icon name="whatsapp" size={20} /> WhatsApp</a>
     </div>
-    <p class="mm__hours">{HOURS} · Antwort in der Regel am nächsten Werktag</p>
+    <p class="mm__hours">{en ? `${UI_EN.zeiten} · ${UI_EN.antwort}` : `${HOURS} · Antwort in der Regel am nächsten Werktag`}</p>
   </div>
 </div>
 

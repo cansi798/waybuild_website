@@ -1,0 +1,1252 @@
+---
+// Motion-Grafiken statt Stockfotos (Kunde 30.11.2026: „Die Bilder bitte ersetzen, die sehen nicht gut aus. Mach da passende
+// Motionen/Grafiken, die WOW und passend sind.“). Designkonzept: docs/superpowers/specs/2026-11-30-wow-redesign-design.md.
+//
+// Eine Bildsprache für alle Motive, „veredelt“ (Can, 30.11.2026, Spezifikation Abschnitt NEU): heller Grund Elfenbein/Champagner
+// (#FFFEFB / #FBF6E6), weiße Flächen mit feiner Goldkante (#D4AF37), Anthrazit-Linien (#111827), Gold als Licht und Folie
+// (Metallgold-Verlauf #B8901C → #EFBF04 → #FFE9A0 → #D4AF37 → #9E7A12), warme Schatten statt grauer. Beim Erscheinen wischt
+// einmal ein Glanz über die Grafik („vergoldet“). Gleiche Linienstärken (1,5 / 2,5) und Radien. Keine Personen, keine
+// echten Marken, keine echten Zahlen oder Bewertungen. Seitenverhältnis fest 4:3 (viewBox 400 × 300), skaliert bis 320 px.
+// (vorher, erste Fassung: dunkle Bühne #111827 mit Glasflächen – verworfen, Seitenköpfe werden hell)
+//
+// Motion: nur transform / opacity / stroke-dashoffset. Ohne JS (kein html.js) und bei prefers-reduced-motion gibt es keine
+// Animation, sichtbar ist der ruhige Endzustand. Mit JS stehen die Animationen pausiert am Anfang, bis die Grafik ins Bild
+// kommt (IntersectionObserver setzt .mg--an). Danach einmalige Aufbau-Sequenz, anschließend ruhige Schleifen (≥ 6 s).
+//
+// Einbinden: <MotionGrafik motiv="terminbuchung" />  (Motive = Schlüssel aus LEISTUNG_FOTO / SEITEN_FOTO in config/bilder.ts)
+
+interface Props {
+  /** Motiv-Schlüssel, z. B. 'website', 'terminbuchung', 'wissen'. Unbekannt → neutrale Grafik. */
+  motiv: string;
+  /** Eigener aria-label-Text (sonst der passende Standardtext je Motiv) */
+  label?: string;
+  class?: string;
+}
+const { motiv, label, class: klasse } = Astro.props;
+
+/** Weitere Schlüssel aus bilder.ts (SEITEN_FOTO) auf vorhandene Motive abbilden */
+const ALIAS: Record<string, string> = {
+  seo: 'suchmaschinen-optimierung',
+  startVergleich: 'software',
+  startAbschluss: 'anfragen',
+};
+
+const LABELS: Record<string, string> = {
+  website: 'Grafik: Eine Website baut sich auf, am PC und am Handy',
+  'google-profil': 'Grafik: Ein Ort wird auf der Karte markiert, das Unternehmensprofil mit Sternen klappt auf',
+  'suchmaschinen-optimierung': 'Grafik: Ein Suchergebnis rückt in der Liste nach oben und leuchtet gold',
+  'social-media': 'Grafik: Beiträge fächern sich auf, Herzen und Kommentare erscheinen',
+  inhalte: 'Grafik: Ein Text schreibt sich, die Überschrift bekommt einen goldenen Marker',
+  auftritt: 'Grafik: Logo, Farben, Briefbogen und Visitenkarte setzen sich zu einem Auftritt zusammen',
+  bewertungen: 'Grafik: Sterne füllen sich nacheinander gold, darunter erscheinen Kundenstimmen',
+  anfragen: 'Grafik: Die Benachrichtigung „Neue Anfrage“ gleitet ins Postfach',
+  terminbuchung: 'Grafik: Ein Termin rastet im Kalender ein und wird bestätigt',
+  ablaeufe: 'Grafik: Eine Aufgabe wandert über das Board von offen zu erledigt',
+  betreuung: 'Grafik: Die Nachricht „Bitte Öffnungszeiten ändern“ wird mit „Erledigt“ beantwortet',
+  auswertung: 'Grafik: Balken und eine Linie wachsen in einem Bericht nach oben',
+  nachfassen: 'Grafik: Eine Erinnerung zum Angebot fliegt los und kommt beim Kunden an',
+  wissen: 'Grafik: Ein Buch blättert um, ein goldenes Lesezeichen fällt hinein',
+  blog: 'Grafik: Artikelkarten mit einem goldenen Lesezeichen',
+  software: 'Grafik: Ein Dashboard mit Kacheln, Diagramm und erledigten Aufgaben',
+  // Seitenköpfe (Runde 2, 30.11.2026)
+  preise: 'Grafik: Ein fester Monatspreis, im Kalender wird Monat für Monat dasselbe Häkchen gesetzt',
+  kontakt: 'Grafik: Eine Nachricht fliegt los, kommt an und wird bestätigt, die Antwort folgt',
+  'ueber-uns': 'Grafik: Zwei feste Ansprechpartner sind mit goldenen Linien mit Ihrem Unternehmen verbunden',
+  'warum-wir': 'Grafik: Ein goldenes Siegel baut sich auf, darum drei abgehakte Plaketten',
+  beispiele: 'Grafik: Drei Website-Beispiele fächern sich wie eine Galerie auf, eines tritt nach vorn',
+  fragen: 'Grafik: Fragen und Antworten wechseln sich ab, jede Antwort mit Häkchen',
+  branchen: 'Grafik: Sechs Branchen-Symbole wie Werkzeug, Praxis, Kanzlei, Besteck, Schere und Zahnrad leuchten nacheinander gold auf',
+};
+
+const m = ALIAS[motiv] ?? motiv;
+const bekannt = m in LABELS;
+const art = bekannt ? m : 'neutral';
+const aria = label ?? (bekannt ? LABELS[m] : 'Grafik: Goldene Akzente');
+
+// Eindeutige IDs je Instanz (mehrere Grafiken auf einer Seite)
+const u = 'mg' + Math.random().toString(36).slice(2, 8);
+const AU = `url(#${u}-au)`; // Goldverlauf
+const GL = `url(#${u}-gl)`; // Glanzstreifen
+const GLOW = `url(#${u}-g)`; // goldenes Glühen
+const WEICH = `url(#${u}-w)`; // weicher Lichthof
+const K = `url(#${u}-k)`; // Ausschnitt (je Motiv eine Fläche)
+
+/** Zackenform als Polygon (Mittelpunkt, Außen-/Innenradius, Zacken): Stern und Siegel-Rosette */
+const zacken = (cx: number, cy: number, r: number, ri: number, n: number) =>
+  Array.from({ length: 2 * n }, (_, i) => {
+    const w = -Math.PI / 2 + (i * Math.PI) / n;
+    const rr = i % 2 ? ri : r;
+    return `${(cx + rr * Math.cos(w)).toFixed(1)},${(cy + rr * Math.sin(w)).toFixed(1)}`;
+  }).join(' ');
+/** Stern als Polygon (Mittelpunkt, Außenradius) */
+const stern = (cx: number, cy: number, r: number) => zacken(cx, cy, r, r * 0.46, 5);
+/** Sprechblase mit Zipfel unten links bzw. rechts */
+const blase = (x: number, y: number, w: number, h: number, links: boolean) =>
+  links
+    ? `M${x + 14} ${y} H${x + w - 14} A14 14 0 0 1 ${x + w} ${y + 14} V${y + h - 14} A14 14 0 0 1 ${x + w - 14} ${y + h} H${x + 30} L${x + 16} ${y + h + 9} V${y + h} H${x + 14} A14 14 0 0 1 ${x} ${y + h - 14} V${y + 14} A14 14 0 0 1 ${x + 14} ${y} Z`
+    : `M${x + 14} ${y} H${x + w - 14} A14 14 0 0 1 ${x + w} ${y + 14} V${y + h - 14} A14 14 0 0 1 ${x + w - 14} ${y + h} V${y + h + 9} L${x + w - 30} ${y + h} H${x + 14} A14 14 0 0 1 ${x} ${y + h - 14} V${y + 14} A14 14 0 0 1 ${x + 14} ${y} Z`;
+const HERZ = 'M12 21s-7.5-4.6-9.6-9.2C.9 8 3 4 6.8 4c2.2 0 3.7 1.2 5.2 3 1.5-1.8 3-3 5.2-3 3.8 0 5.9 4 4.4 7.8C19.5 16.4 12 21 12 21z';
+const SPRECHBLASE = 'M4 5h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-9l-5 4v-4H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z';
+const FUNKE = 'M0 -7 L1.6 -1.6 L7 0 L1.6 1.6 L0 7 L-1.6 1.6 L-7 0 L-1.6 -1.6 Z';
+
+// Kalender (terminbuchung): 7 × 5 Felder, einige belegt, Ziel = Zeile 2 / Spalte 4
+const belegt = new Set(['0-1', '1-3', '2-0', '3-5', '4-2', '1-6', '3-1']);
+const zellen = Array.from({ length: 35 }, (_, i) => ({ r: Math.floor(i / 7), c: i % 7, i }));
+
+// Social Media: drei Beitragskarten (Endlage per transform-Attribut, Animation im inneren <g>)
+const faecher = [
+  { pos: 'translate(52 72) rotate(-9 60 80)', stil: '--x:88px;--y:-14px;--r:9deg;--op:0;--d:.55s;--t:1s', hell: false },
+  { pos: 'translate(228 72) rotate(9 60 80)', stil: '--x:-88px;--y:-14px;--r:-9deg;--op:0;--d:.65s;--t:1s', hell: false },
+  { pos: 'translate(140 58)', stil: '--y:22px;--d:.15s', hell: true },
+];
+
+// Auswertung: Balken und Trendlinie (reine Formen, keine Werte)
+const balken = [40, 52, 46, 66, 76, 90, 106];
+const trend = '75,196 115,184 155,190 195,170 235,160 275,146 315,130';
+
+// Beispiele: drei Browserfenster wie eine Galerie (mittleres tritt nach vorn)
+const galerie = [
+  { pos: 'translate(40 100) rotate(-8 75 55)', stil: '--x:85px;--y:-10px;--r:8deg;--op:0;--d:.55s;--t:1s', vorn: false },
+  { pos: 'translate(210 100) rotate(8 75 55)', stil: '--x:-85px;--y:-10px;--r:-8deg;--op:0;--d:.65s;--t:1s', vorn: false },
+  { pos: 'translate(116 70) scale(1.12)', stil: '--y:18px;--d:.15s', vorn: true },
+];
+
+// Branchen: Symbole im 24er-Raster (nur Linien, keine Marken)
+const BRANCHEN: { d: string; kreise?: [number, number, number][] }[] = [
+  { d: 'M14.7 6.3a4 4 0 0 0-5.4 5.2L4 16.8 7.2 20l5.3-5.3a4 4 0 0 0 5.2-5.4l-2.6 2.6-2.4-.6-.6-2.4z' }, // Werkzeug
+  { d: 'M9.5 4h5v5.5H20v5h-5.5V20h-5v-5.5H4v-5h5.5z' }, // Kreuz (Praxis)
+  { d: 'M12 3v17M8 20h8M4 7h16M4 7l-3 6h6zM20 7l-3 6h6z' }, // Waage (Kanzlei)
+  { d: 'M6 3v6a2 2 0 0 0 4 0V3M8 3v18M17 3c-2.5 2-2.5 7.5 0 9.5V21' }, // Besteck
+  { d: 'M8.4 7.6 20 18M8.4 16.4 20 6', kreise: [[6, 6, 3], [6, 18, 3]] }, // Schere
+  { d: 'M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1', kreise: [[12, 12, 6.5], [12, 12, 2.5]] }, // Zahnrad
+];
+const brancheXY = (i: number) => ({ x: 42 + (i % 3) * 112, y: 44 + Math.floor(i / 3) * 112 });
+---
+
+<div class:list={['mg', `mg--${art}`, klasse]} role="img" aria-label={aria}>
+  <div class="mg__licht" aria-hidden="true"></div>
+  <svg class="mg__svg" viewBox="0 0 400 300" aria-hidden="true" focusable="false">
+    <defs>
+      <linearGradient id={`${u}-au`} x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#B8901C" /><stop offset=".32" stop-color="#EFBF04" /><stop offset=".5" stop-color="#FFE9A0" />
+        <stop offset=".68" stop-color="#D4AF37" /><stop offset="1" stop-color="#9E7A12" />
+      </linearGradient>
+      <linearGradient id={`${u}-gl`} x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0" stop-color="#FFFFFF" stop-opacity="0" />
+        <stop offset=".5" stop-color="#FFFFFF" stop-opacity=".75" />
+        <stop offset="1" stop-color="#FFFFFF" stop-opacity="0" />
+      </linearGradient>
+      {/* warmer Goldschein unter goldenen Flächen (leicht nach unten versetzt, wie Licht auf Blattgold) */}
+      <filter id={`${u}-g`} x="-60%" y="-60%" width="220%" height="240%">
+        <feOffset in="SourceAlpha" dy="3" result="o" />
+        <feGaussianBlur in="o" stdDeviation="4" result="b" />
+        <feFlood flood-color="#C9A227" flood-opacity=".45" />
+        <feComposite operator="in" in2="b" result="h" />
+        <feMerge><feMergeNode in="h" /><feMergeNode in="SourceGraphic" /></feMerge>
+      </filter>
+      <filter id={`${u}-w`} x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="14" /></filter>
+      {art === 'website' && (<><clipPath id={`${u}-k`}><rect x="184" y="94" width="92" height="70" rx="10" /></clipPath></>)}
+      {art === 'google-profil' && <clipPath id={`${u}-k`}><rect x="20" y="24" width="360" height="252" rx="18" /></clipPath>}
+      {art === 'suchmaschinen-optimierung' && <clipPath id={`${u}-k`}><rect width="320" height="40" rx="12" /></clipPath>}
+      {art === 'bewertungen' && <clipPath id={`${u}-k`}><rect x="46" y="36" width="308" height="118" rx="18" /></clipPath>}
+      {art === 'blog' && <clipPath id={`${u}-k`}><rect x="40" y="48" width="172" height="100" rx="10" /></clipPath>}
+      {art === 'warum-wir' && <clipPath id={`${u}-k`}><circle cx="200" cy="132" r="58" /></clipPath>}
+      {art === 'beispiele' && <clipPath id={`${u}-k`}><rect x="8" y="24" width="70" height="40" rx="6" /></clipPath>}
+    </defs>
+
+    {/* ───────────── Website: Browserfenster und Handy bauen sich auf ───────────── */}
+    {art === 'website' && (
+      <g>
+        <g transform="translate(24 40)">
+          <g class="a-auf" style="--d:.1s;--y:18px">
+            <rect width="266" height="200" rx="14" class="glas" />
+            <path d="M0 24 H266" class="trenn" />
+            <circle cx="14" cy="12" r="3.5" class="gold" /><circle cx="26" cy="12" r="3.5" class="z" /><circle cx="38" cy="12" r="3.5" class="z" />
+            <rect x="56" y="7" width="150" height="10" rx="5" class="z2" />
+          </g>
+          <circle cx="20" cy="42" r="6" class="gold a-pop" style="--d:.5s" />
+          <rect x="32" y="39" width="40" height="6" rx="3" class="z a-x" style="--d:.55s" />
+          <rect x="176" y="40" width="20" height="4" rx="2" class="z2 a-ein" style="--d:.6s" />
+          <rect x="202" y="40" width="20" height="4" rx="2" class="z2 a-ein" style="--d:.65s" />
+          <rect x="228" y="40" width="22" height="4" rx="2" class="gold a-ein" style="--d:.7s" />
+          <rect x="16" y="60" width="130" height="10" rx="5" class="zh a-x" style="--d:.7s" />
+          <rect x="16" y="76" width="96" height="10" rx="5" class="zh a-x" style="--d:.8s" />
+          <rect x="16" y="96" width="120" height="5" rx="2.5" class="z a-x" style="--d:.95s" />
+          <rect x="16" y="106" width="100" height="5" rx="2.5" class="z a-x" style="--d:1s" />
+          <g class="a-pop" style="--d:1.15s"><rect x="16" y="120" width="58" height="16" rx="8" fill={AU} filter={GLOW} /></g>
+          <g class="a-auf" style="--d:.85s;--y:10px">
+            <rect x="160" y="54" width="92" height="70" rx="10" fill={AU} />
+            <circle cx="228" cy="76" r="9" fill="#111827" opacity=".22" />
+            <path d="M160 114 C 185 96, 208 120, 252 100 V114 A10 10 0 0 1 242 124 H170 A10 10 0 0 1 160 114 Z" fill="#111827" opacity=".16" />
+          </g>
+          {[0, 1, 2].map((i) => (
+            <g class="a-auf" style={`--d:${1.3 + i * 0.12}s`}>
+              <rect x={16 + i * 80} y="146" width="72" height="42" rx="8" class="glas2" />
+              <circle cx={28 + i * 80} cy="159" r="4" class="gold" />
+              <rect x={26 + i * 80} y="170" width="46" height="4" rx="2" class="z" />
+              <rect x={26 + i * 80} y="178" width="34" height="4" rx="2" class="z2" />
+            </g>
+          ))}
+        </g>
+        {/* Glanz über der Bildfläche des Fensters (Ausschnitt in Seitenkoordinaten) */}
+        <g clip-path={K}><rect x="184" y="94" width="34" height="70" fill={GL} class="l-glanz nur-anim" style="--w:150px;--d:2.6s" /></g>
+        <g transform="translate(284 100)">
+          <g class="l-schweben" style="--d:3s">
+            <g class="a-auf" style="--x:40px;--y:0px;--d:.9s;--t:1s">
+              <rect width="80" height="164" rx="16" class="handy" />
+              <rect x="28" y="7" width="24" height="4" rx="2" class="z2" />
+              <rect x="8" y="20" width="64" height="42" rx="8" fill={AU} class="a-auf" style="--d:1.4s;--y:8px" />
+              <rect x="8" y="70" width="52" height="7" rx="3.5" class="zh a-x" style="--d:1.55s" />
+              <rect x="8" y="82" width="60" height="4" rx="2" class="z a-x" style="--d:1.65s" />
+              <rect x="8" y="90" width="44" height="4" rx="2" class="z a-x" style="--d:1.7s" />
+              <rect x="8" y="102" width="40" height="13" rx="6.5" class="gold a-pop" style="--d:1.85s" />
+              <rect x="8" y="124" width="64" height="30" rx="7" class="glas2 a-auf" style="--d:2s" />
+            </g>
+          </g>
+        </g>
+      </g>
+    )}
+
+    {/* ───────────── Google-Profil: Pin fällt auf die Karte, Profilkarte klappt auf ───────────── */}
+    {art === 'google-profil' && (
+      <g>
+        <g class="a-ein" style="--t:.8s">
+          <rect x="20" y="24" width="360" height="252" rx="18" class="glas" />
+          <g clip-path={K}>
+            <rect x="40" y="40" width="70" height="40" rx="6" class="block" />
+            <rect x="196" y="140" width="80" height="50" rx="6" class="block" />
+            <rect x="300" y="210" width="70" height="56" rx="6" class="block" />
+            <rect x="34" y="210" width="80" height="50" rx="6" class="block" />
+            <path d="M0 196 C 110 172, 210 232, 400 200" class="strasse" />
+            <path d="M150 0 C 162 110, 118 200, 140 300" class="strasse" />
+            <path d="M0 98 L 400 124" class="strasse2" />
+            <path d="M268 0 L 300 300" class="strasse2" />
+          </g>
+        </g>
+        <path d="M144 120 C 162 104, 172 96, 190 94" pathLength="1" class="gs-fein a-zug" style="--d:1.2s;--t:.6s" />
+        <g transform="translate(120 172)">
+          <ellipse cx="0" cy="2" rx="13" ry="4" class="bodenschatten a-pop" style="--d:.8s" />
+          <ellipse cx="0" cy="2" rx="30" ry="10" class="gs-fein l-welle nur-anim" style="--d:1.6s" />
+          <g class="a-fall" style="--d:.3s">
+            <path d="M0 0 C -6 -14, -22 -22, -22 -40 A 22 22 0 1 1 22 -40 C 22 -22, 6 -14, 0 0 Z" fill={AU} filter={GLOW} />
+            <circle cx="0" cy="-40" r="8" fill="#FFFFFF" />
+          </g>
+        </g>
+        <g class="a-yt" style="--d:1.2s;--t:.8s">
+          <rect x="190" y="54" width="170" height="168" rx="14" class="creme schatten" />
+          <rect x="202" y="66" width="146" height="42" rx="8" fill={AU} />
+          <path d="M202 98 C 236 84, 270 104, 348 88 V100 A8 8 0 0 1 340 108 H210 A8 8 0 0 1 202 100 Z" fill="#111827" opacity=".14" />
+          <rect x="202" y="120" width="104" height="9" rx="4.5" class="dunkel" />
+          {[0, 1, 2, 3, 4].map((i) => (
+            <g>
+              <polygon points={stern(210 + i * 17, 147, 7)} fill="#ECE6D8" />
+              <polygon points={stern(210 + i * 17, 147, 7)} class="gold a-pop" style={`--d:${1.8 + i * 0.16}s`} />
+            </g>
+          ))}
+          <rect x="202" y="164" width="126" height="5" rx="2.5" class="zc" />
+          <rect x="202" y="175" width="96" height="5" rx="2.5" class="zc" />
+          {[0, 1, 2].map((i) => (
+            <g class="a-pop" style={`--d:${2.7 + i * 0.1}s`}>
+              <rect x={202 + i * 48} y="192" width="42" height="16" rx="8" class="chip" />
+              <circle cx={223 + i * 48} cy="200" r="2.5" class="dunkel" />
+            </g>
+          ))}
+        </g>
+      </g>
+    )}
+
+    {/* ───────────── Suchmaschinen-Optimierung: Eintrag gleitet nach oben und leuchtet ───────────── */}
+    {art === 'suchmaschinen-optimierung' && (
+      <g>
+        <g class="a-auf" style="--d:.1s">
+          <rect x="40" y="28" width="320" height="40" rx="20" class="glas2" />
+          <circle cx="64" cy="46" r="7" class="gs" />
+          <path d="M69 51 L75 57" class="gs" />
+        </g>
+        <rect x="86" y="44" width="150" height="8" rx="4" class="zh a-x" opacity=".85" style="--d:.45s;--t:1s" />
+        {[
+          { y: 136, start: -48, d: 0.6 },
+          { y: 184, start: -48, d: 0.7 },
+          { y: 232, start: 0, d: 0.9 },
+        ].map((z) => (
+          <g transform={`translate(40 ${z.y})`}>
+            <g class="a-ein" style={`--d:${z.d}s`}>
+              <g class="a-weg" style={`--y:${z.start}px;--d:1.75s;--t:.9s`}>
+                <rect width="320" height="40" rx="12" class="glas" />
+                <circle cx="20" cy="20" r="8" class="z2" />
+                <rect x="36" y="9" width="150" height="8" rx="4" class="z" />
+                <rect x="36" y="22" width="230" height="4" rx="2" class="z2" />
+                <rect x="36" y="30" width="180" height="4" rx="2" class="z2" />
+              </g>
+            </g>
+          </g>
+        ))}
+        <g transform="translate(40 88)">
+          <g class="a-ein" style="--d:.8s">
+            <g class="a-weg" style="--y:96px;--d:1.6s;--t:1.1s">
+              <rect x="-4" y="-4" width="328" height="48" rx="14" class="gold" opacity=".35" filter={WEICH} />
+              <rect width="320" height="40" rx="12" class="treffer" />
+              <circle cx="20" cy="20" r="8" fill={AU} />
+              <rect x="36" y="9" width="170" height="8" rx="4" class="zh" />
+              <rect x="36" y="22" width="230" height="4" rx="2" class="z" />
+              <rect x="36" y="30" width="180" height="4" rx="2" class="z" />
+              <g clip-path={K}><rect width="60" height="40" fill={GL} class="l-glanz nur-anim" style="--w:380px;--d:3.2s" /></g>
+              <path d="M290 24 L298 16 L306 24" class="gs a-pop" style="--d:2.75s" />
+            </g>
+          </g>
+        </g>
+      </g>
+    )}
+
+    {/* ───────────── Social Media: Beitragskarten fächern auf, Herzen pulsieren ───────────── */}
+    {art === 'social-media' && (
+      <g>
+        {faecher.map((k) => (
+          <g transform={k.pos}>
+            <g class={k.hell ? 'a-auf' : 'a-weg'} style={k.stil}>
+              <rect width="120" height="160" rx="14" class={k.hell ? 'creme schatten' : 'glas2'} />
+              <circle cx="18" cy="18" r="7" class={k.hell ? 'gold' : 'z'} />
+              <rect x="30" y="13" width="50" height="5" rx="2.5" class={k.hell ? 'dunkel' : 'z'} />
+              <rect x="30" y="21" width="30" height="4" rx="2" class={k.hell ? 'zc' : 'z2'} />
+              <rect x="10" y="32" width="100" height="76" rx="8" fill={k.hell ? AU : '#F4E9C8'} />
+              <circle cx="88" cy="52" r="8" fill={k.hell ? '#111827' : '#FFFFFF'} opacity={k.hell ? '.2' : '.9'} />
+              <path d="M10 96 C 40 76, 62 104, 110 84 V100 A8 8 0 0 1 102 108 H18 A8 8 0 0 1 10 100 Z" fill={k.hell ? '#111827' : '#D4AF37'} opacity={k.hell ? '.15' : '.3'} />
+              <g transform="translate(10 115) scale(.62)">
+                <path d={HERZ} class={k.hell ? 'gold l-puls' : 'cs'} style="--d:2.2s" />
+              </g>
+              <g transform="translate(34 115) scale(.62)">
+                <path d={SPRECHBLASE} class={k.hell ? 'ds' : 'cs'} />
+              </g>
+              <rect x="10" y="140" width="86" height="4" rx="2" class={k.hell ? 'zc' : 'z2'} />
+              <rect x="10" y="148" width="60" height="4" rx="2" class={k.hell ? 'zc' : 'z2'} />
+            </g>
+          </g>
+        ))}
+        <g transform="translate(244 64) scale(.7)"><path d={HERZ} class="gold l-steigen nur-anim" style="--d:2.4s" /></g>
+        <g transform="translate(266 84) scale(.5)"><path d={HERZ} class="hellgold l-steigen nur-anim" style="--d:4.6s" /></g>
+        <g transform="translate(118 74) scale(.55)"><path d={SPRECHBLASE} class="gs l-steigen nur-anim" style="--d:3.5s" /></g>
+      </g>
+    )}
+
+    {/* ───────────── Inhalte: Überschrift mit goldenem Marker, Zeilen schreiben sich ───────────── */}
+    {art === 'inhalte' && (
+      <g>
+        <g transform="rotate(5 210 156)"><rect x="84" y="40" width="252" height="232" rx="16" class="glas a-ein" /></g>
+        <g class="a-auf" style="--d:.1s">
+          <rect x="64" y="28" width="252" height="244" rx="16" class="creme schatten" />
+        </g>
+        <rect x="90" y="54" width="44" height="5" rx="2.5" class="gold a-x" style="--d:.4s" />
+        <rect x="88" y="85" width="166" height="13" rx="3" class="gold a-x" style="--d:.95s;--t:.7s" />
+        <text x="90" y="97" textLength="160" lengthAdjust="spacingAndGlyphs" class="txt-titel a-ein" style="--d:.35s">Ihr Angebot</text>
+        {[[118, 200], [131, 186], [144, 196], [157, 130], [182, 196], [195, 176], [208, 188], [221, 104]].map(([y, w], i) => (
+          <rect x="90" y={y} width={w} height="6" rx="3" class="zc a-x" style={`--d:${1.35 + i * 0.16}s;--t:.45s`} />
+        ))}
+        <g class="a-ein" style="--d:2.7s"><rect x="198" y="218" width="2.5" height="12" rx="1" class="gold l-blink" style="--d:2.9s" /></g>
+        <g class="a-pop" style="--d:3s">
+          <rect x="90" y="242" width="40" height="18" rx="9" class="chip" />
+          <path d="M104 251 l3.5 3.5 L115 247" class="ds" />
+        </g>
+        <g transform="translate(318 238)">
+          <g class="l-schweben" style="--d:3.4s">
+            <g class="a-pop" style="--d:2.2s">
+              <circle r="22" class="knopf-dunkel" />
+              <g transform="translate(-12 -12)"><path d="M4 20l1-4L16 5l3 3L8 19z M14 7l3 3" class="gs-duenn" /></g>
+            </g>
+          </g>
+        </g>
+      </g>
+    )}
+
+    {/* ───────────── Auftritt: Logo, Farben, Briefbogen und Visitenkarte setzen sich zusammen ───────────── */}
+    {art === 'auftritt' && (
+      <g>
+        <g transform="rotate(-5 110 155)">
+          <g class="a-auf" style="--d:.1s">
+            <rect x="34" y="46" width="150" height="214" rx="12" class="glas2" />
+            <circle cx="56" cy="72" r="9" class="gs-duenn" />
+            <rect x="72" y="66" width="50" height="5" rx="2.5" class="z" />
+            <rect x="72" y="76" width="34" height="4" rx="2" class="z2" />
+            {[[110, 110], [122, 96], [134, 104], [146, 70], [174, 110], [186, 88], [198, 100]].map(([y, w]) => (
+              <rect x="52" y={y} width={w} height="4" rx="2" class="z2" />
+            ))}
+            <rect x="52" y="232" width="40" height="3" rx="1.5" class="gold" />
+          </g>
+        </g>
+        <circle cx="286" cy="80" r="40" class="gold l-atmen nur-anim" opacity=".25" filter={WEICH} style="--d:2s" />
+        <circle cx="286" cy="80" r="34" pathLength="1" class="gs a-zug" style="--d:.5s;--t:1.2s;stroke-width:3" />
+        <g transform="translate(286 80) rotate(45)">
+          <rect x="-14" y="-14" width="28" height="28" rx="4" fill={AU} class="a-pop" style="--d:1.2s" filter={GLOW} />
+        </g>
+        <circle cx="286" cy="80" r="5" class="dunkel a-pop" style="--d:1.45s" />
+        {['#111827', '#EFBF04', '#D4AF37', '#FFFEFB'].map((f, i) => (
+          <circle cx={244 + i * 28} cy="140" r="10" fill={f} class="a-pop farbmuster" style={`--d:${1.6 + i * 0.1}s`} />
+        ))}
+        <g transform="translate(176 166) rotate(4 90 50)">
+          <g class="l-schweben" style="--d:3.2s">
+            <g class="a-weg" style="--x:70px;--y:40px;--r:10deg;--op:0;--d:2s;--t:1s">
+              <rect width="180" height="100" rx="12" class="creme schatten" />
+              <path d="M156 0 H168 A12 12 0 0 1 180 12 V88 A12 12 0 0 1 168 100 H156 Z" fill={AU} />
+              <circle cx="26" cy="28" r="11" class="gs-duenn" />
+              <g transform="translate(26 28) rotate(45)"><rect x="-4" y="-4" width="8" height="8" rx="1.5" class="gold" /></g>
+              <rect x="46" y="21" width="74" height="7" rx="3.5" class="dunkel" />
+              <rect x="46" y="32" width="50" height="4" rx="2" class="zc" />
+              <rect x="20" y="62" width="96" height="4" rx="2" class="zc" />
+              <rect x="20" y="72" width="76" height="4" rx="2" class="zc" />
+              <rect x="20" y="82" width="86" height="4" rx="2" class="zc" />
+            </g>
+          </g>
+        </g>
+      </g>
+    )}
+
+    {/* ───────────── Bewertungen: Sterne füllen sich gold, Kundenstimmen erscheinen ───────────── */}
+    {art === 'bewertungen' && (
+      <g>
+        <g class="a-auf" style="--d:.1s">
+          <rect x="46" y="36" width="308" height="118" rx="18" class="glas2" />
+        </g>
+        {[0, 1, 2, 3, 4].map((i) => (
+          <g>
+            <polygon points={stern(120 + i * 40, 90, 17)} class="stern-leer a-ein" style={`--d:${0.3 + i * 0.05}s`} />
+            <polygon points={stern(120 + i * 40, 90, 17)} fill={AU} filter={GLOW} class="a-pop" style={`--d:${0.7 + i * 0.22}s`} />
+          </g>
+        ))}
+        <rect x="140" y="124" width="120" height="5" rx="2.5" class="z2 a-x" style="--d:1.9s" />
+        <g clip-path={K}><rect x="46" y="36" width="50" height="118" fill={GL} class="l-glanz nur-anim" style="--w:360px;--d:2.8s" /></g>
+        {[[312, 56, 1.9], [92, 60, 2.05], [330, 128, 2.2]].map(([x, y, d]) => (
+          <g transform={`translate(${x} ${y})`}>
+            <g class="a-pop" style={`--d:${d}s`}><path d={FUNKE} class="hellgold l-funkeln" style={`--d:${Number(d) + 1.2}s`} /></g>
+          </g>
+        ))}
+        {[46, 206].map((x, j) => (
+          <g transform={`translate(${x} 172)`}>
+            <g class="a-auf" style={`--d:${2.1 + j * 0.2}s`}>
+              <rect width="148" height="96" rx="14" class="creme schatten" />
+              <path d="M16 30 C16 22 19 17 25 16 L25 20 C22 21 21 23 21 25 H25 V32 H16 Z M30 30 C30 22 33 17 39 16 L39 20 C36 21 35 23 35 25 H39 V32 H30 Z" class="gold" />
+              {[0, 1, 2, 3, 4].map((i) => (<polygon points={stern(76 + i * 13, 24, 5)} class="gold" />))}
+              <rect x="16" y="46" width="116" height="5" rx="2.5" class="zc" />
+              <rect x="16" y="57" width="100" height="5" rx="2.5" class="zc" />
+              <rect x="16" y="68" width="108" height="5" rx="2.5" class="zc" />
+              <rect x="16" y="80" width="40" height="4" rx="2" class="dunkel" opacity=".7" />
+            </g>
+          </g>
+        ))}
+      </g>
+    )}
+
+    {/* ───────────── Anfragen: „Neue Anfrage“ gleitet ins Postfach ───────────── */}
+    {art === 'anfragen' && (
+      <g>
+        <g class="a-auf" style="--d:.1s">
+          <rect x="60" y="70" width="280" height="196" rx="16" class="glas" />
+          <path d="M78 96 l4 -9 h16 l4 9 v8 h-24 Z M78 96 h7 l2 3 h6 l2 -3 h7" class="cs" />
+          <rect x="112" y="91" width="70" height="8" rx="4" class="z" />
+          <path d="M60 110 H340" class="trenn" />
+        </g>
+        <g transform="translate(314 94)">
+          <g class="a-pop" style="--d:3s"><circle r="8" class="gold l-puls" filter={GLOW} style="--d:3.6s" /></g>
+        </g>
+        {[120, 158, 196].map((y, i) => (
+          <g transform={`translate(0 ${y + 38})`}>
+            <g class="a-ein" style={`--d:${0.3 + i * 0.1}s`}>
+              <g class="a-weg" style="--y:-38px;--d:2.15s;--t:.7s">
+                <rect x="72" width="256" height="28" rx="10" class="glas2" />
+                <circle cx="88" cy="14" r="7" class="z2" />
+                <rect x="102" y="8" width="120" height="5" rx="2.5" class="z" />
+                <rect x="102" y="17" width="84" height="4" rx="2" class="z2" />
+                <rect x="292" y="12" width="24" height="4" rx="2" class="z2" />
+              </g>
+            </g>
+          </g>
+        ))}
+        <g transform="translate(0 120)">
+          <g class="a-toast" style="--d:.6s;--t:2.4s">
+            <rect x="68" y="-4" width="264" height="36" rx="13" class="gold" opacity=".3" filter={WEICH} />
+            <rect x="72" width="256" height="28" rx="10" class="creme" />
+            <circle cx="88" cy="14" r="9" fill={AU} />
+            <rect x="83" y="10.5" width="10" height="7" rx="1" class="ds-duenn" />
+            <path d="M83.5 11.5 L88 15 L92.5 11.5" class="ds-duenn" />
+            <text x="104" y="18.5" class="txt-dunkel">Neue Anfrage</text>
+            <circle cx="314" cy="14" r="4" class="gold" />
+          </g>
+        </g>
+      </g>
+    )}
+
+    {/* ───────────── Terminbuchung: Termin rastet im Kalender ein, Häkchen ───────────── */}
+    {art === 'terminbuchung' && (
+      <g>
+        <g class="a-auf" style="--d:.1s">
+          <rect x="66" y="30" width="268" height="232" rx="18" class="glas" />
+          <path d="M100 44 l-6 6 l6 6 M300 44 l6 6 l-6 6" class="cs" />
+          <rect x="160" y="46" width="80" height="8" rx="4" class="zh" opacity=".85" />
+          <path d="M66 70 H334" class="trenn" />
+          {[0, 1, 2, 3, 4, 5, 6].map((c) => (<rect x={98 + c * 32} y="80" width="12" height="3" rx="1.5" class="z2" />))}
+        </g>
+        {zellen.map((z) => (
+          <g class="a-ein" style={`--d:${0.25 + z.i * 0.015}s`}>
+            <rect x={90 + z.c * 32} y={94 + z.r * 30} width="28" height="24" rx="6" class="zelle" />
+            {belegt.has(`${z.r}-${z.c}`) && <rect x={95 + z.c * 32} y={104 + z.r * 30} width="18" height="4" rx="2" class="z" />}
+          </g>
+        ))}
+        <rect x="218" y="154" width="28" height="24" rx="6" class="gs-fein a-ring nur-anim" style="--d:1.95s" />
+        <g class="a-rasten" style="--x:70px;--y:-80px;--r:-12deg;--d:.9s;--t:1.1s">
+          <rect x="218" y="154" width="28" height="24" rx="6" fill={AU} filter={GLOW} />
+        </g>
+        <path d="M226 166 l4 4 l8 -8" pathLength="1" class="ds a-zug" style="--d:2s;--t:.4s" />
+        <g class="a-auf" style="--d:2.35s">
+          <rect x="116" y="246" width="168" height="32" rx="16" class="creme schatten" />
+          <circle cx="134" cy="262" r="9" fill={AU} />
+          <path d="M130 262 l3 3 l6 -6" class="ds-duenn" />
+          <text x="150" y="266.5" class="txt-dunkel">Termin bestätigt</text>
+        </g>
+      </g>
+    )}
+
+    {/* ───────────── Abläufe: Karte wandert über das Board von „Offen“ nach „Erledigt“ ───────────── */}
+    {art === 'ablaeufe' && (
+      <g>
+        {[['Offen', 24], ['In Arbeit', 148], ['Erledigt', 272]].map(([titel, x], s) => (
+          <g class="a-auf" style={`--d:${0.1 + s * 0.12}s`}>
+            <rect x={x} y="40" width="104" height="216" rx="14" class="glas" />
+            <circle cx={Number(x) + 16} cy="58" r="4" class={s === 2 ? 'gold' : 'z'} />
+            <text x={Number(x) + 26} y="62.5" class="txt-hell">{titel}</text>
+            {[76, 120].map((y, k) => (
+              <g class="a-ein" style={`--d:${0.4 + s * 0.12 + k * 0.08}s`}>
+                <rect x={Number(x) + 10} y={y} width="84" height="36" rx="8" class="glas2" />
+                <rect x={Number(x) + 20} y={y + 11} width="44" height="5" rx="2.5" class="z" />
+                <rect x={Number(x) + 20} y={y + 21} width="30" height="4" rx="2" class="z2" />
+                {s === 2 && <circle cx={Number(x) + 80} cy={y + 18} r="5" class="gold" opacity=".55" />}
+              </g>
+            ))}
+          </g>
+        ))}
+        <g transform="translate(282 164)">
+          <g class="a-board" style="--d:.9s;--t:3.6s">
+            <rect x="-2" y="-2" width="88" height="44" rx="10" class="gold" opacity=".3" filter={WEICH} />
+            <rect width="84" height="40" rx="8" class="creme" />
+            <path d="M0 8 A8 8 0 0 1 8 0 H10 V40 H8 A8 8 0 0 1 0 32 Z" fill={AU} />
+            <rect x="18" y="12" width="40" height="5" rx="2.5" class="dunkel" />
+            <rect x="18" y="23" width="28" height="4" rx="2" class="zc" />
+            <g class="a-pop" style="--d:4.6s">
+              <circle cx="68" cy="20" r="8" fill={AU} />
+              <path d="M64 20 l3 3 l5.5 -5.5" class="ds-duenn" />
+            </g>
+          </g>
+        </g>
+      </g>
+    )}
+
+    {/* ───────────── Betreuung: „Bitte Öffnungszeiten ändern“ → „Erledigt“ ───────────── */}
+    {art === 'betreuung' && (
+      <g>
+        <g class="a-auf" style="--d:.1s">
+          <rect x="92" y="22" width="216" height="256" rx="24" class="glas" />
+          <circle cx="118" cy="46" r="11" fill={AU} />
+          <path d="M113 46 l3.5 3.5 L123 42" class="ds-duenn" />
+          <rect x="136" y="39" width="70" height="6" rx="3" class="zh" opacity=".8" />
+          <circle cx="139" cy="54" r="3" class="gold" />
+          <rect x="147" y="52" width="34" height="4" rx="2" class="z2" />
+          <path d="M92 70 H308" class="trenn" />
+        </g>
+        <g class="a-auf" style="--x:24px;--y:6px;--d:.55s">
+          <path d="M146 82 H282 A14 14 0 0 1 296 96 V116 A14 14 0 0 1 282 130 H146 A14 14 0 0 1 132 116 V96 A14 14 0 0 1 146 82 Z" class="creme" />
+          <text x="146" y="101" class="txt-dunkel txt-klein">Bitte Öffnungszeiten</text>
+          <text x="146" y="118" class="txt-dunkel txt-klein">ändern</text>
+        </g>
+        <path d="M268 140 l2.5 2.5 l5 -5 M274 140 l2.5 2.5 l5 -5" class="gs-fein a-ein" style="--d:1.1s" />
+        <g class="a-kurz nur-anim" style="--d:1.3s;--t:1.9s">
+          <rect x="106" y="146" width="54" height="28" rx="14" class="glas2" />
+          {[0, 1, 2].map((i) => (<circle cx={122 + i * 11} cy="160" r="3" class="z l-hupf" style={`--d:${1.4 + i * 0.15}s`} />))}
+        </g>
+        <g class="a-pop a-links" style="--d:3.2s">
+          <rect x="106" y="146" width="116" height="32" rx="16" fill={AU} filter={GLOW} />
+          <circle cx="124" cy="162" r="8" class="dunkel" />
+          <path d="M120 162 l3 3 l6 -6" class="cs-hell" />
+          <text x="138" y="166.5" class="txt-dunkel txt-fett">Erledigt</text>
+        </g>
+        <g class="a-auf" style="--d:3.6s">
+          <rect x="106" y="194" width="188" height="68" rx="14" class="glas2" />
+          <circle cx="128" cy="216" r="9" class="cs" />
+          <path d="M128 211 v5 l3 3" class="cs" />
+          <rect x="144" y="212" width="80" height="7" rx="3.5" class="zh" opacity=".85" />
+          <rect x="116" y="231" width="168" height="10" rx="5" class="gold a-x" opacity=".3" style="--d:4.05s;--t:.8s" />
+          <rect x="122" y="234" width="110" height="4" rx="2" class="zh" opacity=".75" />
+          <rect x="122" y="248" width="90" height="4" rx="2" class="z2" />
+        </g>
+      </g>
+    )}
+
+    {/* ───────────── Auswertung: Balken und Linie wachsen (ohne echte Zahlen) ───────────── */}
+    {art === 'auswertung' && (
+      <g>
+        <g class="a-auf" style="--d:.1s">
+          <rect x="30" y="26" width="340" height="248" rx="18" class="glas" />
+          {[140, 170, 200, 230].map((y) => (<path d={`M52 ${y} H348`} class="raster" />))}
+          <path d="M52 246 H348" class="trenn" />
+        </g>
+        {[48, 156, 264].map((x, i) => (
+          <g class="a-pop" style={`--d:${0.3 + i * 0.12}s`}>
+            <rect x={x} y="44" width="92" height="50" rx="10" class="glas2" />
+            <rect x={x + 12} y="56" width="40" height="4" rx="2" class="z2" />
+            <rect x={x + 12} y="68" width="44" height="12" rx="4" class={i === 2 ? 'gold' : 'zh'} opacity=".9" />
+            <path d={`M${x + 70} ${x === 264 ? 78 : 76} l6 -7 l6 7 M${x + 76} 71 v12`} class="gs-duenn" />
+          </g>
+        ))}
+        {balken.map((h, i) => (
+          <g>
+            <rect x={64 + i * 40} y={246 - h} width="22" height={h} rx="5" fill={i === balken.length - 1 ? AU : '#F4E9C8'} class="a-y" style={`--d:${0.6 + i * 0.1}s;--t:.9s`} />
+            <rect x={68 + i * 40} y="254" width="14" height="3" rx="1.5" class="z2" />
+          </g>
+        ))}
+        <polyline points={trend} pathLength="1" class="gs a-zug" filter={GLOW} style="--d:1.4s;--t:1.6s;stroke-width:3" />
+        <circle cx="315" cy="130" r="5" class="gold l-welle nur-anim" style="--d:3.2s" />
+        <circle cx="315" cy="130" r="5" class="gold a-pop" style="--d:2.9s" />
+      </g>
+    )}
+
+    {/* ───────────── Nachfassen: Erinnerung fliegt zum Kunden, Häkchen ───────────── */}
+    {art === 'nachfassen' && (
+      <g>
+        <path d="M110 150 C 160 50, 260 40, 308 150" class="bahn a-ein" style="--d:.6s" />
+        <g class="a-auf" style="--d:.1s">
+          <rect x="30" y="92" width="116" height="150" rx="12" class="glas2" />
+          <text x="46" y="119" class="txt-hell">Angebot</text>
+          {[[134, 84], [144, 70], [154, 78], [172, 84], [182, 60]].map(([y, w]) => (<rect x="46" y={y} width={w} height="4" rx="2" class="z2" />))}
+          <path d="M46 204 H130" class="trenn" />
+          <rect x="46" y="214" width="46" height="6" rx="3" class="gold" />
+        </g>
+        <g transform="translate(34 94)">
+          <g class="a-pop" style="--d:.5s">
+            <circle r="15" class="knopf-dunkel" />
+            <g class="l-schwingen" style="--d:1.1s"><path d="M-6 4 v-5 a6 6 0 0 1 12 0 v5 l2 2 h-16 z M-2 8.5 a2 2 0 0 0 4 0" class="gs-duenn" /></g>
+          </g>
+        </g>
+        <g class="a-auf" style="--d:.3s">
+          <rect x="250" y="116" width="120" height="96" rx="14" class="glas" />
+          <rect x="264" y="126" width="50" height="5" rx="2.5" class="z" />
+          <rect x="264" y="196" width="80" height="4" rx="2" class="z2" />
+        </g>
+        <g transform="translate(280 139)">
+          <g class="a-flug" style="--d:.9s;--t:2.2s">
+            <rect width="56" height="38" rx="6" class="creme schatten" />
+            <path d="M3 4 L28 22 L53 4" class="umschlag" />
+            <circle cx="28" cy="22" r="4" class="gold" />
+          </g>
+        </g>
+        <g transform="translate(366 120)">
+          <circle r="12" class="gs-fein l-welle nur-anim" style="--d:3.6s" />
+          <g class="a-pop" style="--d:3.15s">
+            <circle r="12" fill={AU} filter={GLOW} />
+            <path d="M-5 0 l3.5 3.5 L5 -4" class="ds" />
+          </g>
+        </g>
+      </g>
+    )}
+
+    {/* ───────────── Wissen: Buch blättert um, goldenes Lesezeichen ───────────── */}
+    {art === 'wissen' && (
+      <g>
+        <ellipse cx="200" cy="262" rx="150" ry="10" class="bodenschatten a-ein" />
+        <g class="a-auf" style="--d:.1s">
+          <path d="M200 100 C 160 84, 96 82, 52 92 L 52 248 C 96 238, 160 240, 200 258 C 240 240, 304 238, 348 248 L 348 92 C 304 82, 240 84, 200 100 Z" class="einband" />
+          <path d="M200 92 C 160 74, 100 72, 62 82 L 62 238 C 100 228, 160 230, 200 248 Z" class="creme" />
+          <path d="M200 92 C 240 74, 300 72, 338 82 L 338 238 C 300 228, 240 230, 200 248 Z" class="seite" />
+          <path d="M200 92 V248" class="falz" />
+          <rect x="218" y="98" width="82" height="52" rx="6" fill={AU} />
+          <path d="M218 140 C 242 124, 262 146, 300 128 V144 A6 6 0 0 1 294 150 H224 A6 6 0 0 1 218 144 Z" fill="#111827" opacity=".14" />
+          {[[162, 100], [175, 92], [188, 96], [201, 70], [214, 84]].map(([y, w]) => (<rect x="218" y={y} width={w} height="4" rx="2" class="zc" />))}
+        </g>
+        <g class="a-auf" style="--d:1.75s;--y:6px">
+          <rect x="84" y="100" width="72" height="9" rx="4.5" class="dunkel" />
+          {[[120, 96], [133, 90], [146, 94], [159, 70], [178, 92], [191, 88], [204, 96], [217, 60]].map(([y, w]) => (<rect x="84" y={y} width={w} height="4" rx="2" class="zc" />))}
+        </g>
+        <path d="M200 92 C 240 74, 300 72, 338 82 L 338 238 C 300 228, 240 230, 200 248 Z" class="creme a-blatt nur-anim" style="--d:.55s;--t:1.3s" />
+        <path d="M310 68 h16 v74 l-8 -9 l-8 9 Z" fill={AU} filter={GLOW} class="a-yt" style="--d:2.2s;--t:.8s" />
+        <g transform="translate(344 60)">
+          <g class="a-pop" style="--d:2.8s"><path d={FUNKE} class="hellgold l-funkeln" style="--d:3.6s" /></g>
+        </g>
+      </g>
+    )}
+
+    {/* ───────────── Blog: Artikelkarten mit goldenem Lesezeichen ───────────── */}
+    {art === 'blog' && (
+      <g>
+        <g class="a-auf" style="--d:.1s">
+          <rect x="28" y="36" width="196" height="228" rx="16" class="glas2" />
+          <rect x="40" y="48" width="172" height="100" rx="10" fill={AU} />
+          <g clip-path={K}>
+            <circle cx="180" cy="76" r="12" fill="#111827" opacity=".2" />
+            <path d="M40 136 C 90 106, 130 146, 212 118 V148 H40 Z" fill="#111827" opacity=".16" />
+            <rect x="40" y="48" width="44" height="100" fill={GL} class="l-glanz nur-anim" style="--w:230px;--d:2.6s" />
+          </g>
+          <rect x="40" y="162" width="54" height="16" rx="8" class="chip-dunkel" />
+          <rect x="50" y="168" width="34" height="4" rx="2" class="gold" />
+          <rect x="40" y="188" width="160" height="9" rx="4.5" class="zh" opacity=".9" />
+          <rect x="40" y="203" width="120" height="9" rx="4.5" class="zh" opacity=".9" />
+          <rect x="40" y="224" width="166" height="4" rx="2" class="z2" />
+          <rect x="40" y="234" width="140" height="4" rx="2" class="z2" />
+          <rect x="40" y="248" width="50" height="4" rx="2" class="z" />
+        </g>
+        {[36, 156].map((y, j) => (
+          <g class="a-auf" style={`--d:${0.35 + j * 0.18}s`}>
+            <rect x="240" y={y} width="132" height="108" rx="14" class="glas2" />
+            <rect x="250" y={y + 10} width="112" height="44" rx="8" fill="#F4E9C8" />
+            <circle cx="340" cy={y + 24} r="6" fill="#FFFFFF" opacity=".9" />
+            <path d={`M250 ${y + 46} C 280 ${y + 30}, 300 ${y + 52}, 362 ${y + 38} V${y + 46} A8 8 0 0 1 354 ${y + 54} H258 A8 8 0 0 1 250 ${y + 46} Z`} fill="#D4AF37" opacity=".3" />
+            <rect x="250" y={y + 64} width="96" height="7" rx="3.5" class="zh" opacity=".85" />
+            <rect x="250" y={y + 76} width="70" height="7" rx="3.5" class="zh" opacity=".85" />
+            <rect x="250" y={y + 92} width="100" height="4" rx="2" class="z2" />
+          </g>
+        ))}
+        <path d="M344 36 h16 v36 l-8 -8 l-8 8 Z" fill={AU} filter={GLOW} class="a-yt" style="--d:1.4s;--t:.7s" />
+        <g transform="translate(330 30)"><g class="a-pop" style="--d:2s"><path d={FUNKE} class="hellgold l-funkeln" style="--d:3s" /></g></g>
+      </g>
+    )}
+
+    {/* ───────────── Software (Reserve): Dashboard-Kacheln ───────────── */}
+    {art === 'software' && (
+      <g>
+        <g class="a-auf" style="--d:.1s">
+          <rect x="20" y="28" width="360" height="244" rx="16" class="glas" />
+          <rect x="28" y="36" width="56" height="228" rx="10" class="seitenleiste" />
+          <rect x="44" y="104" width="24" height="16" rx="6" class="gold" opacity=".16" />
+          {[0, 1, 2, 3, 4].map((k) => (<rect x="44" y={90 + k * 22} width="24" height="5" rx="2.5" class={k === 1 ? 'gold' : 'z2'} />))}
+        </g>
+        <rect x="44" y="48" width="24" height="24" rx="7" fill={AU} class="a-pop" style="--d:.4s" />
+        {[96, 190, 284].map((x, i) => (
+          <g class="a-pop" style={`--d:${0.5 + i * 0.12}s`}>
+            <rect x={x} y="40" width="84" height="60" rx="10" class="glas2" />
+            <rect x={x + 10} y="52" width="34" height="4" rx="2" class="z2" />
+            <rect x={x + 10} y="62" width="30" height="10" rx="4" class="zh" opacity=".85" />
+            <polyline points={`${x + 10},${90} ${x + 26},${84} ${x + 40},${87} ${x + 56},${78} ${x + 74},${72}`} pathLength="1" class="gs-duenn a-zug" style={`--d:${0.95 + i * 0.12}s`} />
+          </g>
+        ))}
+        <g class="a-auf" style="--d:.8s">
+          <rect x="96" y="112" width="120" height="152" rx="12" class="glas2" />
+          <circle cx="156" cy="172" r="32" class="spur" />
+          <rect x="114" y="224" width="6" height="6" rx="3" class="gold" /><rect x="126" y="225" width="50" height="4" rx="2" class="z" />
+          <rect x="114" y="240" width="6" height="6" rx="3" class="z" /><rect x="126" y="241" width="38" height="4" rx="2" class="z2" />
+        </g>
+        <g transform="rotate(-90 156 172)">
+          <circle cx="156" cy="172" r="32" pathLength="1" class="bogen a-zug" style="--len:.72;--d:1.2s;--t:1.4s" />
+        </g>
+        <g class="a-auf" style="--d:.95s">
+          <rect x="228" y="112" width="144" height="152" rx="12" class="glas2" />
+          {[0, 1, 2, 3].map((k) => (
+            <g>
+              <circle cx="246" cy={134 + k * 34} r="8" class="ring" />
+              <rect x="262" y={129 + k * 34} width="80" height="5" rx="2.5" class="z" />
+              <rect x="262" y={138 + k * 34} width="56" height="4" rx="2" class="z2" />
+            </g>
+          ))}
+        </g>
+        {[0, 1, 2].map((k) => (
+          <g class="a-pop" style={`--d:${1.7 + k * 0.25}s`}>
+            <circle cx="246" cy={134 + k * 34} r="8" fill={AU} />
+            <path d={`M242 ${134 + k * 34} l3 3 l5.5 -5.5`} class="ds-duenn" />
+          </g>
+        ))}
+      </g>
+    )}
+
+    {/* ───────────── Preise: fester Monatsbetrag, Monat für Monat dasselbe Häkchen („planbar“) ───────────── */}
+    {art === 'preise' && (
+      <g>
+        <g class="a-auf" style="--d:.45s">
+          <rect x="168" y="112" width="206" height="160" rx="16" class="glas" />
+          <rect x="196" y="124" width="60" height="6" rx="3" class="zh" />
+          <circle cx="352" cy="127" r="4" class="gold" />
+          <path d="M168 142 H374" class="trenn" />
+        </g>
+        {Array.from({ length: 12 }, (_, i) => ({ x: 186 + (i % 4) * 46, y: 150 + Math.floor(i / 4) * 38, i })).map((z) => (
+          <g>
+            <g class="a-ein" style={`--d:${0.6 + z.i * 0.03}s`}>
+              <rect x={z.x} y={z.y} width="40" height="32" rx="7" class="zelle" />
+              <rect x={z.x + 7} y={z.y + 6} width="14" height="3" rx="1.5" class="z2" />
+            </g>
+            <g class="a-pop" style={`--d:${1.3 + z.i * 0.13}s`}>
+              <circle cx={z.x + 22} cy={z.y + 19} r="7" fill={AU} />
+              <path d={`M${z.x + 18.8} ${z.y + 19} l2.2 2.2 l4.2 -4.2`} class="ds-duenn" />
+            </g>
+          </g>
+        ))}
+        <g class="l-schweben" style="--d:3.4s">
+          <g class="a-auf" style="--d:.1s;--y:18px">
+            <rect x="28" y="36" width="160" height="128" rx="16" class="creme schatten" />
+            <rect x="48" y="54" width="40" height="5" rx="2.5" class="gold" />
+            <rect x="48" y="70" width="62" height="22" rx="6" class="zh" />
+            <text x="118" y="87" class="txt-dunkel">€ / Monat</text>
+            <rect x="48" y="108" width="112" height="4" rx="2" class="z2" />
+            <rect x="48" y="118" width="90" height="4" rx="2" class="z2" />
+            <rect x="48" y="134" width="64" height="14" rx="7" fill={AU} />
+          </g>
+        </g>
+        <g transform="translate(184 40)">
+          <g class="a-pop" style="--d:.9s">
+            <g class="l-puls" style="--d:3.8s">
+              <polygon points={zacken(0, 0, 15, 12.5, 12)} fill={AU} filter={GLOW} />
+              <path d="M-5 0 l3.5 3.5 L5 -4" class="ds" />
+            </g>
+          </g>
+        </g>
+      </g>
+    )}
+
+    {/* ───────────── Kontakt: Nachricht fliegt los, kommt an, „Antwort folgt“ ───────────── */}
+    {art === 'kontakt' && (
+      <g>
+        <path d="M106 135 C 156 35, 256 25, 304 135" class="bahn a-ein" style="--d:.6s" />
+        <g class="a-auf" style="--d:.1s">
+          <rect x="28" y="64" width="150" height="168" rx="16" class="glas" />
+          <rect x="46" y="82" width="60" height="6" rx="3" class="zh" />
+          <rect x="44" y="98" width="118" height="22" rx="8" class="glas2" />
+          <rect x="44" y="128" width="118" height="22" rx="8" class="glas2" />
+          <rect x="44" y="158" width="118" height="40" rx="8" class="glas2" />
+          <rect x="54" y="106" width="50" height="5" rx="2.5" class="z" />
+          <rect x="54" y="136" width="64" height="5" rx="2.5" class="z" />
+          <rect x="54" y="168" width="88" height="4" rx="2" class="z2" />
+          <rect x="54" y="178" width="70" height="4" rx="2" class="z2" />
+          <rect x="44" y="208" width="70" height="16" rx="8" fill={AU} />
+        </g>
+        <g class="a-auf" style="--d:.3s">
+          <rect x="236" y="70" width="136" height="140" rx="16" class="glas" />
+          <path d="M252 92 l3 -7 h12 l3 7 v6 h-18 Z M252 92 h5 l1.5 2.5 h5 l1.5 -2.5 h5" class="cs" />
+          <rect x="278" y="88" width="50" height="6" rx="3" class="z" />
+          <rect x="252" y="186" width="90" height="4" rx="2" class="z2" />
+        </g>
+        <g transform="translate(272 120)">
+          <g class="a-flug" style="--d:.9s;--t:2.2s">
+            <path d="M10 0 H54 A10 10 0 0 1 64 10 V30 A10 10 0 0 1 54 40 H22 L12 48 V40 H10 A10 10 0 0 1 0 30 V10 A10 10 0 0 1 10 0 Z" class="creme schatten" />
+            <rect x="12" y="13" width="40" height="4" rx="2" class="zc" />
+            <rect x="12" y="23" width="28" height="4" rx="2" class="zc" />
+          </g>
+        </g>
+        <g transform="translate(366 74)">
+          <circle r="12" class="gs-fein l-welle nur-anim" style="--d:3.6s" />
+          <g class="a-pop" style="--d:3.15s">
+            <circle r="12" fill={AU} filter={GLOW} />
+            <path d="M-5 0 l3.5 3.5 L5 -4" class="ds" />
+          </g>
+        </g>
+        <g class="a-auf" style="--d:3.5s">
+          <rect x="222" y="226" width="150" height="30" rx="15" class="creme schatten" />
+          {[0, 1, 2].map((i) => (<circle cx={240 + i * 10} cy="241" r="3" class="gold l-tippen" style={`--d:${4 + i * 0.15}s`} />))}
+          <text x="272" y="245.5" class="txt-dunkel txt-klein">Antwort folgt</text>
+        </g>
+      </g>
+    )}
+
+    {/* ───────────── Über uns: zwei feste Ansprechpartner, goldene Linien zum Unternehmen ───────────── */}
+    {art === 'ueber-uns' && (
+      <g>
+        <path d="M118 92 C 180 92, 196 152, 250 152" pathLength="1" class="gs a-zug" filter={GLOW} style="--d:.9s;--t:1.1s" />
+        <path d="M118 200 C 180 200, 196 152, 250 152" pathLength="1" class="gs a-zug" filter={GLOW} style="--d:1.1s;--t:1.1s" />
+        {[{ y: 92, d: 0.2 }, { y: 200, d: 0.35 }].map((p) => (
+          <g class="a-pop" style={`--d:${p.d}s`}>
+            <circle cx="90" cy={p.y} r="27" class="creme schatten" />
+            <circle cx="90" cy={p.y} r="20" class="raster-ring" />
+            <circle cx="90" cy={p.y} r="11" fill={AU} />
+            <rect x="62" y={p.y + 36} width="56" height="6" rx="3" class="zh" />
+            <rect x="70" y={p.y + 46} width="40" height="4" rx="2" class="z2" />
+          </g>
+        ))}
+        <g transform="translate(250 152)">
+          <circle r="6" class="gs-fein l-welle nur-anim" style="--d:2.6s" />
+          <g class="a-pop" style="--d:2s"><circle r="6" fill={AU} /></g>
+        </g>
+        <g class="a-auf" style="--d:.5s">
+          <rect x="262" y="88" width="100" height="134" rx="12" class="creme schatten" />
+          <path d="M262 108 H362" class="trenn" />
+          <rect x="280" y="96" width="40" height="5" rx="2.5" class="zh" />
+          {Array.from({ length: 9 }, (_, i) => (
+            <rect x={278 + (i % 3) * 24} y={118 + Math.floor(i / 3) * 24} width="18" height="15" rx="3" class="fenster" />
+          ))}
+          <rect x="300" y="190" width="24" height="32" rx="4" fill={AU} />
+        </g>
+        <rect x="302" y="142" width="18" height="15" rx="3" class="gold l-atmen nur-anim" style="--d:2.4s" />
+      </g>
+    )}
+
+    {/* ───────────── Warum wir: goldenes Siegel, drei abgehakte Plaketten ───────────── */}
+    {art === 'warum-wir' && (
+      <g>
+        <circle cx="200" cy="132" r="70" class="gold l-atmen nur-anim" opacity=".3" filter={WEICH} style="--d:2.4s" />
+        <path d="M176 172 L164 226 L180 216 L190 232 L198 180 Z M224 172 L236 226 L220 216 L210 232 L202 180 Z" fill={AU} class="a-yt" style="--d:.9s;--t:.7s" />
+        <g transform="translate(200 132)">
+          <g class="l-kreisen" style="--t:60s">
+            <polygon points={zacken(0, 0, 58, 51, 24)} fill={AU} filter={GLOW} class="a-dreh" style="--d:.2s" />
+          </g>
+        </g>
+        <circle cx="200" cy="132" r="42" class="creme a-pop" style="--d:.7s" />
+        <circle cx="200" cy="132" r="35" pathLength="1" class="gs a-zug" style="--d:1s;--t:1s" />
+        <path d="M184 132 l11 11 l22 -22" pathLength="1" class="ds a-zug" style="--d:1.5s;--t:.6s;stroke-width:4" />
+        <g clip-path={K}><rect x="130" y="74" width="40" height="116" fill={GL} class="l-glanz nur-anim" style="--w:180px;--d:2.8s" /></g>
+        {[{ x: 22, y: 76 }, { x: 282, y: 76 }, { x: 152, y: 250 }].map((p, i) => (
+          <g transform={`translate(${p.x} ${p.y})`}>
+            <g class="a-auf" style={`--d:${1.9 + i * 0.2}s`}>
+              <rect width="96" height="30" rx="15" class="creme schatten" />
+              <circle cx="16" cy="15" r="9" fill={AU} />
+              <path d="M12 15 l3 3 l6 -6" class="ds-duenn" />
+              <rect x="32" y="9" width="48" height="5" rx="2.5" class="zh" />
+              <rect x="32" y="18" width="34" height="4" rx="2" class="z2" />
+            </g>
+          </g>
+        ))}
+      </g>
+    )}
+
+    {/* ───────────── Beispiele: drei Browserfenster fächern auf, eines tritt nach vorn ───────────── */}
+    {art === 'beispiele' && (
+      <g>
+        <ellipse cx="200" cy="150" rx="110" ry="70" class="gold l-atmen nur-anim" opacity=".28" filter={WEICH} style="--d:2.4s" />
+        {galerie.map((g) => (
+          <g transform={g.pos}>
+            <g class={g.vorn ? 'a-auf' : 'a-weg'} style={g.stil}>
+              <g class={g.vorn ? 'a-vor' : undefined} style="--d:1.2s">
+                <rect width="150" height="110" rx="10" class={g.vorn ? 'creme schatten' : 'glas'} />
+                <path d="M0 16 H150" class="trenn" />
+                <circle cx="9" cy="8" r="2.5" class="gold" /><circle cx="17" cy="8" r="2.5" class="z" /><circle cx="25" cy="8" r="2.5" class="z" />
+                <rect x="8" y="24" width="70" height="40" rx="6" fill={g.vorn ? AU : '#F4E9C8'} />
+                <path d="M8 56 C 26 46, 44 62, 78 50 V58 A6 6 0 0 1 72 64 H14 A6 6 0 0 1 8 58 Z" fill={g.vorn ? '#111827' : '#D4AF37'} opacity={g.vorn ? '.15' : '.3'} />
+                {g.vorn && <g clip-path={K}><rect x="8" y="24" width="26" height="40" fill={GL} class="l-glanz nur-anim" style="--w:110px;--d:2.6s" /></g>}
+                <rect x="86" y="28" width="54" height="6" rx="3" class="zh" />
+                <rect x="86" y="40" width="40" height="4" rx="2" class="z" />
+                <rect x="86" y="49" width="48" height="4" rx="2" class="z2" />
+                <rect x="86" y="58" width="30" height="8" rx="4" class="gold" />
+                {[8, 54, 100].map((x) => (<rect x={x} y="74" width="42" height="26" rx="5" class="glas2" />))}
+              </g>
+            </g>
+          </g>
+        ))}
+        <g class="a-ein" style="--d:1.6s">
+          <circle cx="180" cy="244" r="3.5" class="z" />
+          <rect x="190" y="240.5" width="20" height="7" rx="3.5" class="gold" />
+          <circle cx="220" cy="244" r="3.5" class="z" />
+        </g>
+      </g>
+    )}
+
+    {/* ───────────── Fragen: Frage → Antwort mit Häkchen, abwechselnd ───────────── */}
+    {art === 'fragen' && (
+      <g>
+        {[{ y: 30, d: 0.2 }, { y: 150, d: 1.8 }].map((q) => (
+          <g class="a-auf" style={`--x:-16px;--y:0px;--d:${q.d}s`}>
+            <path d={blase(36, q.y, 186, 44, true)} class="creme schatten" />
+            <circle cx="60" cy={q.y + 22} r="12" class="chip" />
+            <text x="60" y={q.y + 28} text-anchor="middle" class="txt-frage">?</text>
+            <rect x="82" y={q.y + 14} width="112" height="6" rx="3" class="zh" />
+            <rect x="82" y={q.y + 26} width="80" height="4" rx="2" class="z2" />
+          </g>
+        ))}
+        {[{ y: 86, d: 1, l: 3 }, { y: 206, d: 2.6, l: 7 }].map((a) => (
+          <g>
+            <path d={blase(178, a.y, 186, 44, false)} class="gold l-atmen nur-anim" opacity=".35" filter={WEICH} style={`--d:${a.l}s`} />
+            <g class="a-auf" style={`--x:16px;--y:0px;--d:${a.d}s`}>
+              <path d={blase(178, a.y, 186, 44, false)} fill={AU} filter={GLOW} />
+              <circle cx="202" cy={a.y + 22} r="11" class="dunkel" />
+              <path d={`M197 ${a.y + 22} l3.5 3.5 L207 ${a.y + 18}`} class="cs-hell" />
+              <rect x="222" y={a.y + 14} width="118" height="6" rx="3" class="dunkel" opacity=".6" />
+              <rect x="222" y={a.y + 26} width="84" height="4" rx="2" class="dunkel" opacity=".3" />
+            </g>
+          </g>
+        ))}
+      </g>
+    )}
+
+    {/* ───────────── Branchen: sechs Symbole leuchten nacheinander gold auf ───────────── */}
+    {art === 'branchen' && (
+      <g>
+        {BRANCHEN.map((b, i) => (
+          <g>
+            <g class="a-pop" style={`--d:${0.15 + i * 0.1}s`}>
+              <rect x={brancheXY(i).x} y={brancheXY(i).y} width="92" height="92" rx="18" class="creme schatten" />
+              <g transform={`translate(${brancheXY(i).x + 22} ${brancheXY(i).y + 22}) scale(2)`}>
+                <path d={b.d} class="ico" />
+                {b.kreise?.map(([cx, cy, r]) => (<circle cx={cx} cy={cy} r={r} class="ico" />))}
+              </g>
+            </g>
+            <g class="l-leuchten nur-anim" style={`--d:${1.2 + i * 1.5}s`}>
+              <rect x={brancheXY(i).x} y={brancheXY(i).y} width="92" height="92" rx="18" fill={AU} filter={GLOW} />
+              <g transform={`translate(${brancheXY(i).x + 22} ${brancheXY(i).y + 22}) scale(2)`}>
+                <path d={b.d} class="ico-d" />
+                {b.kreise?.map(([cx, cy, r]) => (<circle cx={cx} cy={cy} r={r} class="ico-d" />))}
+              </g>
+            </g>
+          </g>
+        ))}
+      </g>
+    )}
+
+    {/* ───────────── Neutral (unbekanntes Motiv) ───────────── */}
+    {art === 'neutral' && (
+      <g>
+        <circle cx="200" cy="150" r="64" class="raster-ring a-ein" />
+        <circle cx="200" cy="150" r="70" class="gold l-atmen nur-anim" opacity=".2" filter={WEICH} />
+        <g class="a-auf" style="--d:.2s"><rect x="146" y="104" width="108" height="92" rx="18" class="glas2" /></g>
+        <g transform="translate(200 150) rotate(45)">
+          <rect x="-16" y="-16" width="32" height="32" rx="5" fill={AU} filter={GLOW} class="a-pop" style="--d:.6s" />
+        </g>
+        <g transform="translate(200 150)">
+          <g class="l-kreisen">
+            <circle r="96" class="raster-ring" />
+            <circle cx="96" cy="0" r="5" fill={AU} filter={GLOW} />
+          </g>
+        </g>
+      </g>
+    )}
+  </svg>
+</div>
+
+<script>
+  // Animation erst starten, wenn die Grafik sichtbar ist (pausiert bis dahin, siehe CSS .mg:not(.mg--an)).
+  const grafiken = document.querySelectorAll<HTMLElement>('.mg:not(.mg--an)');
+  if (!('IntersectionObserver' in window)) {
+    grafiken.forEach((g) => g.classList.add('mg--an'));
+  } else {
+    const io = new IntersectionObserver(
+      (eintraege) => {
+        for (const e of eintraege) {
+          if (e.isIntersecting) {
+            e.target.classList.add('mg--an');
+            io.unobserve(e.target);
+          }
+        }
+      },
+      { threshold: 0.3 },
+    );
+    grafiken.forEach((g) => io.observe(g));
+  }
+</script>
+
+<style>
+  .mg {
+    --e: cubic-bezier(0.22, 1, 0.36, 1);
+    position: relative; isolation: isolate; overflow: hidden; overflow: clip;
+    width: 100%; aspect-ratio: 4 / 3; border-radius: 24px;
+    background:
+      radial-gradient(rgb(212 175 55 / 16%) 1px, transparent 1.5px) 0 0 / 22px 22px,
+      linear-gradient(160deg, #FFFEFB 0%, #FBF6E6 70%, #F4E9C8 100%);
+    border: 1px solid rgb(212 175 55 / 38%);
+    box-shadow: 0 30px 60px -30px rgb(140 109 18 / 28%), inset 0 1px 0 #FFFFFF;
+  }
+  .mg__licht {
+    position: absolute; inset: 0; z-index: -1; pointer-events: none;
+    background: radial-gradient(46% 52% at var(--lx, 60%) var(--ly, 42%), rgb(255 233 160 / 70%), rgb(255 233 160 / 0) 72%);
+  }
+  /* „Vergoldung“: ein Glanz wischt beim Erscheinen einmal über die ganze Grafik (nur mit Animation sichtbar) */
+  .mg::after {
+    content: ''; position: absolute; inset: 0; pointer-events: none; opacity: 0;
+    background: linear-gradient(105deg, rgb(255 233 160 / 0) 35%, rgb(255 233 160 / 55%) 47%, rgb(255 255 255 / 70%) 50%, rgb(255 233 160 / 0) 62%);
+  }
+  .mg--website .mg__licht { --lx: 58%; --ly: 46%; }
+  .mg--google-profil .mg__licht, .mg--nachfassen .mg__licht { --lx: 32%; --ly: 52%; }
+  .mg--auftritt .mg__licht { --lx: 72%; --ly: 30%; }
+  .mg--bewertungen .mg__licht { --lx: 50%; --ly: 30%; }
+  .mg--auswertung .mg__licht { --lx: 78%; --ly: 44%; }
+  .mg__svg { display: block; width: 100%; height: 100%; }
+
+  /* Flächen und Linien (eine Bildsprache für alle Motive) */
+  /* Flächen und Linien (eine Bildsprache für alle Motive, hell und „veredelt“) */
+  .mg .glas { fill: #FFFFFF; stroke: rgb(212 175 55 / 55%); stroke-width: 1.2; filter: drop-shadow(0 16px 22px rgb(140 109 18 / 14%)); }
+  .mg .glas2 { fill: #FBF6E6; stroke: rgb(212 175 55 / 40%); stroke-width: 1.2; }
+  .mg .creme { fill: #FFFFFF; stroke: #D4AF37; stroke-width: 1.2; }
+  .mg .seite { fill: #FBF6E6; stroke: #D4AF37; stroke-width: 1.2; }
+  .mg .dunkel { fill: #111827; }
+  .mg .gold { fill: #EFBF04; }
+  .mg .hellgold { fill: #D4AF37; }
+  .mg .zh { fill: #111827; }
+  .mg .z { fill: rgb(17 24 39 / 26%); }
+  .mg .z2 { fill: rgb(17 24 39 / 12%); }
+  .mg .zc { fill: #E9E1CD; }
+  .mg .schatten { filter: drop-shadow(0 14px 20px rgb(140 109 18 / 24%)); }
+  .mg .bodenschatten { fill: #8C6D12; opacity: 0.22; }
+  .mg .trenn { stroke: rgb(212 175 55 / 40%); stroke-width: 1.2; fill: none; }
+  .mg .raster { stroke: rgb(17 24 39 / 6%); stroke-width: 1; fill: none; }
+  .mg .raster-ring { fill: none; stroke: rgb(212 175 55 / 35%); stroke-width: 1.2; }
+  .mg .gs { fill: none; stroke: #D4AF37; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+  .mg .gs-duenn { fill: none; stroke: #B8901C; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .mg .gs-fein { fill: none; stroke: #D4AF37; stroke-width: 1.5; stroke-linecap: round; }
+  .mg .cs { fill: none; stroke: rgb(17 24 39 / 60%); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .mg .cs-hell { fill: none; stroke: #FFFEFB; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .mg .ds { fill: none; stroke: #111827; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+  .mg .ds-duenn { fill: none; stroke: #111827; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .mg .chip { fill: #FBF3D5; stroke: #D4AF37; stroke-width: 1.2; }
+  .mg .chip-dunkel { fill: #FFFFFF; stroke: #D4AF37; stroke-width: 1.2; }
+  .mg .knopf-dunkel { fill: #FFFFFF; stroke: #D4AF37; stroke-width: 1.5; filter: drop-shadow(0 8px 12px rgb(140 109 18 / 22%)); }
+  .mg .handy { fill: #FFFFFF; stroke: #111827; stroke-width: 2.5; filter: drop-shadow(0 18px 24px rgb(140 109 18 / 26%)); }
+  .mg .block { fill: rgb(212 175 55 / 7%); }
+  .mg .strasse { fill: none; stroke: rgb(212 175 55 / 16%); stroke-width: 12; }
+  .mg .strasse2 { fill: none; stroke: rgb(212 175 55 / 11%); stroke-width: 5; }
+  .mg .treffer { fill: #FFF8DF; stroke: #D4AF37; stroke-width: 1.5; }
+  .mg .stern-leer { fill: rgb(212 175 55 / 8%); stroke: rgb(212 175 55 / 50%); stroke-width: 1.2; stroke-linejoin: round; }
+  .mg .zelle { fill: rgb(17 24 39 / 4%); }
+  .mg .farbmuster { stroke: rgb(17 24 39 / 18%); stroke-width: 1.2; }
+  .mg .umschlag { fill: none; stroke: #D9CFB4; stroke-width: 1.5; stroke-linejoin: round; }
+  .mg .bahn { fill: none; stroke: #D4AF37; stroke-width: 1.5; stroke-dasharray: 3 7; stroke-linecap: round; }
+  .mg .einband { fill: #F4E9C8; stroke: #D4AF37; stroke-width: 1.2; filter: drop-shadow(0 16px 20px rgb(140 109 18 / 20%)); }
+  .mg .falz { stroke: #D4AF37; stroke-width: 1.2; fill: none; opacity: 0.6; }
+  .mg .seitenleiste { fill: #FBF6E6; }
+  .mg .spur { fill: none; stroke: rgb(17 24 39 / 7%); stroke-width: 10; }
+  .mg .bogen { fill: none; stroke: #EFBF04; stroke-width: 10; }
+  .mg .ring { fill: none; stroke: rgb(17 24 39 / 25%); stroke-width: 1.5; }
+  .mg text { font-family: inherit; font-weight: 700; font-size: 12.5px; letter-spacing: -0.01em; }
+  .mg .txt-hell { fill: #111827; font-size: 12px; }
+  .mg .txt-dunkel { fill: #111827; }
+  .mg .txt-klein { font-size: 12px; font-weight: 600; }
+  .mg .txt-fett { font-size: 13px; font-weight: 800; }
+  .mg .txt-frage { fill: #8A6A00; font-size: 17px; font-weight: 800; }
+  .mg .fenster { fill: rgb(212 175 55 / 18%); }
+  .mg .ico { fill: none; stroke: #B8901C; stroke-width: 1.3; stroke-linecap: round; stroke-linejoin: round; }
+  .mg .ico-d { fill: none; stroke: #111827; stroke-width: 1.3; stroke-linecap: round; stroke-linejoin: round; }
+  .mg .txt-titel { fill: #111827; font-size: 26px; font-weight: 800; letter-spacing: -0.03em; }
+
+  /* Linien, die sich zeichnen (pathLength="1"): Teil-Länge über --len, z. B. Ring-Diagramm */
+  .mg .a-zug { stroke-dasharray: var(--len, 1) 2; }
+  /* Elemente, die nur während der Animation sichtbar sind (Glanz, Wellen, Tipp-Blase, umblätternde Seite) */
+  .mg .nur-anim { opacity: 0; }
+
+  .mg :is(.a-auf, .a-weg, .a-pop, .a-x, .a-y, .a-yt, .a-fall, .a-rasten, .a-toast, .a-board, .a-flug, .a-blatt, .a-ring,
+    .l-schweben, .l-puls, .l-welle, .l-glanz, .l-steigen, .l-funkeln, .l-schwingen, .l-hupf, .l-kreisen,
+    .a-dreh, .a-vor, .l-tippen) {
+    transform-box: fill-box; transform-origin: center;
+  }
+  .mg :is(.a-x, .a-blatt, .a-links) { transform-origin: left center; }
+  .mg .a-y { transform-origin: center bottom; }
+  .mg :is(.a-yt, .l-schwingen) { transform-origin: center top; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    /* Einmalige Aufbau-Sequenz (Verzögerung --d, Dauer --t) */
+    :global(html.js) .mg .a-auf { animation: mg-auf var(--t, 0.8s) var(--e) var(--d, 0s) both; }
+    :global(html.js) .mg .a-weg { animation: mg-weg var(--t, 0.9s) var(--e) var(--d, 0s) both; }
+    :global(html.js) .mg .a-ein { animation: mg-ein var(--t, 0.6s) ease var(--d, 0s) both; }
+    :global(html.js) .mg .a-pop { animation: mg-pop var(--t, 0.6s) ease-out var(--d, 0s) both; }
+    :global(html.js) .mg :is(.a-x, .a-y, .a-yt) { animation: var(--k, mg-y) var(--t, 0.6s) var(--e) var(--d, 0s) both; }
+    :global(html.js) .mg .a-x { --k: mg-x; }
+    :global(html.js) .mg .a-zug { animation: mg-zug var(--t, 1s) ease-in-out var(--d, 0s) both; }
+    :global(html.js) .mg .a-fall { animation: mg-fall var(--t, 1.1s) ease-in-out var(--d, 0s) both; }
+    :global(html.js) .mg .a-rasten { animation: mg-rasten var(--t, 1s) ease-in-out var(--d, 0s) both; }
+    :global(html.js) .mg .a-toast { animation: mg-toast var(--t, 2.4s) var(--e) var(--d, 0s) both; }
+    :global(html.js) .mg .a-board { animation: mg-board var(--t, 3.6s) ease-in-out var(--d, 0s) both; }
+    :global(html.js) .mg .a-flug { animation: mg-flug var(--t, 2.2s) linear var(--d, 0s) both; }
+    :global(html.js) .mg .a-blatt { animation: mg-blatt var(--t, 1.3s) cubic-bezier(0.6, 0, 0.3, 1) var(--d, 0s) both; }
+    :global(html.js) .mg .a-kurz { animation: mg-kurz var(--t, 2s) linear var(--d, 0s) both; }
+    :global(html.js) .mg .a-ring { animation: mg-ring 0.9s ease-out var(--d, 0s) both; }
+
+    /* Ruhige Schleifen nach dem Aufbau (≥ 6 s) bzw. kurze, begrenzte Wiederholungen */
+    :global(html.js) .mg .l-atmen { animation: mg-atmen 8s ease-in-out var(--d, 0s) infinite both; }
+    :global(html.js) .mg .l-schweben { animation: mg-schweben 8s ease-in-out var(--d, 0s) infinite both; }
+    :global(html.js) .mg .l-puls { animation: mg-puls 6s ease-in-out var(--d, 0s) infinite both; }
+    :global(html.js) .mg .l-welle { animation: mg-welle 6s ease-out var(--d, 0s) infinite both; }
+    :global(html.js) .mg .l-glanz { animation: mg-glanz 8s ease-in-out var(--d, 0s) infinite both; }
+    :global(html.js) .mg .l-steigen { animation: mg-steigen 7s ease-out var(--d, 0s) infinite both; }
+    :global(html.js) .mg .l-funkeln { animation: mg-funkeln 7s ease-in-out var(--d, 0s) infinite both; }
+    :global(html.js) .mg .l-schwingen { animation: mg-schwingen 7s ease-in-out var(--d, 0s) infinite both; }
+    :global(html.js) .mg .l-kreisen { animation: mg-kreisen var(--t, 24s) linear infinite; }
+    :global(html.js) .mg .a-dreh { animation: mg-dreh var(--t, 1.2s) var(--e) var(--d, 0s) both; }
+    :global(html.js) .mg .a-vor { animation: mg-vor var(--t, 0.8s) var(--e) var(--d, 0s) both; }
+    :global(html.js) .mg .l-tippen { animation: mg-tippen 6s ease-in-out var(--d, 0s) infinite both; }
+    :global(html.js) .mg .l-leuchten { animation: mg-leuchten 9s ease-in-out var(--d, 0s) infinite both; }
+    :global(html.js) .mg .l-blink { animation: mg-blink 1s steps(1, end) var(--d, 0s) 4 both; }
+    :global(html.js) .mg .l-hupf { animation: mg-hupf 0.9s ease-in-out var(--d, 0s) 2 both; }
+
+    :global(html.js) .mg.mg--an::after { animation: mg-vergolden 1.8s ease-in-out 0.9s both; }
+
+    /* Bis die Grafik sichtbar ist, steht alles pausiert am Anfang */
+    :global(html.js) .mg:not(.mg--an) * { animation-play-state: paused !important; }
+  }
+
+  @keyframes mg-vergolden { 0% { opacity: 1; transform: translateX(-100%); } 100% { opacity: 1; transform: translateX(100%); } }
+  @keyframes mg-auf { from { opacity: 0; transform: translate(var(--x, 0px), var(--y, 14px)); } }
+  @keyframes mg-weg { from { opacity: var(--op, 1); transform: translate(var(--x, 0px), var(--y, 0px)) rotate(var(--r, 0deg)); } }
+  @keyframes mg-ein { from { opacity: 0; } }
+  @keyframes mg-pop {
+    0% { opacity: 0; transform: scale(0.4); }
+    60% { opacity: 1; transform: scale(1.12); }
+    100% { opacity: 1; transform: none; }
+  }
+  @keyframes mg-x { from { transform: scaleX(0); } }
+  @keyframes mg-y { from { transform: scaleY(0); } }
+  @keyframes mg-zug { from { stroke-dashoffset: var(--len, 1); } to { stroke-dashoffset: 0; } }
+  @keyframes mg-fall {
+    0% { opacity: 0; transform: translateY(-150px); }
+    45% { opacity: 1; transform: translateY(0); }
+    62% { transform: translateY(-14px); }
+    80% { transform: translateY(0); }
+    90% { transform: translateY(-3px); }
+    100% { opacity: 1; transform: none; }
+  }
+  @keyframes mg-rasten {
+    0% { opacity: 0; transform: translate(var(--x, 0px), var(--y, 0px)) rotate(var(--r, 0deg)) scale(1.15); }
+    25% { opacity: 1; }
+    70% { transform: scale(1.12); }
+    85% { transform: scale(0.94); }
+    100% { opacity: 1; transform: none; }
+  }
+  @keyframes mg-toast {
+    0% { opacity: 0; transform: translateY(-112px) scale(0.92); }
+    22% { opacity: 1; transform: translateY(-98px) scale(1.04); }
+    62% { transform: translateY(-98px) scale(1.04); }
+    100% { opacity: 1; transform: none; }
+  }
+  @keyframes mg-board {
+    0% { opacity: 0; transform: translate(-248px, 0); }
+    8% { opacity: 1; transform: translate(-248px, 0); }
+    20% { transform: translate(-248px, -5px) rotate(-3deg) scale(1.05); }
+    40% { transform: translate(-124px, -5px) rotate(-3deg) scale(1.05); }
+    50% { transform: translate(-124px, 0); }
+    62% { transform: translate(-124px, 0); }
+    68% { transform: translate(-124px, -5px) rotate(3deg) scale(1.05); }
+    88% { transform: translate(0, -5px) rotate(3deg) scale(1.05); }
+    100% { opacity: 1; transform: none; }
+  }
+  @keyframes mg-flug {
+    0% { opacity: 0; transform: translate(-198px, -8px) rotate(-30deg) scale(0.6); }
+    8% { opacity: 1; }
+    25% { transform: translate(-153px, -66px) rotate(-22deg) scale(0.8); }
+    50% { transform: translate(-98px, -87px) rotate(-4deg) scale(0.95); }
+    75% { transform: translate(-44px, -68px) rotate(14deg) scale(1); }
+    90% { transform: translate(0, -8px) rotate(6deg); }
+    100% { opacity: 1; transform: none; }
+  }
+  @keyframes mg-blatt {
+    0% { opacity: 1; transform: scaleX(1); }
+    85% { opacity: 1; transform: scaleX(-1); }
+    100% { opacity: 0; transform: scaleX(-1); }
+  }
+  @keyframes mg-kurz { 0% { opacity: 0; } 12% { opacity: 1; } 85% { opacity: 1; } 100% { opacity: 0; } }
+  @keyframes mg-ring { 0% { opacity: 0.9; transform: scale(1); } 100% { opacity: 0; transform: scale(1.9); } }
+  @keyframes mg-atmen { 0%, 100% { opacity: 0.55; } 50% { opacity: 1; } }
+  @keyframes mg-schweben { 0%, 100% { transform: none; } 50% { transform: translateY(-6px); } }
+  @keyframes mg-puls { 0%, 72%, 100% { transform: none; } 80% { transform: scale(1.22); } 88% { transform: scale(0.96); } }
+  @keyframes mg-welle {
+    0% { opacity: 0; transform: scale(0.5); }
+    8% { opacity: 0.9; }
+    55% { opacity: 0; transform: scale(2.2); }
+    100% { opacity: 0; transform: scale(2.2); }
+  }
+  @keyframes mg-glanz {
+    0% { opacity: 1; transform: translateX(-70px); }
+    30%, 100% { opacity: 1; transform: translateX(var(--w, 300px)); }
+  }
+  @keyframes mg-steigen {
+    0% { opacity: 0; transform: none; }
+    10% { opacity: 1; }
+    45%, 100% { opacity: 0; transform: translateY(-44px) scale(0.7); }
+  }
+  @keyframes mg-funkeln { 0%, 60%, 100% { opacity: 1; transform: none; } 75% { opacity: 0.5; transform: scale(0.4) rotate(45deg); } }
+  @keyframes mg-schwingen {
+    0%, 20%, 100% { transform: none; }
+    4% { transform: rotate(14deg); }
+    8% { transform: rotate(-11deg); }
+    12% { transform: rotate(7deg); }
+    16% { transform: rotate(-3deg); }
+  }
+  @keyframes mg-kreisen { to { transform: rotate(360deg); } }
+  @keyframes mg-blink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
+  @keyframes mg-dreh { from { opacity: 0; transform: rotate(-120deg) scale(0.6); } }
+  @keyframes mg-vor { from { transform: scale(0.9) translateY(8px); } }
+  @keyframes mg-tippen { 0%, 30%, 100% { transform: none; } 10% { transform: translateY(-4px); } 20% { transform: none; } }
+  @keyframes mg-leuchten { 0% { opacity: 0; } 5%, 14% { opacity: 1; } 22%, 100% { opacity: 0; } }
+  @keyframes mg-hupf { 0%, 60%, 100% { transform: none; } 30% { transform: translateY(-4px); } }
+</style>

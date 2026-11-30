@@ -4,7 +4,7 @@
  * Ruhig: Papier-Hintergrund, Formular als weiße Karte (runde Ecken, weicher Schatten), daneben Kontaktwege in Hauch.
  * WebKit: Spalten minmax(0, 1fr) und min-width: 0; lange Adressen/E-Mails dürfen umbrechen. */
 
-.sk.sn { padding-block: clamp(56px, 8vw, 112px); }
+/* Abstand: einheitlicher Abschnittsrhythmus aus .section (global.css), 30.11.2026 */
 .sk p { margin: 0; }
 
 .sk-raster { display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(28px, 4vw, 40px); }
@@ -14,7 +14,7 @@
 .sk-formteil, .sk-seite { min-width: 0; }
 
 /* Kopf über dem Formular */
-.sk-kopf { display: grid; gap: 12px; margin-bottom: clamp(22px, 3vw, 32px); }
+.sk-kopf { display: grid; gap: 10px; margin-bottom: clamp(18px, 2.4vw, 26px); }
 .sk-kopf .sn-h2 { max-width: 22ch; }
 .sk-kopf .sn-kenn { margin-bottom: 0 !important; }
 .sk-kopf__text { color: var(--ink-soft); line-height: 1.7; }
@@ -36,7 +36,7 @@
 .sk input:hover, .sk select:hover, .sk textarea:hover { border-color: #c9c0b0; }
 .sk input:focus, .sk select:focus, .sk textarea:focus { outline: none; border-color: var(--sn-tinte); background: var(--white);
   box-shadow: 0 0 0 3px rgb(140 109 18 / 18%); }
-.sk input:focus-visible, .sk select:focus-visible, .sk textarea:focus-visible { outline: 2px solid var(--sn-tinte); outline-offset: 1px; }
+.sk input:focus-visible, .sk select:focus-visible, .sk textarea:focus-visible { outline: 2px solid #8A6A00; outline-offset: 1px; }
 /* Handy: Auswahltexte („Worum geht es?“) passen bei 390 px ganz ins Feld (Jamil #5215) */
 @media (max-width: 480px) {
   .sk .sk-form { padding-left: 16px; padding-right: 16px; border-radius: 22px; }
@@ -84,7 +84,7 @@
 .sk .sk-form button[type="submit"] { justify-self: stretch; min-height: 56px; background: #EFBF04; color: #111827; border-color: transparent; /* Gold mit dunkler Schrift wie Startseite (Jamil #6521) */
   box-shadow: 0 16px 32px -18px rgb(140 109 18 / 60%); transition: transform 0.4s var(--sn-kurve), background-color 0.3s ease; }
 .sk .sk-form button[type="submit"]:hover { background: #EFBF04; transform: translateY(-2px); }
-.sk .sk-form button[type="submit"]:focus-visible { outline: 3px solid var(--sn-tinte); outline-offset: 3px; }
+.sk .sk-form button[type="submit"]:focus-visible { outline: 3px solid #8A6A00; outline-offset: 3px; }
 .sk .sk-form button[type="submit"]:disabled { opacity: 0.7; transform: none; cursor: progress; }
 @media (min-width: 640px) { .sk .sk-form button[type="submit"] { justify-self: start; } }
 
@@ -110,15 +110,9 @@
 .sk-weg small { font-weight: 500; font-size: 0.8rem; color: var(--ink-soft); }
 .sk-weg:hover { transform: translateY(-2px); box-shadow: var(--sn-schatten); }
 .sk-weg:hover > span { color: #111827; }
-.sk .sk-weg:focus-visible { outline: 3px solid var(--sn-tinte); outline-offset: 2px; border-radius: 16px; }
+.sk .sk-weg:focus-visible { outline: 3px solid #8A6A00; outline-offset: 2px; border-radius: 16px; }
 .sk .muted { color: var(--ink-soft); font-size: 0.93rem; line-height: 1.6; overflow-wrap: break-word; }
 .sk-adresse { padding-top: 14px; border-top: 1px solid var(--sn-linie-t); }
-
-/* Versprechen: feine Linie statt Kacheln */
-.sk .promise { list-style: none; padding: 0 4px; margin: 0; display: grid; gap: 16px; }
-.sk .promise li { padding-left: 18px; border-left: 2px solid var(--sn-tuerkis); line-height: 1.55; color: var(--ink-soft); font-size: 0.94rem; }
-.sk .promise strong { display: block; color: var(--ink); font-family: var(--font-head); font-weight: 650; font-size: 0.98rem; }
-@media (max-width: 599px) { .sk .promise { display: none; } }
 
 @media (prefers-reduced-motion: reduce) {
   .sk-weg, .sk .sk-form button[type="submit"], .sk input, .sk select, .sk textarea { transition: none; }
@@ -128,11 +122,30 @@
 .sk .form__fehler { display: block; margin-top: 6px; font-size: 0.88rem; font-weight: 600; color: #b42318; }
 .sk input[aria-invalid='true'] { border-color: #b42318; }
 
-/* Kostenlose Vorschau über dem Formular (Jamil #6061) */
-.sk-vorschau { margin: 6px 0 0; padding: 14px 18px; border-radius: 14px; background: var(--sn-hauch, #FBF3D5); border: 1px solid var(--sn-linie-t, #EADBA6); border-left: 4px solid #EFBF04; line-height: 1.6; color: var(--ink-soft, #475569); }
-.sk-vorschau strong { display: block; margin-bottom: 2px; color: #111827; }
+/* Kostenlose Vorschau über dem Formular (Jamil #6061) als eine schlanke Zeile (KISS-Runde 2, 30.11.2026) */
+.sk-vorschau { display: flex; align-items: flex-start; gap: 12px; margin: 2px 0 0; font-size: var(--fs-small); line-height: 1.55; color: #475569; }
+.sk-vorschau strong { color: #111827; font-weight: 650; }
+.sk-vorschau small { display: block; margin-top: 2px; font-size: inherit; color: #475569; }
+.sk-vorschau__ico { display: grid; place-items: center; flex: none; width: 32px; height: 32px; border-radius: 50%; color: #111827;
+  background: linear-gradient(135deg, #B8901C 0%, #EFBF04 32%, #FFE9A0 50%, #D4AF37 68%, #9E7A12 100%); }
 
-/* Seitenkopf der Kontaktseite ungefähr halb so hoch (Jamil #6891), damit das Formular am Handy früher kommt. */
-.sk-kopfband section.ph { padding-block: clamp(24px, 4vw, 52px) clamp(20px, 3vw, 40px); }
-.sk-kopfband section.ph h1 { font-size: clamp(1.9rem, 1.3rem + 2.2vw, 2.6rem); }
+/* Seitenkopf der Kontaktseite flach (Jamil #6891; KISS-Runde 2): Formular im ersten Bildschirm, PC und Handy.
+   Motion-Grafik am PC klein rechts, am Handy ausgeblendet (dort zählt das Formular). */
+.sk-kopfband section.ph { padding-block: clamp(20px, 3.4vw, 44px) clamp(18px, 2.6vw, 32px); }
+.sk-kopfband section.ph h1 { font-size: clamp(1.8rem, 1.3rem + 2vw, 2.6rem); }
 .sk-kopfband section.ph .lead { margin-top: 8px; margin-bottom: 0; }
+.sk-kopfband .ph__raster { align-items: center; }
+@media (min-width: 900px) {
+  .sk-kopfband .ph__raster { grid-template-columns: minmax(0, 1fr) minmax(0, 300px); }
+  .sk-kopfband .ph__grafik { width: 100%; max-width: 300px; justify-self: end; }
+}
+@media (max-width: 899px) { .sk-kopfband .ph__grafik { display: none; } }
+/* Formularabschnitt beginnt dicht unter dem Kopf */
+html main > .section.sk { padding-top: clamp(20px, 3vw, 40px); }
+
+/* WhatsApp und Anrufen im Kopf (nur Handy/Tablet; am PC stehen die Wege neben dem Formular) */
+.sk-schnell { display: flex; flex-wrap: wrap; gap: 10px; margin: 16px 0 0; }
+.sk-schnell .btn { flex: 1 1 140px; min-height: 48px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+.sk-kopfband section.ph .sk-schnell__wa { background: #FFFFFF; color: #111827; border-color: #25D366; box-shadow: inset 0 0 0 1px #25D366; }
+.sk-kopfband section.ph .sk-schnell__wa svg { color: #128C7E; }
+@media (min-width: 960px) { .sk-schnell { display: none; } }

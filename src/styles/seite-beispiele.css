@@ -7,19 +7,24 @@
 .sb-bereiche ul { list-style: none; margin: 14px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
 .sb-bereiche a { display: inline-flex; align-items: center; min-height: 44px; padding: 6px 16px; border-radius: 999px; background: var(--white);
   border: 1px solid var(--line); font-weight: 650; color: var(--ink); text-decoration: none; }
+/* 30.11.2026 (hell und edel): Pillen im Seitenkopf mit feiner Goldkante */
+.ph .sb-bereiche a { background: rgb(255 255 255 / 80%); border-color: rgb(212 175 55 / 60%); transition: border-color .2s ease, background-color .2s ease; }
+.ph .sb-bereiche a:hover { background: #FFFFFF; border-color: #B8901C; }
 
 .sb-bereich { scroll-margin-top: calc(var(--header-h) + 8px); }
-/* .sb-bereich / --papier */ /* Hintergrund: zentral im Wechsel Weiß/Creme (global.css, Jamil #5915) */
 
-/* Fakten als ruhige Punktzeile */
-.sb-fakten { list-style: none; margin: 18px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px 22px; }
-.sb-fakten li { position: relative; min-width: 0; padding-left: 16px; font-size: 0.95rem; font-weight: 500; color: var(--ink); overflow-wrap: break-word; }
-.sb-fakten li::before { content: ''; position: absolute; left: 0; top: 0.6em; width: 7px; height: 7px; border-radius: 50%; background: var(--sn-tuerkis); }
+/* Drei Fakten als Symbol-Chips (KISS-Runde 2) */
+.sb-fakten { list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 10px; }
+.sb-fakten li { min-width: 0; display: inline-flex; align-items: center; gap: 10px; padding: 6px 14px 6px 6px; border-radius: 999px; background: var(--paper);
+  box-shadow: inset 0 0 0 1px #EFE4C4; font-size: 0.92rem; font-weight: 600; line-height: 1.35; color: #111827; overflow-wrap: break-word; }
+.sb-fakten__ico { display: grid; place-items: center; flex: none; width: 32px; height: 32px; border-radius: 50%; color: #111827;
+  background: linear-gradient(135deg, #FFF6D6, #FBF6E6); box-shadow: inset 0 0 0 1px #D4AF37; }
+@media (max-width: 559px) { .sb-fakten li { border-radius: 18px; } }
 
 /* Projektkarten */
 .sb-projekte { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(20px, 3vw, 32px); }
 .sb-projekt { position: relative; min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(20px, 3vw, 28px); align-items: center;
-  padding: clamp(14px, 2vw, 20px); border-radius: 32px; background: var(--paper); }
+  padding: clamp(14px, 2vw, 20px); border-radius: 32px; background: var(--paper); box-shadow: 0 30px 60px -36px rgb(140 109 18 / 28%); }
 /* Karten: var(--paper) = Gegenfarbe des Abschnitts (global.css) */
 @media (min-width: 1000px) {
   .sb-projekt { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: clamp(32px, 4vw, 56px); }
@@ -56,5 +61,5 @@
 
 .sb-mehr { margin-top: 12px !important; text-align: center; }
 
-/* Beispiel-Film auf Papier, damit er sich vom Abschluss (Hauch) absetzt */
-.sb-film .sn-beispielfilm { background: transparent; } /* .sb-film zählt als Abschnitt (global.css) */
+/* Beispiel-Film: .sb-film zählt als Abschnitt (global.css/seite-rhythmus.css), innen gleicher Abstand wie alle Abschnitte */
+.sb-film .sn-beispielfilm { background: transparent; padding-block: clamp(56px, 8vw, 104px); }

@@ -7,11 +7,13 @@ import PageHeader from '../components/PageHeader.astro';
 import { SHOW_HINTS } from '../config/site';
 import { IS_PREVIEW } from '../lib/env';
 import { FRAGEN_TITEL, fragenNachThema } from '../config/fragen';
-import SnAbschluss from '../components/startneu/SnAbschluss.astro';
+import NaechsterSchritt from '../components/NaechsterSchritt.astro'; // 30.11.2026 Customer Journey (nächster Schritt)
+import { SCHRITT_SATZ } from '../config/naechster-schritt';
 import '../styles/start-neu.css';
+import '../styles/seite-rhythmus.css';
 import '../styles/seite-fragen.css';
-// Neues Aussehen im Stil der Startseite (Jamil Talk qh87y3sj #5892, 14.11.2026): Themen links (am PC mitlaufend), Fragen rechts als
-// ruhige Akkordeon-Liste mit feinen Linien; Abschluss wie auf der Startseite (SnAbschluss). Stil: src/styles/seite-fragen.css (.sf-).
+// Ein Abschnitt (KISS-Runde 2, 30.11.2026): Themen links (am PC mitlaufend), Fragen rechts als ruhige Akkordeon-Liste, dann
+// Nächster Schritt. Stil: seite-rhythmus.css + seite-fragen.css (.sf-).
 
 const zeigePlatzhalter = SHOW_HINTS && IS_PREVIEW;
 const gruppen = fragenNachThema()
@@ -32,7 +34,7 @@ const faqLd = {
   breadcrumb={[{ name: FRAGEN_TITEL, path: '/fragen/' }]}
   schema={[faqLd]}
 >
-  <PageHeader eyebrow="Fragen und Antworten" title="Häufige ==Fragen==" /* = FRAGEN_TITEL mit Marker (Jamil #7016) */ lead="Die wichtigsten Antworten auf einen Blick. Ihre Frage ist nicht dabei? Wir antworten in der Regel am nächsten Werktag." />
+  <PageHeader eyebrow="Fragen und Antworten" title="Häufige ==Fragen==" /* = FRAGEN_TITEL mit Marker (Jamil #7016) */ lead="Die wichtigsten Antworten auf einen Blick. Ihre Frage fehlt? Wir antworten in der Regel am nächsten Werktag." grafik="fragen" />
 
   <section class="section sn sf" aria-label="Fragen nach Themen">
     <div class="wrap sf-raster">
@@ -66,6 +68,6 @@ const faqLd = {
     </div>
   </section>
 
-  <SnAbschluss />
+  <NaechsterSchritt satz={SCHRITT_SATZ.fragen} />
 </BaseLayout>
 

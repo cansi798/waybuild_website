@@ -1,0 +1,45 @@
+---
+// Interne Vorschau aller Motion-Grafiken (30.11.2026). noindex, nirgends verlinkt.
+// Wird im Live-Build von scripts/postbuild.mjs entfernt (rmSync dist/grafik-test). Vor dem Livegang ggf. ganz löschen.
+import BaseLayout from '../layouts/BaseLayout.astro';
+import MotionGrafik from '../components/grafik/MotionGrafik.astro';
+
+const MOTIVE = [
+  'website', 'google-profil', 'suchmaschinen-optimierung', 'social-media', 'inhalte', 'auftritt', 'bewertungen',
+  'anfragen', 'terminbuchung', 'ablaeufe', 'betreuung', 'auswertung', 'nachfassen', 'wissen', 'blog', 'software',
+  'preise', 'kontakt', 'ueber-uns', 'warum-wir', 'beispiele', 'fragen', 'branchen',
+  'unbekannt',
+];
+---
+
+<BaseLayout title="Grafik-Test" description="Interne Vorschau der Motion-Grafiken." noindex>
+  <section class="gt">
+    <div class="wrap">
+      <h1>Grafik-Test</h1>
+      <p>Alle Motive von <code>MotionGrafik</code> auf hellem Champagner-Grund. Animation startet beim Hineinscrollen.
+        „unbekannt“ zeigt das neutrale Fallback. Unten: Darstellung bei 320 px Breite.</p>
+      <div class="gt__raster">
+        {MOTIVE.map((m) => (
+          <figure>
+            <MotionGrafik motiv={m} />
+            <figcaption><code>{m}</code></figcaption>
+          </figure>
+        ))}
+      </div>
+      <h2>320 px</h2>
+      <div class="gt__schmal">
+        <MotionGrafik motiv="terminbuchung" />
+        <MotionGrafik motiv="betreuung" />
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .gt { padding-block: 48px 96px; background: radial-gradient(90% 60% at 90% 0%, #F4E9C8 0%, rgb(244 233 200 / 0) 60%), #FBF6E6; }
+  .gt__raster { display: grid; gap: 40px; margin-top: 32px; }
+  @media (min-width: 900px) { .gt__raster { grid-template-columns: 1fr 1fr; } }
+  figure { margin: 0; max-width: 560px; }
+  figcaption { margin-top: 10px; color: #475569; }
+  .gt__schmal { display: grid; gap: 24px; width: 320px; max-width: 100%; }
+</style>

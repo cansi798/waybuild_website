@@ -1,0 +1,85 @@
+---
+// /en/pricing/ – englische Preisseite (30.11.2026, Mehrsprachigkeit; Entsprechung von /preise/). Abfolge wie die deutsche Seite (KISS):
+// Seitenkopf → Pakete (Websites + Individuelle Software) → in jedem Website-Paket enthalten → einmalige Extras → nicht enthalten →
+// nächster Schritt. Preise NUR aus config/pakete-abo.ts (en-GB, €), netto, B2B, Laufzeit nach AGB § 9.
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import EnPakete from '../../components/en/EnPakete.astro';
+import NaechsterSchritt from '../../components/NaechsterSchritt.astro';
+import Icon from '../../components/Icon.astro';
+import { hl } from '../../lib/hl';
+import { href } from '../../lib/paths';
+import { PREISE_EN as P, SCHRITT_EN, PREIS_HINWEIS, LAUFZEIT, extrasEn, eur } from '../../config/i18n/en';
+import { enSeite, enService } from '../../config/i18n/schema-en';
+import '../../styles/start-neu.css';
+import '../../components/en/en.css';
+
+const titel = P.seoTitel();
+const beschreibung = P.seoText();
+const extras = extrasEn();
+---
+
+<BaseLayout
+  lang="en"
+  title={titel}
+  description={beschreibung}
+  schema={[enSeite(Astro.site, 'WebPage', '/en/pricing/', titel, beschreibung), enService(Astro.site, beschreibung)]}
+>
+  <PageHeader eyebrow={P.eyebrow} title={P.titel} unter={P.unter} lead={P.lead()} grafik="warum-wir" grafikLabel="Graphic: a golden seal takes shape, surrounded by three ticked badges" />
+
+  <section class="section sn en" id="packages" aria-labelledby="en-pakete-h">
+    <div class="wrap">
+      <div class="sn-kopf sn-kopf--mitte">
+        <p class="sn-kenn">{P.paketeKenn}</p>
+        <h2 id="en-pakete-h" class="sn-h2" set:html={hl(P.paketeTitel)} />
+      </div>
+      <EnPakete />
+      <p class="en-fein en-fein--mitte">{LAUFZEIT} {PREIS_HINWEIS}</p>
+    </div>
+  </section>
+
+  <section class="section sn en" aria-labelledby="en-gleich-h">
+    <div class="wrap">
+      <div class="sn-kopf">
+        <h2 id="en-gleich-h" class="sn-h2 sn-h2--klein" set:html={hl(P.gleichTitel)} />
+      </div>
+      <ul class="en-karten en-karten--4">
+        {P.gleich.map((g) => (
+          <li class="en-karte reveal">
+            <span class="en-siegel" aria-hidden="true"><Icon name="check" size={22} /></span>
+            <p><strong>{g}</strong></p>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="section sn en" id="extras" aria-labelledby="en-extras-h">
+    <div class="wrap">
+      <div class="sn-kopf">
+        <h2 id="en-extras-h" class="sn-h2 sn-h2--klein">{P.extrasTitel}</h2>
+        <p class="sn-lead">{P.extrasText}</p>
+      </div>
+      <ul class="en-karten en-karten--3">
+        {extras.map((e) => (
+          <li class="en-karte reveal">
+            <h3>{e.name}</h3>
+            <p><strong class="en-preis">{eur(e.preis)}</strong> one-off, net</p>
+            <p>{e.text}</p>
+          </li>
+        ))}
+      </ul>
+      <div class="en-fehlt">
+        <span class="en-siegel" aria-hidden="true"><Icon name="frage" size={22} /></span>
+        <div>
+          <h3 class="sn-h4">{P.nichtTitel}</h3>
+          <p>{P.nicht.join(' · ')}</p>
+        </div>
+        <a class="sn-link" href={href('/en/contact/')}>Ask us <Icon name="arrow" size={18} /></a>
+      </div>
+      <p class="en-fein">{P.recht}</p>
+    </div>
+  </section>
+
+  <NaechsterSchritt lang="en" satz={SCHRITT_EN.satz.preise} />
+</BaseLayout>

@@ -239,3 +239,19 @@
 /* KISS 30.11.2026: ohne Kachel-Raster (KISS.baukastenStart = false) folgt das Projekt direkt auf die Kopfzeile – ohne Linie und Lücke */
 .jm__kopf + .jm-beispiel { margin-top: 0; padding-top: 0; border-top: 0; }
 .jm__kopf + .jm-beispiel .jm { margin-top: clamp(24px, 3vw, 40px); }
+
+/* ── WOW 30.11.2026: das echte Projekt „enthüllt“ sich ─────────────────────────────────────────────────────────────────────────
+   .jm--sicht setzt das Skript in J6Wechsler, sobald der Wechsler im Bild ist. Dann wird das Bildschirmfoto des aktiven Tabs von links
+   nach rechts aufgedeckt (clip-path), eine goldene Linie läuft an der Kante mit (transform, Breite über cqw, .jm-mock ist Container).
+   Bei jedem Tab-Wechsel erneut. Ohne Klasse (ohne JS, reduzierte Bewegung) steht das Bild sofort da. */
+.jm-mock--bild { position: relative; }
+.jm-mock--bild::after { content: ''; position: absolute; top: 0; bottom: 0; left: 0; width: 3px; z-index: 2; pointer-events: none; opacity: 0;
+  background: linear-gradient(180deg, rgb(255 222 33 / 0), #FFDE21 20%, #EFBF04 80%, rgb(239 191 4 / 0)); box-shadow: 0 0 16px 3px rgb(255 222 33 / 55%); }
+@media (prefers-reduced-motion: no-preference) {
+  .jm--sicht .jm-panel.ist-aktiv .jm-mock--bild { animation: jm-enthuellen 900ms cubic-bezier(0.65, 0, 0.35, 1) 120ms both; }
+  .jm--sicht .jm-panel.ist-aktiv .jm-mock--bild::after { animation: jm-abtasten 900ms cubic-bezier(0.65, 0, 0.35, 1) 120ms both; }
+}
+/* Absicherung: ohne Bewegung immer der fertige Zustand (Bild ganz sichtbar, keine Linie) */
+@media (prefers-reduced-motion: reduce) { .jm-mock--bild { clip-path: none !important; } .jm-mock--bild::after { display: none; } }
+@keyframes jm-enthuellen { from { clip-path: inset(0 100% 0 0 round 14px); } to { clip-path: inset(0 0 0 0 round 14px); } }
+@keyframes jm-abtasten { 0% { opacity: 1; transform: translateX(-3px); } 88% { opacity: 1; } 100% { opacity: 0; transform: translateX(calc(100cqw - 3px)); } }
