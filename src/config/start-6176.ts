@@ -309,7 +309,7 @@ export const J_ERST = {
       ],
       pills: ['Gespräch: Unternehmens-DNA', 'Schnellstart: Nur URL senden'], oder: 'oder', // Pills seit #6500 ersetzt durch:
       knoepfe: ['Kostenloses Erstgespräch vereinbaren', 'Website-Vorschau anfordern'] }, // Jamil #6500
-    { nr: '02', titel: 'Kostenlose Vorschau schon am nächsten Werktag', // Jamil #7231: gekürzt + Grammatik korrigiert
+    { nr: '02', titel: 'Kostenlose Vorschau, meist schon am nächsten Werktag', // Jamil #7231; „meist“: UWG/AGB § 7 (30.11.2026)
       einleitung: 'Zum Anklicken statt Theorie:',
       punkte: [
         { name: 'Neue Website-Startseite:', text: 'bereits am nächsten Werktag' },
@@ -318,7 +318,7 @@ export const J_ERST = {
       schluss: 'Kostenlos und unverbindlich.',
       zeiten: ['Website: Nächster Werktag', 'Software: In 3 Werktagen'],
       /** Kennzahl-Leiste statt Zeit-Badges und Aufzählung (Jamil #6502); Inhalt wie vorher „bereits am nächsten Werktag / 3 Werktage später“ */
-      kennzahlen: [{ wert: '1 Werktag', text: 'bis zur neuen Website-Startseite' }, { wert: '3 Werktage', text: 'bis zum ersten Software-Prototyp' }] },
+      kennzahlen: [{ wert: '1 Werktag', text: 'in der Regel bis zur neuen Website-Startseite' }, { wert: '3 Werktage', text: 'in der Regel bis zum ersten Software-Prototyp' }] },
     { nr: '03', titel: 'Feinschliff in Ihrem Tempo',
       text: 'Gefällt Ihnen die Vorschau, legen wir los. Wünsche schicken Sie per Sprachnachricht, Screenshot oder Text.', // KISS 30.11.2026
       sprache: '0:12',
@@ -343,7 +343,7 @@ export const J_START = {
     art: 'Der persönliche Weg (Website & Software)',
     badge: 'Empfohlen für individuelle Abläufe',
     titel: '20 Minuten Gespräch', // KISS 30.11.2026 (vorher „Unternehmens-DNA aufnehmen (20 Min.)“)
-    text: 'Wir lernen Ihren Betrieb kennen und bauen Ihnen eine kostenlose Vorschau: Website am nächsten Werktag, Software in 3 Werktagen.',
+    text: 'Wir lernen Ihren Betrieb kennen und bauen Ihnen eine kostenlose Vorschau: Website in der Regel am nächsten Werktag, Software in 3 Werktagen.',
     name: 'Ihr Name',
     kontakt: 'Telefonnummer oder E-Mail',
     grob: 'Worum geht es?',
@@ -356,7 +356,7 @@ export const J_START = {
     art: 'Der Schnellstart (Nur Website)',
     badge: 'Ohne Gespräch vorab',
     titel: 'Direkte Website-Vorschau für morgen',
-    text: 'Ohne Termin: Website-Adresse schicken – am nächsten Werktag liegt Ihr Entwurf bereit.',
+    text: 'Ohne Termin: Website-Adresse schicken – in der Regel liegt Ihr Entwurf am nächsten Werktag bereit.',
     url: 'Ihre aktuelle Website-URL',
     urlBeispiel: 'z. B. www.webgold.io', // Jamil #7094
     email: 'Ihre E-Mail-Adresse',

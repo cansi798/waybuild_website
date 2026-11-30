@@ -10,7 +10,7 @@ export const VORSCHAU = {
   /** Überschrift in Paketband und Kontaktkasten */
   titel: 'Kostenlose, unverbindliche Vorschau für jede Anfrage',
   /** Erklärsatz: nur beschlossene Fakten (#6055 Fr. 16), kein Zahlungsversprechen */
-  text: 'Zu jeder Anfrage erstellen wir Ihnen eine Vorschau Ihrer Website, kostenlos und unverbindlich. Feinschliff und Rückmeldung folgen am nächsten Werktag.',
+  text: 'Zu jeder Anfrage erstellen wir Ihnen eine Vorschau Ihrer Website, kostenlos und unverbindlich. Feinschliff und Rückmeldung folgen in der Regel am nächsten Werktag.',
   /** Kurzer Satz für den Abschluss der Startseite */
   abschluss: 'Zu jeder Anfrage erhalten Sie eine kostenlose, unverbindliche Vorschau Ihrer Website.',
 };

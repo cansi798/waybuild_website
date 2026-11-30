@@ -7,12 +7,16 @@
 //
 // Diese Datei importiert BEWUSST nichts (auch nicht site.ts), damit site.ts, schema.ts, llms.txt usw. sie ohne
 // Zirkelbezug einbinden können. Preise NIE fest in Texte schreiben, immer von hier holen.
-// Alle Preise NETTO zzgl. 19 % USt (B2B). Mindestlaufzeit 24 Monate (AGB § 5), danach monatlich kündbar.
+// Alle Preise NETTO zzgl. 19 % USt (B2B). Mindestlaufzeit 24 Monate, danach Verlängerung um je 12 Monate, Kündigungsfrist 3 Monate (AGB § 9, seit 30.11.2026).
 // Seit 19.11.2026 (Jamil #6400): Profi-Website 54,99 € · Website + Google & KI 119,99 € · Individuelle Software 199,99 € (einzeln oder
 // kombinierbar, kein Kombipreis). Extras und Mindestlaufzeit unverändert – offene Frage an Jamil.
 
 export const MWST_SATZ = 0.19;
 export const LAUFZEIT_MONATE = 24;
+/** Verlängerung nach der Mindestlaufzeit (AGB § 9, 30.11.2026; vorher „danach monatlich kündbar“) */
+export const VERLAENGERUNG_MONATE = 12;
+/** Kündigungsfrist zum Ende der Mindestlaufzeit bzw. jeder Verlängerung (AGB § 9) */
+export const KUENDIGUNGSFRIST_MONATE = 3;
 /** Seitengrenze im fairen Rahmen (Jamil #6055 Fr. 30: „15-Seiten-Grenze“; vorher „keine Seitenbegrenzung“). AGB-Fair-Use-Regel bleibt offen (Anwalt). */
 export const SEITEN_MAX = 15;
 
@@ -60,7 +64,7 @@ export const ABO_PAKETE: AboPaket[] = [
       { id: 'tempo', text: 'Blitzschnelle Ladezeiten & top Design', detail: 'Blitzschnelle Ladezeiten & top Design.' },
       { id: 'geraete', text: 'Perfekt auf Handy, Tablet & PC', detail: 'Perfekt auf Handy, Tablet & PC.' },
       { id: 'betreuung', text: 'Inkl. Hosting, Sicherheit & Betreuung', detail: 'Inkl. Hosting, Sicherheit & Betreuung.' },
-      { id: 'vorschau', text: 'Vorschau schon am nächsten Werktag', detail: 'Vorschau schon am nächsten Werktag.' },
+      { id: 'vorschau', text: 'Vorschau in der Regel am nächsten Werktag', detail: 'Vorschau in der Regel am nächsten Werktag.' }, // „in der Regel“: UWG, AGB § 7
     ],
   },
   {
@@ -150,7 +154,7 @@ export const KOMPLETTPAKET = {
     'Läuft einfach im Browser (ohne Installation)',
     'z. B. Kundenportal, Kalkulator, Auftragsplanung',
     'Wir übernehmen den Daten-Umzug',
-    'Erster Prototyp in 3 Werktagen',
+    'Erster Prototyp in der Regel in 3 Werktagen', // „in der Regel“: UWG, AGB § 7
   ],
 };
 const K = KOMPLETTPAKET;
@@ -229,10 +233,13 @@ export const AUF_ANFRAGE = ['Kundenverwaltung', 'Abläufe automatisieren', 'Vide
 /** B2B-Hinweis unter den Preisen. */
 export const B2B_HINWEIS = 'Alle Preise netto zzgl. gesetzlicher MwSt. Unser Angebot richtet sich an Unternehmen und Selbstständige.';
 /** Laufzeit als kleiner Hinweis. */
-export const LAUFZEIT_HINWEIS = `${LAUFZEIT_MONATE} Monate Mindestlaufzeit, danach monatlich kündbar.`;
+export const LAUFZEIT_HINWEIS = `${LAUFZEIT_MONATE} Monate Mindestlaufzeit, danach Verlängerung um je ${VERLAENGERUNG_MONATE} Monate, wenn nicht ${KUENDIGUNGSFRIST_MONATE} Monate vor Ablauf gekündigt wird.`;
+/** Laufzeit als ganzer Satz für FAQ, Preise und llms.txt (AGB § 9) */
+export const LAUFZEIT_SATZ = `Die Mindestlaufzeit beträgt ${LAUFZEIT_MONATE} Monate. Danach verlängert sich das Abo um jeweils ${VERLAENGERUNG_MONATE} Monate, wenn Sie nicht ${KUENDIGUNGSFRIST_MONATE} Monate vor Ablauf kündigen. Die Kündigung genügt in Textform, zum Beispiel per E-Mail.`;
 
 /** Hinweis zu Rechtstexten. */
-export const RECHT = 'Impressum und Datenschutzerklärung binden wir nach aktuellem Stand ein. Das ersetzt keine Rechtsberatung. Steuer- und Rechtsberatung übernehmen wir nicht.';
+// RDG-Check 30.11.2026: nur technische Einbindung, Inhalt verantwortet der Kunde (AGB § 6 Abs. 3); vorher „nach aktuellem Stand“
+export const RECHT = 'Impressum und Datenschutzerklärung binden wir technisch ein. Für den Inhalt sind Sie verantwortlich; Rechts- und Steuerberatung übernehmen wir nicht.';
 
 /** Nicht im Preis enthalten (Jamil #6055 Fr. 9: „Shop machen wir nicht, Fotos/Shooting nicht im Preis enthalten“).
  *  Nur bestätigte Punkte bzw. Aussagen, die schon in dieser Datei stehen (Extras einmalig, Web-App als eigenes Paket, Druck nicht enthalten). */
@@ -256,13 +263,13 @@ export const FAQ_PAKETE: PaketFrage[] = [
   { q: 'Kann ich über den Preis verhandeln?',
     a: 'Bei den Paketen nicht. Jeder Kunde zahlt für dieselbe Leistung denselben Preis, das ist fair und für alle planbar. Bei größeren Vorhaben, etwa mit Kundenverwaltung oder automatisierten Abläufen, erstellen wir ein individuelles Angebot nach Ihrem Bedarf.' },
   { q: 'Gibt es Einrichtungskosten?',
-    a: 'Nein. Keine versteckten Einrichtungsgebühren für den Start. Einen einmaligen Festpreis zahlen Sie nur, wenn Sie etwas zusätzlich dazubuchen, zum Beispiel ein Logo.' }, // #6400
+    a: 'Nein. Es gibt keine Einrichtungsgebühr. Einen einmaligen Festpreis zahlen Sie nur, wenn Sie etwas zusätzlich dazubuchen, zum Beispiel ein Logo.' }, // #6400; ohne „versteckt“ (UWG)
   { q: 'Was kostet ein Paket im Jahr?',
     a: `${[...ABO_PAKETE.map((p) => `${p.name} ${euro(jahresPreis(p.preis))}`), `${K.name} ${euroAb(jahresPreis(K.preis), K.ab)}`].join(', ')} netto im Jahr, also 12 Monatspreise. Abgerechnet wird monatlich.` },
   { q: 'Wie lange läuft der Vertrag?',
-    a: `Die Mindestlaufzeit beträgt ${LAUFZEIT_MONATE} Monate. Danach läuft das Abo monatlich weiter und ist mit einem Monat Frist zum Monatsende kündbar.` },
+    a: LAUFZEIT_SATZ },
   { q: 'Was passiert nach 24 Monaten?', // Jamil #6055 Fr. 8: Preis bleibt gleich
-    a: 'Der Preis bleibt gleich. Ihre Website läuft mit derselben Betreuung weiter, und Sie können monatlich kündigen, mit einem Monat Frist zum Monatsende.' },
+    a: `Der Preis bleibt gleich. Ihre Website läuft mit derselben Betreuung weiter, jeweils für ${VERLAENGERUNG_MONATE} Monate. Wenn Sie aufhören möchten, kündigen Sie spätestens ${KUENDIGUNGSFRIST_MONATE} Monate vor Ablauf, eine E-Mail genügt.` },
   { q: 'Warum 24 Monate?', // Jamil #6055 Fr. 31 (transparente Antwort)
     a: WARUM_24 },
   { q: 'Kann ich das Paket später wechseln?',

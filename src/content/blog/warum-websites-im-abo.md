@@ -15,7 +15,7 @@ Bei uns gibt es drei Pakete mit festem Monatspreis: **Profi-Website für 54,99 �
 
 Für Sie heißt das: Sie müssen zum Start kein großes Budget freimachen und wissen jeden Monat, was die Website kostet. Wer etwas zusätzlich möchte, etwa ein Logo, bucht das einmalig zum Festpreis dazu. Monatliche Kosten entstehen dadurch nicht.
 
-Damit Sie das ganze Bild haben: Die Mindestlaufzeit beträgt 24 Monate. Danach läuft das Abo monatlich weiter und ist mit einem Monat Frist zum Monatsende kündbar.
+Damit Sie das ganze Bild haben: Die Mindestlaufzeit beträgt 24 Monate. Danach verlängert sich das Abo um jeweils 12 Monate, wenn Sie nicht 3 Monate vor Ablauf kündigen. Der Preis bleibt dabei gleich.
 
 ## Eine Website ist nie ganz fertig
 

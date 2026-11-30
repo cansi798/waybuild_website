@@ -1,5 +1,5 @@
 // Zentrale Inhalte der Website. Alles mit "TODO" sind Platzhalter, bis die echten Firmendaten vorliegen.
-import { ABO_PAKETE, KOMPLETTPAKET, EINMALIG_DAZU, LAUFZEIT_MONATE, MWST_SATZ, SEITEN_MAX, WARUM_24, paketById, einmalSumme, komplettZeile, kombiPreise, kombiZeile, type AboPaket } from './pakete-abo';
+import { ABO_PAKETE, KOMPLETTPAKET, EINMALIG_DAZU, LAUFZEIT_MONATE, VERLAENGERUNG_MONATE, KUENDIGUNGSFRIST_MONATE, LAUFZEIT_SATZ, MWST_SATZ, SEITEN_MAX, WARUM_24, paketById, einmalSumme, komplettZeile, kombiPreise, kombiZeile, type AboPaket } from './pakete-abo';
 
 /**
  * Gelbe "Fehlt: …"-Hinweise auf der Website anzeigen (nur Vorschau).
@@ -66,7 +66,7 @@ export const VAT_RATE = MWST_SATZ;
  * PAKETE hier ist nur die daraus abgeleitete Kurzform für ältere Komponenten, FAQ, JSON-LD und llms.txt.
  * Preise sind NETTO zzgl. 19 % USt (B2B), der Bruttopreis steht klein darunter.
  * Preise NIE fest in Texte schreiben – immer aus pakete-abo.ts bzw. PAKETE.
- * Laufzeit: 24 Monate Mindestlaufzeit, danach monatlich kündbar (AGB § 5).
+ * Laufzeit: 24 Monate Mindestlaufzeit, danach Verlängerung um je 12 Monate, Kündigungsfrist 3 Monate (AGB § 9, seit 30.11.2026).
  * Keine Eigentumsaussagen zu Website/Code/Domain (Can, Talk 4513 – Mietmodell offen).
  * (Frühere Pakete Fundament/Wegweiser/Wahrzeichen und der Abo-Baukasten: siehe Git-Historie.)
  * ───────────────────────────────────────────────────────────────────────────── */
@@ -76,7 +76,7 @@ export const WAAS = {
   einrichtung: 0,
   laufzeitMonate: LAUFZEIT_MONATE,
   /** Laufzeit in einem Satz (AGB § 5). */
-  laufzeit: `${LAUFZEIT_MONATE} Monate Mindestlaufzeit, danach monatlich kündbar`,
+  laufzeit: `${LAUFZEIT_MONATE} Monate Mindestlaufzeit, danach Verlängerung um je ${VERLAENGERUNG_MONATE} Monate (Kündigung ${KUENDIGUNGSFRIST_MONATE} Monate vor Ablauf)`,
 };
 
 export type Paket = {
@@ -122,10 +122,10 @@ export const IN_ALLEN = [
   'Mobilfreundlich für Handy, Tablet und PC',
   '0 € Einrichtung',
   'Bis zu 20 E-Mail-Postfächer',
-  'E-Mail-Signatur nach DIN 5008',
+  // „E-Mail-Signatur nach DIN 5008“ entfernt (30.11.2026): ist ein Extra für 49 € (EINMALIG_DAZU) – beides zugleich wäre irreführend (§ 5 UWG)
   'Suchmaschinen-Optimierung beim Erstellen',
   'Aufbereitung für KI-Assistenten',
-  'Impressum und Datenschutzerklärung nach aktuellem Stand',
+  'Technische Einbindung von Impressum und Datenschutzerklärung (keine Rechtsberatung)', // RDG-Check 30.11.2026
   'Hosting in Deutschland, DSGVO-orientiert',
   'SSL, Domain, Updates und Backups',
   'Änderungen per Nachricht, im fairen Rahmen',
@@ -186,7 +186,7 @@ export const BERATUNG_THEMEN = ['Zielgruppen', 'Positionierung', 'Customer Journ
 export const faqs = [
   {
     q: 'Was kostet eine Website bei webgold?', // „drei Pakete“: Jamil #6011, Audit #5953 P1 (vorher „zwei feste Monatspakete“)
-    a: `Es gibt drei Pakete mit festem Monatspreis (seit Jamil #6400): ${PAKETE.map((p) => `${p.name} für ${formatEuro(p.preis)} netto im Monat (${formatEuro(brutto(p.preis))} inkl. MwSt.)`).join(', ')} und ${KOMPLETTPAKET.name} ab ${formatEuro(KOMPLETTPAKET.preis)} netto im Monat, kombinierbar oder einzeln. Keine versteckten Einrichtungsgebühren für den Start, die erste Vorschau ist zu 100 % kostenlos und unverbindlich. Wer möchte, bucht einmalig dazu: ${einmaligZeile()}. Alle Preise netto zzgl. gesetzlicher MwSt.`,
+    a: `Es gibt drei Pakete mit festem Monatspreis (seit Jamil #6400): ${PAKETE.map((p) => `${p.name} für ${formatEuro(p.preis)} netto im Monat (${formatEuro(brutto(p.preis))} inkl. MwSt.)`).join(', ')} und ${KOMPLETTPAKET.name} ab ${formatEuro(KOMPLETTPAKET.preis)} netto im Monat, kombinierbar oder einzeln. Keine Einrichtungsgebühr, die erste Vorschau ist kostenlos und unverbindlich. Wer möchte, bucht einmalig dazu: ${einmaligZeile()}. Alle Preise netto zzgl. gesetzlicher MwSt.`,
   },
   {
     q: 'Was ist der Unterschied zwischen den Paketen?',
@@ -198,11 +198,11 @@ export const faqs = [
   },
   {
     q: 'Wie lange läuft der Vertrag?',
-    a: `Die Mindestlaufzeit beträgt ${WAAS.laufzeitMonate} Monate. Danach läuft das Abo monatlich weiter und ist mit einem Monat Frist zum Monatsende kündbar. Die Kündigung genügt in Textform, zum Beispiel per E-Mail.`,
+    a: LAUFZEIT_SATZ, // AGB § 9
   },
   {
     q: 'Was passiert nach 24 Monaten?',
-    a: 'Der Preis bleibt gleich. Ihre Website läuft weiter, mit derselben Betreuung. Ab dann können Sie jeden Monat kündigen, mit einem Monat Frist zum Monatsende.', // Jamil #6055 Fr. 8
+    a: `Der Preis bleibt gleich. Ihre Website läuft mit derselben Betreuung weiter, jeweils für ${VERLAENGERUNG_MONATE} Monate. Wenn Sie aufhören möchten, kündigen Sie spätestens ${KUENDIGUNGSFRIST_MONATE} Monate vor Ablauf, eine E-Mail genügt.`, // Jamil #6055 Fr. 8 (Preis bleibt), Verlängerung AGB § 9
   },
   {
     q: 'Warum 24 Monate?', // Jamil #6055 Fr. 31
@@ -210,7 +210,7 @@ export const faqs = [
   },
   {
     q: 'Gibt es Einrichtungskosten?',
-    a: 'Nein. Keine versteckten Einrichtungsgebühren für den Start. Einen einmaligen Festpreis zahlen Sie nur, wenn Sie etwas zusätzlich dazubuchen, zum Beispiel ein Logo.',
+    a: 'Nein. Es gibt keine Einrichtungsgebühr. Einen einmaligen Festpreis zahlen Sie nur, wenn Sie etwas zusätzlich dazubuchen, zum Beispiel ein Logo.',
   },
   {
     q: 'Was kann ich einmalig dazubuchen?',

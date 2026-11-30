@@ -93,7 +93,7 @@ export const GESCHAEFTSMODELL: Versprechen[] = [
     title: `${WAAS.laufzeitMonate} Monate Mindestlaufzeit`,
     zeilen: [`${WAAS.laufzeitMonate} Monate`, 'Laufzeit'],
     short: 'Klar und planbar.',
-    long: `Die Mindestlaufzeit beträgt ${WAAS.laufzeitMonate} Monate, danach ist das Abo monatlich kündbar. Das ist für Sie planbar, und wir haben genug Zeit, Ihre Website Schritt für Schritt zu verbessern.`,
+    long: `Die Mindestlaufzeit beträgt ${WAAS.laufzeitMonate} Monate, danach verlängert sich das Abo um jeweils 12 Monate, wenn Sie nicht 3 Monate vor Ablauf kündigen. Der Preis bleibt dabei gleich. Das ist für Sie planbar, und wir haben genug Zeit, Ihre Website Schritt für Schritt zu verbessern.`, // AGB § 9
   },
   {
     id: 'seiten',

@@ -29,9 +29,9 @@ umfang:
   - text: "eine Website mit bis zu 15 Seiten, für Handy, Tablet und PC"
   - text: "ein klarer Aufbau, damit Besucher schnell finden, was sie suchen"
   - text: "Hosting in Deutschland, Updates und Sicherungen im Monatspreis"
-  - text: "E-Mail-Postfächer mit Ihrer eigenen Adresse und einer einheitlichen Signatur"
+  - text: "E-Mail-Postfächer mit Ihrer eigenen Adresse"
   - text: "die Übernahme Ihrer bestehenden Domain, in der Regel ohne Ausfall"
-  - text: "Impressum und Datenschutzerklärung binden wir nach aktuellem Stand ein. Das ersetzt keine Rechtsberatung."
+  - text: "Impressum und Datenschutzerklärung binden wir technisch ein. Für den Inhalt sind Sie verantwortlich, Rechtsberatung übernehmen wir nicht."
 umfangHinweis: "Die Texte erarbeiten wir gemeinsam mit Ihnen, mehr dazu unter [Klare Inhalte](/leistungen/inhalte/). Was nach dem Start passiert, finden Sie unter [Betreuung](/leistungen/betreuung/)."
 schritte:
   - titel: "Verstehen"

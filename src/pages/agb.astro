@@ -1,119 +1,254 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Hint from '../components/Hint.astro';
-import { company } from '../config/site';
-// Vorlage für das Abo-Modell (B2B). Muss vor Verwendung anwaltlich geprüft werden.
+import { company, HOURS } from '../config/site';
+import { ABO_PAKETE, KOMPLETTPAKET, EINMALIG_DAZU, LAUFZEIT_MONATE, VERLAENGERUNG_MONATE, KUENDIGUNGSFRIST_MONATE, SEITEN_MAX } from '../config/pakete-abo';
+// AGB für das Website-Abo (nur B2B), neu gefasst am 30.11.2026 passend zum Angebot auf der Website:
+// Pakete aus config/pakete-abo.ts, 24 Monate Mindestlaufzeit, danach Verlängerung um je 12 Monate, Kündigungsfrist 3 Monate.
+// Laufzeit-Zahlen kommen aus pakete-abo.ts (LAUFZEIT_MONATE, VERLAENGERUNG_MONATE, KUENDIGUNGSFRIST_MONATE) – nie fest eintippen.
+// Vorlage: ersetzt keine Rechtsberatung. Vor dem ersten Vertrag von einem Fachanwalt für IT-Recht prüfen lassen.
+const K = 'webgold';
+const pakete = ABO_PAKETE.map((p) => `„${p.name}“`).join(' und ');
 ---
 
-<BaseLayout title="Allgemeine Geschäftsbedingungen (AGB)" description={`AGB der ${company.legalName} für Website-Abos, Software, Cloud- und IT-Leistungen sowie Beratung.`} noindex>
+<BaseLayout title="Allgemeine Geschäftsbedingungen (AGB)" description={`AGB der ${company.legalName} (${K}) für Website-Abo, individuelle Software und einmalige Leistungen. Nur für Unternehmer.`} noindex>
   <section class="section">
     <div class="wrap prose">
       <h1>Allgemeine Geschäftsbedingungen</h1>
       <Hint block label="Anwaltliche Prüfung der AGB" where="src/pages/agb.astro">
-        Diese AGB sind eine strukturierte Vorlage für das Abo-Modell und ersetzen keine Rechtsberatung. Vor dem ersten
-        Vertragsabschluss prüfen lassen (z. B. IHK-Beratung oder Fachanwalt für IT-Recht).
+        Neu gefasst am 30.11.2026 passend zum aktuellen Angebot (Laufzeit 24 + 12 Monate). Ersetzt keine Rechtsberatung:
+        vor dem ersten Vertrag von einem Fachanwalt für IT-Recht prüfen lassen.
       </Hint>
 
-      <h2>§ 1 Geltungsbereich</h2>
+      <h2>§ 1 Geltungsbereich, nur Unternehmer</h2>
       <p>
-        Diese AGB gelten für alle Verträge zwischen der {company.legalName} („Waybuild“) und ihren Kunden über die
-        Erstellung und den Betrieb von Websites im Abonnement, die Entwicklung und Pflege von Software, Cloud- und
-        IT-Leistungen (insbesondere Nextcloud-Hosting und IT-Betreuung) sowie Beratungsleistungen. Das Angebot richtet sich ausschließlich an Unternehmer
-        im Sinne des § 14 BGB. Abweichende Bedingungen des Kunden gelten nur bei ausdrücklicher schriftlicher Zustimmung.
+        (1) Diese AGB gelten für alle Verträge zwischen der {company.legalName}, {company.street}, {company.zip} {company.city}
+        („{K}“), und ihren Kunden über das Website-Abo, individuelle Software, einmalige Gestaltungsleistungen und
+        Beratung.
+      </p>
+      <p>
+        (2) Das Angebot richtet sich ausschließlich an Unternehmer im Sinne des § 14 BGB, juristische Personen des
+        öffentlichen Rechts und öffentlich-rechtliche Sondervermögen. Verträge mit Verbrauchern schließt {K} nicht. Der
+        Kunde bestätigt bei Vertragsschluss, dass er in Ausübung seiner gewerblichen oder selbstständigen beruflichen
+        Tätigkeit handelt.
+      </p>
+      <p>
+        (3) Abweichende oder ergänzende Bedingungen des Kunden gelten nur, wenn {K} ihnen ausdrücklich in Textform
+        zustimmt.
       </p>
 
-      <h2>§ 2 Leistungen</h2>
+      <h2>§ 2 Vertragsschluss, kostenlose Vorschau</h2>
       <p>
-        Der Leistungsumfang ergibt sich aus dem gewählten Tarif (Start, Business oder Premium) gemäß der zum
-        Vertragsschluss gültigen Leistungsbeschreibung auf der Website bzw. im Angebot. Er umfasst insbesondere die
-        individuelle Gestaltung und Entwicklung der Website, Hosting, eine Domain, SSL-Zertifikat, E-Mail-Postfächer,
-        Wartung sowie ein monatliches Kontingent für Änderungen.
+        (1) Die Darstellung der Leistungen auf der Website ist kein verbindliches Angebot. Über die Website, per E-Mail,
+        Telefon oder WhatsApp kann der Kunde eine unverbindliche Anfrage stellen.
       </p>
       <p>
-        Nicht genutzte Änderungs- bzw. Entwicklungszeit wird bis zu drei Monate übertragen und verfällt danach.
-        Darüber hinausgehende Arbeiten werden nach vorheriger Absprache gesondert berechnet.
+        (2) Der Vertrag kommt zustande, wenn der Kunde das Angebot von {K} in Textform (zum Beispiel per E-Mail)
+        annimmt oder {K} den Auftrag in Textform bestätigt. Ein Online-Kauf über die Website findet nicht statt.
       </p>
-
-      <h2>§ 2a Software, Cloud, IT und Beratung</h2>
       <p>
-        Für Software-Projekte, Cloud- und IT-Leistungen sowie Beratung gilt der im jeweiligen Angebot beschriebene
-        Leistungsumfang. Festpreis-Projekte werden nach Fertigstellung vom Kunden abgenommen; die Abnahme darf nur
-        wegen wesentlicher Mängel verweigert werden. Betreuungs- und Pflegeverträge (z. B. Software-Pflege,
-        Nextcloud-Hosting, IT-Betreuung) sind Dienstleistungen mit monatlicher Vergütung. Angegebene Antwortzeiten
-        gelten werktags (Montag bis Freitag, 9 bis 18 Uhr, ausgenommen gesetzliche Feiertage) und bezeichnen den Beginn
-        der Bearbeitung, nicht die Lösungszeit. An individuell entwickelter Software erhält der Kunde nach vollständiger
-        Bezahlung die im Angebot vereinbarten Nutzungsrechte einschließlich Quellcode.
-      </p>
-      <Hint block label="Leistungsbeschreibungen & Fair-Use-Regel" where="src/pages/agb.astro → § 2a">
-        Für IT-Betreuung („Helpdesk Fair Use“), Nextcloud-Hosting (Speicher, Verfügbarkeit) und Software-Pflege je eine
-        kurze Leistungsbeschreibung als Anlage zum Angebot erstellen und anwaltlich prüfen lassen.
-      </Hint>
-
-      <h2>§ 3 Mitwirkung des Kunden</h2>
-      <p>
-        Der Kunde stellt die benötigten Inhalte (Texte, Bilder, Logo) rechtzeitig bereit und stellt sicher, dass er
-        über die erforderlichen Nutzungsrechte verfügt. Die Frist „Live in 14 Tagen“ beginnt mit Eingang aller
-        vollständigen Inhalte.
-      </p>
-      <Hint block label="Genaue Garantie-Bedingungen" where="src/pages/agb.astro → § 3">
-        Was passiert, wenn die 14 Tage oder die PageSpeed-Garantie nicht eingehalten werden (z. B. Gutschrift eines
-        Monatsbeitrags)? Das sollte hier klar geregelt werden.
-      </Hint>
-
-      <h2>§ 4 Vergütung und Zahlung</h2>
-      <p>
-        Es gelten die Preise des gewählten Tarifs bzw. Angebots. Alle Preise verstehen sich netto zuzüglich der gesetzlichen
-        Umsatzsteuer. Die Einrichtungsgebühr ist nach Vertragsschluss fällig, die Monatsbeiträge jeweils im Voraus
-        zum Monatsersten. Bei jährlicher Vorauszahlung entfällt die Einrichtungsgebühr.
+        (3) Die Vorschau vor Vertragsschluss (zum Beispiel ein Entwurf der Startseite oder ein erster Software-Prototyp)
+        ist kostenlos und unverbindlich. Kommt kein Vertrag zustande, entstehen dem Kunden keine Kosten. Alle Rechte an
+        der Vorschau bleiben dann bei {K}; der Kunde darf sie nicht selbst oder durch Dritte verwenden.
       </p>
 
-      <h2>§ 5 Laufzeit und Kündigung</h2>
+      <h2>§ 3 Leistungen im Website-Abo</h2>
       <p>
-        Die Mindestlaufzeit von Abonnements beträgt 24 Monate ab Livegang der Website bzw. ab Bereitstellung der
-        Leistung, soweit im Angebot nichts anderes vereinbart ist (z. B. monatlich kündbares Markt-Monitoring). Danach verlängert sich der Vertrag auf
-        unbestimmte Zeit und kann mit einer Frist von einem Monat zum Monatsende gekündigt werden. Die Kündigung bedarf
-        der Textform (z. B. E-Mail). Das Recht zur außerordentlichen Kündigung bleibt unberührt.
+        (1) Der Leistungsumfang ergibt sich aus dem gewählten Paket ({pakete}) nach der Leistungsbeschreibung, die bei
+        Vertragsschluss auf der Website bzw. im Angebot gilt. Dazu gehören insbesondere: Gestaltung und Programmierung
+        einer Website mit bis zu {SEITEN_MAX} Seiten, Hosting auf Servern in Deutschland, SSL-Zertifikat, die
+        Verwaltung einer Domain, E-Mail-Postfächer im vereinbarten Umfang, technische Wartung, Sicherheitsupdates und
+        regelmäßige Datensicherungen.
+      </p>
+      <p>
+        (2) Änderungen per Nachricht sind im fairen Rahmen im Monatspreis enthalten. Dazu zählen kleinere Anpassungen
+        an bestehenden Seiten, zum Beispiel Texte, Bilder, Öffnungszeiten, Kontaktdaten oder einzelne Abschnitte. Nicht
+        dazu zählen eine Neugestaltung der Website, neue Funktionen, zusätzliche Seiten über {SEITEN_MAX} Seiten hinaus
+        oder Änderungen, die zusammen mehr als etwa zwei Arbeitsstunden im Monat erfordern. Solche Leistungen bietet {K}
+        vorher gesondert an; sie werden nur berechnet, wenn der Kunde sie in Textform beauftragt.
+      </p>
+      <p>
+        (3) Maßnahmen zur Suchmaschinen-Optimierung und zur Aufbereitung für KI-Assistenten erbringt {K} nach bestem
+        Wissen und nach dem aktuellen Stand der Technik. Ein bestimmtes Ranking bei Google oder anderen Suchmaschinen,
+        eine Nennung in Antworten von KI-Assistenten oder eine bestimmte Zahl an Besuchern oder Anfragen schuldet {K}
+        nicht, weil diese von Dritten abhängen.
+      </p>
+      <p>
+        (4) Fotos, Fotoshootings, ein Online-Shop, Druckkosten sowie die einmaligen Leistungen nach § 5 sind nicht im
+        Monatspreis enthalten.
       </p>
 
-      <h2>§ 6 Rechte an Website und Domain</h2>
+      <h2>§ 4 Individuelle Software</h2>
       <p>
-        Die Domain wird auf den Namen des Kunden registriert und steht in seinem Eigentum. Während der Vertragslaufzeit
-        erhält der Kunde ein einfaches Nutzungsrecht an der Website. Nach Ablauf der Mindestlaufzeit kann der Kunde die
-        Website einschließlich Quellcode gegen eine Übernahmegebühr erwerben.
+        (1) Beim Paket „{KOMPLETTPAKET.name}“ entwickelt {K} eine Web-App nach den Abläufen des Kunden und betreibt,
+        wartet und entwickelt sie im Monatspreis weiter. Welche Funktionen zum Start gehören, legen die Parteien im Angebot
+        bzw. in einer kurzen Leistungsbeschreibung fest. Darüber hinausgehende Funktionen werden nach Absprache in
+        Textform zusätzlich vereinbart.
       </p>
-      <Hint block label="Höhe der Übernahmegebühr" where="src/pages/agb.astro → § 6 und FAQ in src/config/site.ts">
-        Auf der Website steht „faire Übernahmegebühr“. Einen konkreten Betrag oder eine Formel festlegen, z. B. „drei
-        Monatsbeiträge“.
-      </Hint>
+      <p>
+        (2) Der Daten-Umzug umfasst die Übernahme der bestehenden Daten des Kunden aus gängigen Formaten (zum Beispiel
+        CSV, Excel oder vorhandene Exportfunktionen) im vereinbarten Umfang. Der Kunde stellt die Daten bereit und bleibt
+        für deren Richtigkeit verantwortlich.
+      </p>
+      <p>
+        (3) Anbindungen an Programme Dritter (zum Beispiel Buchhaltungs- oder Kalendersoftware) setzt {K} um, soweit
+        der jeweilige Anbieter eine geeignete Schnittstelle bereitstellt. Für Änderungen oder Einstellungen solcher
+        Schnittstellen durch Dritte ist {K} nicht verantwortlich; notwendige Anpassungen werden im fairen Rahmen
+        übernommen.
+      </p>
 
-      <h2>§ 7 Verfügbarkeit und Haftung</h2>
+      <h2>§ 5 Einmalige Leistungen</h2>
       <p>
-        Waybuild bemüht sich um eine möglichst hohe Verfügbarkeit der Website. Wartungsarbeiten werden nach
-        Möglichkeit außerhalb der Geschäftszeiten durchgeführt. Waybuild haftet unbeschränkt bei Vorsatz und grober
-        Fahrlässigkeit. Bei leichter Fahrlässigkeit haftet Waybuild nur bei Verletzung wesentlicher Vertragspflichten
-        und begrenzt auf den vertragstypischen, vorhersehbaren Schaden.
+        (1) Einmalig dazubuchbare Leistungen ({EINMALIG_DAZU.liste.map((e) => e.name).join(', ')}) werden zum
+        angegebenen Festpreis erbracht. Beim Logo sind drei Entwürfe und zwei Korrekturrunden enthalten; weitere Runden
+        werden nach Absprache gesondert berechnet. Der Druck ist nicht enthalten.
       </p>
-      <Hint block label="Zugesicherte Verfügbarkeit (z. B. 99,5 %)" where="src/pages/agb.astro → § 7">
-        Abhängig vom gewählten Hosting-Anbieter festlegen.
-      </Hint>
+      <p>
+        (2) Der Kunde nimmt das fertige Ergebnis ab. Die Abnahme darf nur wegen wesentlicher Mängel verweigert werden.
+        Meldet sich der Kunde innerhalb von 14 Tagen nach Übergabe nicht, gilt das Ergebnis als abgenommen, sofern {K}
+        bei der Übergabe auf diese Folge hingewiesen hat.
+      </p>
+      <p>
+        (3) Mit vollständiger Bezahlung erhält der Kunde am Logo das ausschließliche, zeitlich und räumlich unbeschränkte
+        Nutzungsrecht, an den übrigen einmaligen Leistungen das einfache, zeitlich und räumlich unbeschränkte
+        Nutzungsrecht für eigene Zwecke.
+      </p>
 
-      <h2>§ 8 Datenschutz</h2>
+      <h2>§ 6 Mitwirkung des Kunden, Inhalte und Rechtstexte</h2>
       <p>
-        Soweit Waybuild im Auftrag des Kunden personenbezogene Daten verarbeitet (z. B. E-Mail-Postfächer,
-        Kontaktformulare), schließen die Parteien einen Vertrag zur Auftragsverarbeitung nach Art. 28 DSGVO.
+        (1) Der Kunde stellt die benötigten Inhalte (zum Beispiel Texte, Bilder, Logo, Zugangsdaten zu einer bestehenden
+        Domain) rechtzeitig bereit. Angegebene Zeiten, etwa „in der Regel 14 Tage bis zum Livegang“, beginnen erst, wenn
+        alle Inhalte vollständig vorliegen.
       </p>
-      <Hint block label="AV-Vertrag (Auftragsverarbeitung) als Vorlage" where="Eigenes Dokument – vor dem ersten Kunden erstellen" />
+      <p>
+        (2) Der Kunde ist für die von ihm gelieferten Inhalte verantwortlich und sichert zu, dass er die nötigen Rechte
+        daran hat und dass sie keine Rechte Dritter verletzen. Er stellt {K} von Ansprüchen Dritter frei, die auf
+        solchen Inhalten beruhen, einschließlich angemessener Kosten der Rechtsverteidigung.
+      </p>
+      <p>
+        (3) Impressum und Datenschutzerklärung bindet {K} technisch in die Website ein. Für deren Inhalt und
+        Vollständigkeit ist der Kunde verantwortlich. {K} erbringt keine Rechts- oder Steuerberatung.
+      </p>
 
-      <h2>§ 9 Schlussbestimmungen</h2>
+      <h2>§ 7 Erreichbarkeit und Bearbeitungszeiten</h2>
       <p>
-        Es gilt das Recht der Bundesrepublik Deutschland. Gerichtsstand ist, soweit zulässig, der Sitz von Waybuild.
-        Sollten einzelne Bestimmungen unwirksam sein, bleibt die Wirksamkeit der übrigen Bestimmungen unberührt.
+        Servicezeiten sind {HOURS}, ausgenommen gesetzliche Feiertage in Schleswig-Holstein. Zeitangaben auf der
+        Website mit dem Zusatz „in der Regel“ (zum Beispiel für kleine Änderungen, Antworten, die Vorschau oder den ersten
+        Prototyp) beschreiben den üblichen Ablauf und sind keine verbindlich zugesicherten Fristen. Verbindliche Termine
+        gelten nur, wenn sie in Textform ausdrücklich vereinbart sind.
       </p>
-      <p class="stand">Stand: Oktober 2026</p>
+
+      <h2>§ 8 Vergütung und Zahlung</h2>
+      <p>
+        (1) Es gelten die Preise bei Vertragsschluss. Alle Preise verstehen sich netto zuzüglich der gesetzlichen
+        Umsatzsteuer. Eine Einrichtungsgebühr fällt nicht an.
+      </p>
+      <p>
+        (2) Der Monatspreis ist ab dem Livegang der Website bzw. ab Bereitstellung der Software jeweils monatlich im
+        Voraus zum Monatsersten fällig; für angebrochene Monate wird anteilig abgerechnet. Einmalige Leistungen sind nach
+        Abnahme fällig. Rechnungen sind innerhalb von 14 Tagen ohne Abzug zu zahlen.
+      </p>
+      <p>
+        (3) Gerät der Kunde mit einem Betrag von mindestens zwei Monatspreisen in Verzug, darf {K} nach vorheriger
+        Ankündigung in Textform mit einer Frist von 14 Tagen die Leistungen bis zur Zahlung zurückhalten. Die Pflicht
+        zur Zahlung des Monatspreises bleibt bestehen.
+      </p>
+
+      <h2>§ 9 Laufzeit und Kündigung</h2>
+      <p>
+        (1) Die Mindestlaufzeit beträgt {LAUFZEIT_MONATE} Monate ab dem Livegang der Website bzw. ab Bereitstellung der
+        Software.
+      </p>
+      <p>
+        (2) Der Vertrag verlängert sich nach Ablauf der Mindestlaufzeit jeweils um {VERLAENGERUNG_MONATE} Monate, wenn er
+        nicht von einer Partei mit einer Frist von {KUENDIGUNGSFRIST_MONATE} Monaten zum Ende der Mindestlaufzeit bzw.
+        zum Ende des jeweiligen Verlängerungszeitraums gekündigt wird. Der Monatspreis bleibt in der Verlängerung
+        unverändert.
+      </p>
+      <p>
+        (3) Die Kündigung bedarf der Textform (zum Beispiel E-Mail an {company.email}). {K} bestätigt den Eingang der
+        Kündigung und das Vertragsende in Textform.
+      </p>
+      <p>
+        (4) Ein Wechsel in ein größeres Paket ist jederzeit zum nächsten Monatsersten möglich; die laufende Laufzeit
+        ändert sich dadurch nicht. Das Recht beider Parteien zur außerordentlichen Kündigung aus wichtigem Grund bleibt
+        unberührt.
+      </p>
+
+      <h2>§ 10 Rechte, Domain und Vertragsende</h2>
+      <p>
+        (1) Die Domain wird auf den Namen des Kunden registriert bzw. bleibt auf seinen Namen registriert. Bei
+        Vertragsende gibt {K} die Domain frei und stellt dem Kunden die für einen Umzug nötigen Daten (zum Beispiel den
+        Auth-Code) bereit.
+      </p>
+      <p>
+        (2) Während der Vertragslaufzeit erhält der Kunde ein einfaches, nicht übertragbares Recht, die Website bzw. die
+        Software für seine Zwecke zu nutzen. Die Rechte am Programmcode, am Design-System und an den Vorlagen von {K}
+        bleiben bei {K}. Eine Übernahme des Programmcodes nach Vertragsende kann gegen gesonderte Vergütung vereinbart
+        werden.
+      </p>
+      <p>
+        (3) Die Inhalte des Kunden (Texte, Bilder, Logo, Daten aus der Software und E-Mails) gehören dem Kunden. Bei
+        Vertragsende stellt {K} sie auf Wunsch in einem gängigen Format bereit und löscht sie danach, soweit keine
+        gesetzliche Aufbewahrungspflicht besteht. Der Kunde sollte E-Mails und Daten rechtzeitig vor Vertragsende
+        sichern.
+      </p>
+
+      <h2>§ 11 Verfügbarkeit</h2>
+      <p>
+        {K} betreibt die Website und die Software bei einem Hoster in Deutschland und bemüht sich um eine möglichst
+        hohe Verfügbarkeit. Ausgenommen sind angekündigte Wartungsarbeiten, die nach Möglichkeit außerhalb der
+        Servicezeiten stattfinden, sowie Störungen, die {K} nicht zu vertreten hat (zum Beispiel Ausfälle des
+        Internets, Angriffe Dritter oder höhere Gewalt).
+      </p>
+
+      <h2>§ 12 Haftung</h2>
+      <p>
+        (1) {K} haftet unbeschränkt bei Vorsatz und grober Fahrlässigkeit, bei Verletzung des Lebens, des Körpers oder
+        der Gesundheit, bei ausdrücklich übernommenen Garantien sowie nach dem Produkthaftungsgesetz.
+      </p>
+      <p>
+        (2) Bei leichter Fahrlässigkeit haftet {K} nur bei Verletzung einer wesentlichen Vertragspflicht (einer Pflicht,
+        deren Erfüllung die ordnungsgemäße Durchführung des Vertrags erst ermöglicht und auf deren Einhaltung der Kunde
+        regelmäßig vertrauen darf), begrenzt auf den vertragstypischen, vorhersehbaren Schaden.
+      </p>
+      <p>
+        (3) Für den Verlust von Daten haftet {K} nur in Höhe des Aufwands, der bei ordnungsgemäßer Datensicherung zur
+        Wiederherstellung nötig gewesen wäre.
+      </p>
+
+      <h2>§ 13 Datenschutz und Auftragsverarbeitung</h2>
+      <p>
+        Soweit {K} im Auftrag des Kunden personenbezogene Daten verarbeitet (zum Beispiel in E-Mail-Postfächern,
+        Kontaktformularen oder der Software), schließen die Parteien einen Vertrag zur Auftragsverarbeitung nach
+        Art. 28 DSGVO. Der Kunde ist damit einverstanden, dass {K} dafür sorgfältig ausgewählte Unterauftragnehmer mit
+        Sitz in der EU einsetzt, insbesondere den Hoster; die aktuelle Liste ist Teil des Vertrags zur
+        Auftragsverarbeitung.
+      </p>
+
+      <h2>§ 14 Nennung als Referenz</h2>
+      <p>
+        {K} nennt den Kunden, sein Logo oder Bilder seiner Website nur dann als Referenz, wenn der Kunde vorher in
+        Textform zugestimmt hat. Die Zustimmung kann jederzeit für die Zukunft widerrufen werden.
+      </p>
+
+      <h2>§ 15 Schlussbestimmungen</h2>
+      <p>
+        (1) Es gilt das Recht der Bundesrepublik Deutschland unter Ausschluss des UN-Kaufrechts.
+      </p>
+      <p>
+        (2) Ausschließlicher Gerichtsstand für alle Streitigkeiten aus diesem Vertrag ist der Sitz von {K}, sofern der
+        Kunde Kaufmann, eine juristische Person des öffentlichen Rechts oder ein öffentlich-rechtliches Sondervermögen ist.
+      </p>
+      <p>
+        (3) Änderungen und Ergänzungen des Vertrags bedürfen der Textform. Sollten einzelne Bestimmungen unwirksam sein,
+        bleibt die Wirksamkeit der übrigen Bestimmungen unberührt.
+      </p>
+      <p class="stand">Stand: 30. November 2026</p>
     </div>
   </section>
 </BaseLayout>
 
 <style>
-  .stand { color: var(--ink-soft); font-size: 0.9rem; margin-top: 2em; }
+  .stand { color: var(--ink-soft); font-size: var(--fs-small); margin-top: 2em; }
 </style>

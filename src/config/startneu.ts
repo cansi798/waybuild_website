@@ -93,7 +93,7 @@ export const ANGEBOT = {
   lead: 'Einrichtung, Technik und Betreuung sind im Monatspreis enthalten. Keine Einrichtungsgebühr. So bleiben Ihre Kosten planbar.',
   appTitel: 'Die Web-App dazu', // Web-App einheitlich (Jamil #5928–#5939; #6038, Audit K2)
   sicherheit: [
-    { icon: 'euro', titel: 'Keine Einrichtungsgebühr', text: 'Keine versteckten Einrichtungsgebühren für den Start.' }, // Wortlaut Jamil #6400 (vorher mit Google-Profil)
+    { icon: 'euro', titel: 'Keine Einrichtungsgebühr', text: 'Sie zahlen nur den festen Monatspreis.' }, // Jamil #6400; ohne „versteckt“ (UWG, 30.11.2026)
     { icon: 'chat', titel: 'Erstgespräch kostenlos', text: 'Rund 20 Minuten, unverbindlich. Wir empfehlen das passende Paket.' }, // Jamil #6055 Fr. 15
     { icon: 'server', titel: 'Hosting in Deutschland', text: 'Mit SSL, Domain, Updates und Backups im Monatspreis.' },
     { icon: 'doc', titel: 'Verbindlich erst mit Vertrag', text: 'Kein Online-Kauf: Sie bekommen Vertrag und Auftragsbestätigung per E-Mail.' },

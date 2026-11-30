@@ -22,7 +22,7 @@ import { leistungenNach } from '../config/leistungen';
 import { serviceSchema } from '../lib/schema';
 import { href } from '../lib/paths';
 import {
-  ABO_PAKETE, KOMPLETTPAKET, euro, jahresPreis, jahresBrutto, aboPreisAb, komplettPreis, vergleichsZeilen, LAUFZEIT_MONATE, B2B_HINWEIS,
+  ABO_PAKETE, KOMPLETTPAKET, euro, jahresPreis, jahresBrutto, aboPreisAb, komplettPreis, vergleichsZeilen, LAUFZEIT_MONATE, LAUFZEIT_SATZ, B2B_HINWEIS,
   AUF_ANFRAGE, NICHT_ENTHALTEN, NICHT_ANGEBOTEN, RECHT, SEITEN_MAX,
 } from '../config/pakete-abo';
 import { START_ABLAUF_KURZ } from '../config/start-ablauf';
@@ -37,7 +37,7 @@ const GLEICH: { t: string; w: string | true }[] = [
   { t: 'Einrichtung', w: '0 €' },
   { t: 'Mobilfreundlich für Handy, Tablet und PC', w: true },
   { t: 'Texte mit Ihnen erarbeitet', w: true },
-  { t: 'Impressum und Datenschutzerklärung nach aktuellem Stand', w: true },
+  { t: 'Technische Einbindung von Impressum und Datenschutzerklärung', w: true }, // RDG-Check 30.11.2026
   { t: 'Hosting in Deutschland, SSL, Updates, Sicherungen', w: true },
   { t: 'Änderungen per Nachricht, im fairen Rahmen', w: true },
 ];
@@ -90,7 +90,7 @@ const komplettText = `Dazu: ${KOMPLETTPAKET.name} ${komplettPreis()} im Monat, k
           </tbody>
         </table>
       </div>
-      <p class="sn-fein sn-fein--mitte">{LAUFZEIT_MONATE} Monate Mindestlaufzeit. Danach ist das Abo monatlich kündbar, mit einem Monat Frist zum Monatsende. {B2B_HINWEIS}</p>
+      <p class="sn-fein sn-fein--mitte">{LAUFZEIT_SATZ} {B2B_HINWEIS}</p>
     </div>
   </section>
 
