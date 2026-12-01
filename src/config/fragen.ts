@@ -17,7 +17,9 @@ export const FRAGEN_TITEL = 'Häufige Fragen';
 const THEMEN: { id: string; titel: string; fragen: string[] }[] = [
   { id: 'pakete', titel: 'Pakete und Preise', fragen: [
     'Was kostet eine Website bei webgold?',
+    'Für wen ist das Angebot von webgold?', // SEO/AEO 30.11.2026
     'Was ist der Unterschied zwischen den Paketen?',
+    'Was ist der Unterschied zwischen Website-Abo und Website-Kauf?', // SEO/AEO 30.11.2026
     'Gibt es Einrichtungskosten?',
     'Was kostet ein Paket im Jahr?',
     'Was kann ich einmalig dazubuchen?',
@@ -27,6 +29,7 @@ const THEMEN: { id: string; titel: string; fragen: string[] }[] = [
     'Kann ich die Web-App ohne Website buchen?', // Jamil #6038, Audit F3
   ] },
   { id: 'ablauf', titel: 'Ablauf', fragen: [
+    'Wie läuft die Zusammenarbeit ab?', // SEO/AEO 30.11.2026
     'Wie schnell ist meine Website online?',
     'Welche Rolle spielt KI?',
     'Wie viele Seiten bekommt meine Website?',
@@ -34,8 +37,9 @@ const THEMEN: { id: string; titel: string; fragen: string[] }[] = [
   { id: 'technik', titel: 'Technik und Betreuung', fragen: [
     'Was ist im Website-Abo enthalten?', // Jamil #6055 Fr. 21
     'Kann ich meine bestehende Domain mitnehmen?',
+    'Gehört mir die Domain?', // SEO/AEO 30.11.2026 (AGB § 10)
     'Ich habe schon eine Website. Was passiert damit?', // Jamil #6038, Audit F3
-    'Bietet webgold auch Software, Cloud und IT an?',
+    'Bietet webgold auch Software und IT an?',
   ] },
   // Jamil #5933 (14.11.2026): Fragen, die Ängste nehmen (Antworten in site.ts → faqs)
   { id: 'sorgen', titel: 'Sorgen und Sicherheit', fragen: [

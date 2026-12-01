@@ -19,7 +19,8 @@ export const VERGLEICH_START = {
     { punkt: 'Website online bringen', werte: [{ s: 'ja' }, { s: 'ja' }, { s: 'ja' }] },
     { punkt: 'Inhalte werden für Sie gepflegt, per Nachricht', werte: [{ s: 'nein' }, { s: 'teils' }, { s: 'ja' }] }, // vorher „Neue Inhalte selbst pflegen“ (ja/teils/ja)
     { punkt: 'Individuelle Prozesse digitalisieren', werte: [{ s: 'nein' }, { s: 'teils' }, { s: 'ja' }] },
-    { punkt: 'Kundenanfragen zentral verwalten', werte: [{ s: 'nein' }, { s: 'teils' }, { s: 'ja' }] },
+    // Abmahn-Check Teil B 30.11.2026 (UWG § 6 Abs. 2 Nr. 2, nachprüfbar): viele Baukästen haben ein Formular-Postfach → „Eingeschränkt“ statt „Nein“
+    { punkt: 'Kundenanfragen zentral verwalten', werte: [{ s: 'teils' }, { s: 'teils' }, { s: 'ja' }] },
     { punkt: 'Mit Ihrem Unternehmen mitwachsen', werte: [{ s: 'teils' }, { s: 'teils' }, { s: 'ja' }] },
     { punkt: 'Fester Ansprechpartner', werte: [{ s: 'teils' }, { s: 'teils' }, { s: 'ja' }] }, // Baukasten vorher „nein“ (meist Support-Team)
     { punkt: 'Planbare monatliche Kosten', werte: [{ s: 'ja' }, { s: 'teils' }, { s: 'ja' }] }, // Agentur vorher „nein“ (meist Projektpreis, Wartung extra)

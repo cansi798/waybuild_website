@@ -11,6 +11,9 @@
   # Ordner-URLs immer mit abschließendem Slash (passt zu den Canonicals)
   RewriteCond %{REQUEST_FILENAME} -d
   RewriteRule ^(.*[^/])$ /$1/ [L,R=301]
+
+  # Versteckte Dateien (z. B. Status-Dateien von Upload-Werkzeugen) sperren, außer /.well-known/ (OWASP A01)
+  RewriteRule "(^|/)\.(?!well-known/)" - [F]
 </IfModule>
 
 ErrorDocument 404 /404.html
@@ -22,8 +25,9 @@ Options -Indexes
   Header always set X-Frame-Options "SAMEORIGIN"
   Header always set Referrer-Policy "strict-origin-when-cross-origin"
   Header always set Permissions-Policy "camera=(), microphone=(), geolocation=()"
-  # Erst aktivieren, wenn HTTPS dauerhaft sicher läuft:
-  # Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains"
+  # HTTPS ist aktiv (SSL seit 30.11.2026): Browser merken sich, nur noch HTTPS zu nutzen (OWASP A04).
+  # Ohne includeSubDomains, solange nicht alle Subdomains HTTPS haben.
+  Header always set Strict-Transport-Security "max-age=31536000"
 </IfModule>
 
 # ---- Caching: Dateien mit Hash im Namen (/_astro/) dürfen ewig gecacht werden -----
@@ -56,3 +60,44 @@ Options -Indexes
 AddType application/manifest+json .webmanifest
 AddType font/woff2 .woff2
 AddType image/avif .avif
+
+# ==== Markdown-Wissensfläche (SEO/AEO/GEO, 30.11.2026) – Block Anfang ===========================================
+# Erzeugt von scripts/markdown-export.mjs: <seite>/index.md (Markdown-Fassung jeder indexierbaren Seite), /sitemap.md,
+# /themen/*.md. Auslieferung als UTF-8-Markdown; Seiten-Spiegel (…/index.md) bekommen einen HTTP-Link-Header auf die
+# kanonische HTML-Seite (kein noindex). Content-Negotiation: nur wer ausdrücklich "Accept: text/markdown" schickt, bekommt
+# auf eine Seiten-URL (…/) die index.md; Browser schicken das nie und sehen keinen Unterschied.
+# Rückbau: diesen Block bis "Block Ende" löschen.
+AddType text/markdown .md
+AddCharset utf-8 .md .txt
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  # Ordner-URLs (Seiten) merken: Antwort trägt "Vary: Accept" (HTML und Markdown unter derselben URL)
+  RewriteRule ^(.*/)?$ - [E=MD_VARY:1]
+  # Accept: text/markdown + Ordner + index.md vorhanden → intern die index.md ausliefern
+  RewriteCond %{HTTP_ACCEPT} text/markdown [NC]
+  RewriteCond %{REQUEST_FILENAME} -d
+  RewriteCond %{REQUEST_FILENAME}/index.md -f
+  RewriteRule ^(.*/)?$ /$1index.md [L]
+  # Kanonische HTML-URL eines Seiten-Spiegels aus dem Pfad: /preise/index.md → /preise/, /index.md → /
+  RewriteRule ^(.*/)?index\.md$ - [E=MD_CANONICAL:/$1]
+</IfModule>
+
+<IfModule mod_headers.c>
+  Header set Link "<https://webgold.io%{MD_CANONICAL}e>; rel=\"canonical\"" env=MD_CANONICAL
+  Header merge Vary "Accept" env=MD_VARY
+  Header merge Vary "Accept" env=REDIRECT_MD_VARY
+  <FilesMatch "\.md$">
+    Header set Cache-Control "public, max-age=0, must-revalidate"
+  </FilesMatch>
+</IfModule>
+
+<IfModule mod_brotli.c>
+  AddOutputFilterByType BROTLI_COMPRESS text/markdown
+</IfModule>
+<IfModule !mod_brotli.c>
+  <IfModule mod_deflate.c>
+    AddOutputFilterByType DEFLATE text/markdown
+  </IfModule>
+</IfModule>
+# ==== Markdown-Wissensfläche – Block Ende =========================================================================

@@ -13,30 +13,20 @@
 
 .sb-bereich { scroll-margin-top: calc(var(--header-h) + 8px); }
 
-/* Drei Fakten als Symbol-Chips (KISS-Runde 2) */
-.sb-fakten { list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 10px; }
-.sb-fakten li { min-width: 0; display: inline-flex; align-items: center; gap: 10px; padding: 6px 14px 6px 6px; border-radius: 999px; background: var(--paper);
-  box-shadow: inset 0 0 0 1px #EFE4C4; font-size: 0.92rem; font-weight: 600; line-height: 1.35; color: #111827; overflow-wrap: break-word; }
-.sb-fakten__ico { display: grid; place-items: center; flex: none; width: 32px; height: 32px; border-radius: 50%; color: #111827;
-  background: linear-gradient(135deg, #FFF6D6, #FBF6E6); box-shadow: inset 0 0 0 1px #D4AF37; }
-@media (max-width: 559px) { .sb-fakten li { border-radius: 18px; } }
+/* Drei Fakten als gleich breite Kacheln (kacheln.css; 30.11.2026 statt Pillen mit wechselnder Breite) */
+.sb-fakten { margin-top: 4px; }
+@media (min-width: 640px) { .sb-fakten { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 
-/* Projektkarten */
-.sb-projekte { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(20px, 3vw, 32px); }
-.sb-projekt { position: relative; min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(20px, 3vw, 28px); align-items: center;
-  padding: clamp(14px, 2vw, 20px); border-radius: 32px; background: var(--paper); box-shadow: 0 30px 60px -36px rgb(140 109 18 / 28%); }
-/* Karten: var(--paper) = Gegenfarbe des Abschnitts (global.css) */
+/* Projektkarten: .karte (kacheln.css) mit Bild + Text nebeneinander, am PC abwechselnd gespiegelt */
+.sb-projekt { display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(20px, 3vw, 28px); align-items: center; }
 @media (min-width: 1000px) {
   .sb-projekt { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: clamp(32px, 4vw, 56px); }
   .sb-projekt--gespiegelt { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
   .sb-projekt--gespiegelt .sb-projekt__bild { order: 2; }
-  .sb-projekt__text { padding-block: 12px; }
-  .sb-projekt:not(.sb-projekt--gespiegelt) .sb-projekt__text { padding-right: 20px; }
-  .sb-projekt--gespiegelt .sb-projekt__text { padding-left: 20px; }
 }
 
-.sb-projekt__bild { min-width: 0; overflow: hidden; border-radius: 20px; background: var(--white);
-  box-shadow: 0 1px 2px rgb(17 24 39 / 6%), 0 18px 40px -26px rgb(17 24 39 / 42%); }
+/* Bildschirmfoto im Browserrahmen innerhalb der Karte: kleinerer Innenradius, Rand aus dem Kachel-System */
+.sb-projekt__bild { min-width: 0; overflow: hidden; border-radius: 12px; background: var(--white); border: var(--k-rand); }
 .sb-projekt__leiste { display: flex; gap: 6px; align-items: center; height: 26px; padding-inline: 14px; background: var(--sn-sand); }
 .sb-projekt__leiste i { width: 8px; height: 8px; border-radius: 50%; background: #cdc6ba; }
 .sb-projekt__bild picture, .sb-projekt__img { display: block; width: 100%; height: auto; }
@@ -44,17 +34,16 @@
 .sb-projekt__leer { display: grid; place-items: center; aspect-ratio: 16 / 10; padding: 24px; background: var(--sn-hauch);
   font-family: var(--font-head); font-weight: 650; color: #111827; text-align: center; overflow-wrap: break-word; }
 
-.sb-projekt__text { min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; align-content: start; padding: 0 clamp(6px, 1.4vw, 12px) clamp(8px, 1.4vw, 12px); }
+.sb-projekt__text { min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; align-content: start; }
 .sb-projekt__kopf { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
-.sb-projekt__branche { min-width: 0; font-size: 0.95rem; color: var(--ink-soft); overflow-wrap: break-word; }
-.sb-projekt__name { font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2.1rem); overflow-wrap: break-word; }
-.sb-status { padding: 2px 10px; border-radius: 8px; font-size: 0.8rem; font-weight: 600; }
+.sb-projekt__branche { min-width: 0; font-size: var(--fs-small); color: var(--ink-soft); overflow-wrap: break-word; }
+.sb-status { padding: 2px 10px; border-radius: 8px; font-size: var(--fs-small); font-weight: 600; }
 .sb-status--online { background: var(--sn-tinte); color: #111827; }
 .sb-status--vorschau { background: var(--white); color: var(--ink); box-shadow: inset 0 0 0 1px var(--sn-linie); }
 
 .sb-fakten-dl { margin: 4px 0 0; display: grid; grid-template-columns: minmax(0, 1fr); }
 .sb-fakten-dl > div { min-width: 0; display: grid; gap: 2px; padding: 12px 0; border-top: 1px solid var(--sn-linie); }
-.sb-fakten-dl dt { font-size: 0.82rem; font-weight: 600; letter-spacing: 0.02em; color: #111827; }
+.sb-fakten-dl dt { font-size: var(--fs-small); font-weight: 600; letter-spacing: 0.02em; color: #111827; }
 .sb-fakten-dl dd { margin: 0; line-height: 1.65; color: var(--ink-soft); text-wrap: pretty; overflow-wrap: break-word; }
 .sb-ergebnis dd { color: var(--ink); font-weight: 500; }
 .sb-projekt .sn-link { justify-self: start; overflow-wrap: anywhere; }

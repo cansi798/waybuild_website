@@ -22,7 +22,7 @@ const inhalt = E.gesamt.text.replace(/[.\s]+$/, '');
     <span class="ed__ico" aria-hidden="true"><Icon name="layers" size={20} /></span>
     <div class="ed__satz">
       <h3 id={`${id}-h`} class="ed__titel">Neu starten oder neu aufstellen?</h3>
-      <p class="ed__text">{inhalt} für <b>{euro(E.gesamt.preis)}</b> statt {euro(einmalSumme())} (einmalig, netto)</p>
+      <p class="ed__text">{inhalt} für <b>{euro(E.gesamt.preis)}</b> statt einzeln zusammen {euro(einmalSumme())} (einmalig, netto)</p>
     </div>
     <a class="btn ed__btn" href={buchen(E.gesamt.id)}>{BUCHEN.knopf}<span class="sr-only">: {E.gesamt.name}</span></a>
   </div>

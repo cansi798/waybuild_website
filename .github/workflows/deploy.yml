@@ -5,10 +5,9 @@ on:
     branches: [main]
   workflow_dispatch:
 
+# Grundrechte minimal; Pages-Rechte nur im Job „deploy“ (Sicherheitsprüfung OWASP A03, 30.11.2026)
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
   group: pages
@@ -67,7 +66,8 @@ jobs:
           retention-days: 30
       - name: Upload zu ALL-INKL (FTPS)
         if: env.HAS_FTP == 'true'
-        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        # auf den Commit von v4.3.5 festgelegt (ein Tag ist verschiebbar; OWASP A08, 30.11.2026)
+        uses: SamKirkland/FTP-Deploy-Action@8e83cea8672e3fbcbb9fdafff34debf6ae4c5f65 # v4.3.5
         with:
           server: ${{ secrets.FTP_SERVER }}
           username: ${{ secrets.FTP_USERNAME }}
@@ -82,6 +82,9 @@ jobs:
   deploy:
     needs: build
     runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}

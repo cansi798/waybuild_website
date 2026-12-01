@@ -6,7 +6,7 @@
 // Abfolge nur CSS (1 → 2 → 3, dann bleibt der Endzustand stehen), bei prefers-reduced-motion steht alles sofort da (start-6176.css).
 // Start beim Sichtbarwerden + höchstens eine Wiederholung: scripts/start-6182.ts. Keine echten Personen/Fotos, alles neutrale Platzhalter.
 // Gestaltungsziel (nicht auf der Seite): „Plötzlich versteht jeder sofort: Ahhh. Ich muss kein System bedienen.“
-// Knopf-Klasse .jh-knopfe: StickyBar.astro zeigt die Leiste erst, wenn diese Knöpfe aus dem Blick sind (wie früher .v-knopfe).
+// StickyBar.astro zeigt die Leiste erst, wenn der sichtbare Hero-Hauptknopf (.jh-schnell__knopf, sonst .jh-knopfe) aus dem Blick ist.
 // Seit Jamil #6369/#6370 (19.11.2026): statt der drei Beispiele die Animation „Anfrage senden → Dashboard“ (J6Fluss.astro);
 // die Beispiele sind nur ausgeblendet (ALT_ZEIGEN.heroBeispieleAlt = true holt sie zurück). Headline/Subheadline seit #6366.
 import { hl } from '../../lib/hl';
@@ -20,6 +20,8 @@ import { ANLIEGEN } from '../../config/startseite';
 import { href } from '../../lib/paths';
 import { company } from '../../config/site';
 import SchnellFelder from './SchnellFelder.astro';
+import FormStatus from '../formular/FormStatus.astro';
+import '../../styles/formular.css'; // EIN Formular-Design für alle Formulare (30.11.2026)
 import { FORM_ENDPOINT } from '../../lib/formular';
 const endpoint = FORM_ENDPOINT;
 const zeigeSchnell = ALT_ZEIGEN.heroSchnell && !ALT_ZEIGEN.abschlussCtaAlt; // Absende-Skript steckt in J6Start
@@ -41,31 +43,36 @@ const buehne = ALT_ZEIGEN.heroBuehne && !ALT_ZEIGEN.heroAnimation && !ALT_ZEIGEN
       <h1 id="jh-h1" class="jh__titel">{T.titel.split(/(?<=\.)\s+/).map((z, i) => <>{i > 0 && ' '}<span class="jh__satz" set:html={hl(z)} /></>)}</h1>
       {/* 30.11.2026: mit Bühne auf Handys die kurze Subline (unterKurz), sonst die lange; vorher nur {T.unter} */}
       {buehne
-        ? <p class="jh__unter"><span class="jh__unter-lang">{T.unter}</span><span class="jh__unter-kurz">{T.unterKurz}</span></p>
+        ? <p class="jh__unter"><span class="jh__unter-lang">{T.unter}</span><span class="jh__unter-kurz" data-md-ignore>{T.unterKurz}</span></p>
         : <p class="jh__unter">{T.unter}</p>}
       {ALT_ZEIGEN.heroZeile && <p class="jh__zeile">{T.zeile}</p>}{/* Jamil #6417: ausgeblendet */}
-      <div class="jh-knopfe">
-        <a class="btn btn--lg jh-btn" href={kontakt}>{T.knopf}</a>
-      </div>
       {/* Jamil #6927: Schnellstart als schlanke Zeile. Ohne JS: GET zum großen Formular (#start-schnell). Mit JS: Skript in J6Start (data-js7, data-mehr) */}
       {zeigeSchnell && (
-        <form class="jh-schnell" id="hero-schnell" action={`${href('/')}#start-schnell`} method="get" data-js7 data-betreff={JS.schnell.betreff} data-weg="schnell"
+        <form class="jh-schnell fo" id="hero-schnell" action={`${href('/')}#start-schnell`} method="get" data-js7 data-betreff={JS.schnell.betreff} data-weg="schnell"
           data-endpoint={endpoint} data-mailto={company.email} data-thanks={href('/danke/')} novalidate aria-label={HS.formular}>
           {/* Zeile über dem Feld (#7011) und Kleinschrift darunter (#7010) seit Jamil 22.11.2026 entfernt */}
-          <div class="jh-schnell__zeile">
-            <input class="jh-schnell__url" name="website_url" type="text" inputmode="url" autocomplete="url" placeholder={HS.platzhalter} aria-label={HS.label} required data-art="url" />
-            <button class="btn jh-schnell__knopf" type="submit">{HS.knopf}</button>
+          {/* 30.11.2026: einheitliches Formular-Design (.fo, formular.css); Label unsichtbar (Platzhalter zeigt das Beispiel), Fehler unter der Zeile */}
+          <label class="sr-only" for="hs-website-url">{HS.label}</label>
+          <div class="jh-schnell__zeile" data-fo-ort>
+            <input id="hs-website-url" class="jh-schnell__url" name="website_url" type="text" inputmode="url" autocomplete="url" placeholder={HS.platzhalter} required data-art="url" />
+            <button class="fo-knopf jh-schnell__knopf" type="submit">{HS.knopf}</button>
           </div>
           <div class="jh-schnell__mehr" data-mehr hidden>
-            <SchnellFelder />
-            <button class="btn btn--lg js7-btn" type="submit">{JS.schnell.knopf}</button>
-            <p class="js7-status" role="status" aria-live="polite"></p>
+            <SchnellFelder id="hs" />
+            <button class="fo-knopf" type="submit">{JS.schnell.knopf}</button>
+            <FormStatus />
           </div>
         </form>
       )}
       {/* 30.11.2026: Link für alle ohne Website – außerhalb des Formulars (dessen Skript in J6Start bleibt unberührt); der Anker
           öffnet im Abschluss den Modus „Ich habe noch keine Website“ */}
       {zeigeSchnell && <p class="jh-ohne"><a href={HS.ohneWebsiteAnker}>{HS.ohneWebsite}</a></p>}
+      {/* UI-Befund 3 (30.11.2026): EINE Hauptaktion – die Vorschau ist der einzige goldene Knopf; „Kostenlose Beratung“ ist sekundär
+          (Umriss, Goldrand, hero-buehne.css) und steht nach der Vorschau-Zeile. Vorher goldener btn--lg über dem Eingabefeld.
+          Ohne Schnellstart-Zeile bleibt er der Hauptknopf (gold). */}
+      <div class="jh-knopfe">
+        <a class={zeigeSchnell ? 'btn jh-btn jh-btn--rand' : 'btn btn--lg jh-btn'} href={kontakt}>{T.knopf}</a>
+      </div>
       {/* Preiszeile (Jamil #6396): Preise in config/start-6176.ts → HERO_PREISE */}
       <p class="jh__preise">{T.preiszeile.map((t, i) => <>{i > 0 && <span class="jh__preise-punkt" aria-hidden="true"> · </span>}<span>{t}</span></>)}</p>
     </div>

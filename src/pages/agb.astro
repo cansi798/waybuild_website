@@ -1,7 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Hint from '../components/Hint.astro';
-import { company, HOURS } from '../config/site';
+import { company } from '../config/site';
 import { ABO_PAKETE, KOMPLETTPAKET, EINMALIG_DAZU, euro, LAUFZEIT_MONATE, VERLAENGERUNG_MONATE, KUENDIGUNGSFRIST_MONATE, SEITEN_MAX } from '../config/pakete-abo';
 // AGB für das Website-Abo (nur B2B), neu gefasst am 30.11.2026 passend zum Angebot auf der Website:
 // Pakete aus config/pakete-abo.ts, 24 Monate Mindestlaufzeit, danach Verlängerung um je 12 Monate, Kündigungsfrist 3 Monate.
@@ -132,7 +132,9 @@ const pakete = ABO_PAKETE.map((p) => `„${p.name}“`).join(' und ');
 
       <h2>§ 7 Erreichbarkeit und Bearbeitungszeiten</h2>
       <p>
-        Servicezeiten sind {HOURS}, ausgenommen gesetzliche Feiertage in Schleswig-Holstein. Zeitangaben auf der
+        Nachrichten über die Website, per E-Mail oder WhatsApp nimmt {K} jederzeit entgegen. Bearbeitet werden sie an
+        Arbeitstagen (Montag bis Freitag), ausgenommen gesetzliche Feiertage in Schleswig-Holstein; eine Bearbeitung
+        außerhalb dieser Tage oder eine sofortige Reaktion schuldet {K} nicht. Zeitangaben auf der
         Website mit dem Zusatz „in der Regel“ (zum Beispiel für kleine Änderungen, Antworten, die Vorschau oder den ersten
         Prototyp) beschreiben den üblichen Ablauf und sind keine verbindlich zugesicherten Fristen. Verbindliche Termine
         gelten nur, wenn sie in Textform ausdrücklich vereinbart sind.
@@ -141,7 +143,8 @@ const pakete = ABO_PAKETE.map((p) => `„${p.name}“`).join(' und ');
       <h2>§ 8 Vergütung und Zahlung</h2>
       <p>
         (1) Es gelten die Preise bei Vertragsschluss. Alle Preise verstehen sich netto zuzüglich der gesetzlichen
-        Umsatzsteuer. Für die Website-Pakete fällt keine Einrichtungsgebühr an. Für „{KOMPLETTPAKET.name}“ fällt eine
+        Umsatzsteuer, soweit diese anfällt (bei Kunden im Ausland gegebenenfalls im Reverse-Charge-Verfahren). Für die
+        Website-Pakete fällt keine Einrichtungsgebühr an. Für „{KOMPLETTPAKET.name}“ fällt eine
         einmalige Einrichtungsgebühr an (ab {euro(KOMPLETTPAKET.einrichtung)} netto); ihre Höhe steht im Angebot. Sie ist mit
         Bereitstellung der Software fällig.
       </p>
@@ -195,12 +198,17 @@ const pakete = ABO_PAKETE.map((p) => `„${p.name}“`).join(' und ');
         gesetzliche Aufbewahrungspflicht besteht. Der Kunde sollte E-Mails und Daten rechtzeitig vor Vertragsende
         sichern.
       </p>
+      <p>
+        (4) Mit dem Vertragsende endet das Nutzungsrecht nach Absatz 2. {K} stellt den Betrieb der Website bzw. der
+        Software dann ein, soweit nichts anderes in Textform vereinbart ist. Die Rechte des Kunden an der Domain
+        (Absatz 1), an seinen Inhalten (Absatz 3) und an einmaligen Leistungen (§ 5 Abs. 3) bleiben unberührt.
+      </p>
 
       <h2>§ 11 Verfügbarkeit</h2>
       <p>
         {K} betreibt die Website und die Software bei einem Hoster in Deutschland und bemüht sich um eine möglichst
-        hohe Verfügbarkeit. Ausgenommen sind angekündigte Wartungsarbeiten, die nach Möglichkeit außerhalb der
-        Servicezeiten stattfinden, sowie Störungen, die {K} nicht zu vertreten hat (zum Beispiel Ausfälle des
+        hohe Verfügbarkeit. Ausgenommen sind angekündigte Wartungsarbeiten, die nach Möglichkeit zu nutzungsarmen
+        Zeiten (zum Beispiel nachts oder am Wochenende) stattfinden, sowie Störungen, die {K} nicht zu vertreten hat (zum Beispiel Ausfälle des
         Internets, Angriffe Dritter oder höhere Gewalt).
       </p>
 
@@ -217,6 +225,10 @@ const pakete = ABO_PAKETE.map((p) => `„${p.name}“`).join(' und ');
       <p>
         (3) Für den Verlust von Daten haftet {K} nur in Höhe des Aufwands, der bei ordnungsgemäßer Datensicherung zur
         Wiederherstellung nötig gewesen wäre.
+      </p>
+      <p>
+        (4) Soweit die Haftung von {K} nach den vorstehenden Absätzen ausgeschlossen oder beschränkt ist, gilt dies auch
+        für die persönliche Haftung ihrer Mitarbeiter, Vertreter und Erfüllungsgehilfen.
       </p>
 
       <h2>§ 13 Datenschutz und Auftragsverarbeitung</h2>

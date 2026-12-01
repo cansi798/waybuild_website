@@ -21,10 +21,11 @@ const all = [{ name: 'Start', path: '/' }, ...items];
 
 <style>
   .crumbs { border-bottom: 1px solid var(--line); font-size: 0.85rem; }
-  .crumbs ol { list-style: none; display: flex; flex-wrap: wrap; gap: 6px; padding: 12px 0; margin-block: 0; }
+  /* Tippfläche der Links 44 px (UI-Befund 7); dafür weniger Innenabstand der Liste, die Leiste bleibt so hoch wie vorher */
+  .crumbs ol { list-style: none; display: flex; flex-wrap: wrap; gap: 0 6px; padding: 2px 0; margin-block: 0; }
   .crumbs li { display: flex; align-items: center; gap: 6px; color: var(--ink-soft); }
   .crumbs li + li::before { content: '/'; color: var(--line); }
-  .crumbs a { color: var(--ink-soft); text-decoration: none; }
+  .crumbs a { display: inline-flex; align-items: center; min-height: var(--tipp, 44px); color: var(--ink-soft); text-decoration: none; }
   .crumbs a:hover { color: #111827; text-decoration: underline; }
   .crumbs [aria-current] { color: var(--ink); font-weight: 600; }
   /* 30.11.2026 (Can: hell und edel): Die Brotkrumen stehen über dem Seitenkopf und gehören zu seiner Champagner-Fläche (#FBF6E6),

@@ -12,6 +12,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import PageHeader from '../components/PageHeader.astro';
 import Icon from '../components/Icon.astro';
 import SnAngebot from '../components/startneu/SnAngebot.astro';
+import AngebotVorteile from '../components/angebot/AngebotVorteile.astro';
 import NaechsterSchritt from '../components/NaechsterSchritt.astro';
 import { SCHRITT_SATZ } from '../config/naechster-schritt';
 import { serviceSchema } from '../lib/schema';
@@ -51,7 +52,7 @@ const preiseText = ABO_PAKETE.map((p) => `${p.name} ${euro(p.preis)}`).join(', '
 
 <BaseLayout
   title={`Preise: Website-Abo ab ${euro(aboPreisAb())} im Monat`}
-  description={`${preiseText} im Monat netto, ohne Einrichtungskosten. ${KOMPLETTPAKET.name} ${komplettPreis()} plus Einrichtung.`}
+  description={`${preiseText} im Monat netto, ohne Einrichtung, ${LAUFZEIT_MONATE} Monate Laufzeit. ${KOMPLETTPAKET.name} ${komplettPreis()} plus Einrichtung.`}
   schema={[serviceSchema(Astro.site)]}
   breadcrumb={[{ name: 'Preise', path: '/preise/' }]}
 >
@@ -65,7 +66,7 @@ const preiseText = ABO_PAKETE.map((p) => `${p.name} ${euro(p.preis)}`).join(', '
   <SnAngebot titel="Wählen Sie ==Ihr Paket==." kenn="Ihre Pakete" lead="">
     <div class="spr-auf" id="vergleich">
       <details class="spr-auf__teil">
-        <summary><span class="spr-auf__ico" aria-hidden="true"><Icon name="layers" size={20} /></span><span>Alle Leistungen vergleichen</span><span class="spr-auf__zeichen" aria-hidden="true"></span></summary>
+        <summary><span class="plakette" aria-hidden="true"><Icon name="layers" size={22} /></span><span>Alle Leistungen vergleichen</span><span class="spr-auf__zeichen" aria-hidden="true"></span></summary>
         <div class="spr-vgl__tafel" role="region" aria-label="Paketvergleich" tabindex="0">
           <table class="spr-vgl__tabelle">
             <caption class="sr-only">Vergleich der Pakete {ABO_PAKETE.map((p) => p.name).join(' und ')}</caption>
@@ -74,25 +75,28 @@ const preiseText = ABO_PAKETE.map((p) => `${p.name} ${euro(p.preis)}`).join(', '
             </thead>
             <tbody>
               {zeilen.map((z) => (
-                <tr><th scope="row">{z.text}</th>{z.werte.map((x) => <td>{typeof x === 'string' ? <span class="spr-vgl__wert">{x}</span> : x ? <><span class="spr-vgl__ja" aria-hidden="true"><Icon name="check" size={16} /></span><span class="sr-only">enthalten</span></> : <><span class="spr-vgl__nein" aria-hidden="true">–</span><span class="sr-only">nicht enthalten</span></>}</td>)}</tr>
+                <tr><th scope="row">{z.text}</th>{z.werte.map((x, i) => <td data-label={ABO_PAKETE[i].name}>{typeof x === 'string' ? <span class="spr-vgl__wert">{x}</span> : x ? <><span class="spr-vgl__ja" aria-hidden="true"><Icon name="check" size={16} /></span><span class="sr-only">enthalten</span></> : <><span class="spr-vgl__nein" aria-hidden="true">–</span><span class="sr-only">nicht enthalten</span></>}</td>)}</tr>
               ))}
               {GLEICH.map((g) => (
-                <tr><th scope="row">{g.t}</th>{ABO_PAKETE.map(() => <td>{g.w === true ? <><span class="spr-vgl__ja" aria-hidden="true"><Icon name="check" size={16} /></span><span class="sr-only">enthalten</span></> : <span class="spr-vgl__wert">{g.w}</span>}</td>)}</tr>
+                <tr><th scope="row">{g.t}</th>{ABO_PAKETE.map((p) => <td data-label={p.name}>{g.w === true ? <><span class="spr-vgl__ja" aria-hidden="true"><Icon name="check" size={16} /></span><span class="sr-only">enthalten</span></> : <span class="spr-vgl__wert">{g.w}</span>}</td>)}</tr>
               ))}
-              <tr><th scope="row">Mindestlaufzeit</th>{ABO_PAKETE.map(() => <td>{LAUFZEIT_MONATE} Monate</td>)}</tr>
-              <tr class="spr-vgl__summe"><th scope="row">Kosten pro Jahr (netto)</th>{ABO_PAKETE.map((p) => <td>{euro(jahresPreis(p.preis))}<span>{euro(jahresBrutto(p.preis))} brutto</span></td>)}</tr>
+              <tr><th scope="row">Mindestlaufzeit</th>{ABO_PAKETE.map((p) => <td data-label={p.name}>{LAUFZEIT_MONATE} Monate</td>)}</tr>
+              <tr class="spr-vgl__summe"><th scope="row">Kosten pro Jahr (netto)</th>{ABO_PAKETE.map((p) => <td data-label={p.name}>{euro(jahresPreis(p.preis))}<span>{euro(jahresBrutto(p.preis))} brutto</span></td>)}</tr>
             </tbody>
           </table>
         </div>
         <p class="spr-auf__fein">{`${KOMPLETTPAKET.name}: ${komplettPreis()} im Monat netto, ${komplettEinrichtung()}.`} {LAUFZEIT_SATZ}</p>
       </details>
       <details class="spr-auf__teil" id="nicht-enthalten">
-        <summary><span class="spr-auf__ico" aria-hidden="true"><Icon name="doc" size={20} /></span><span>Nicht im Preis enthalten</span><span class="spr-auf__zeichen" aria-hidden="true"></span></summary>
+        <summary><span class="plakette" aria-hidden="true"><Icon name="doc" size={22} /></span><span>Nicht im Preis enthalten</span><span class="spr-auf__zeichen" aria-hidden="true"></span></summary>
         <ul class="spr-nicht">{NICHT_ENTHALTEN.map((n) => <li>{n}</li>)}<li>{NICHT_ANGEBOTEN}</li></ul>
         <p class="spr-auf__fein">{RECHT}</p>
       </details>
     </div>
   </SnAngebot>
+
+  <!-- Darum webgold: 6 Vorteile + Abo statt Kauf (Can, 30.11.2026) -->
+  <AngebotVorteile />
 
   <!-- 2 · Extras einmalig: eine Kachelreihe -->
   <section class="section sn spr-extras" id="einmalig" aria-labelledby="spr-extras-h">
@@ -101,17 +105,18 @@ const preiseText = ABO_PAKETE.map((p) => `${p.name} ${euro(p.preis)}`).join(', '
         <p class="sn-kenn">Einmalig dazu</p>
         <h2 id="spr-extras-h" class="sn-h2">Ihr Auftritt <mark class="hl">aus einem Guss</mark>.</h2>
       </div>
-      <ul class="spr-kacheln">
+      <ul class="reihe reihe--5">
         {EINMALIG_DAZU.liste.map((e) => (
-          <li class="spr-kachel">
-            <span class="spr-kachel__ico" aria-hidden="true"><Icon name={EXTRA_ICON[e.id] ?? 'spark'} size={22} /></span>
-            <span class="spr-kachel__name">{e.name}</span>
+          <li class="kachel kachel--mitte">
+            <span class="plakette" aria-hidden="true"><Icon name={EXTRA_ICON[e.id] ?? 'spark'} size={22} /></span>
+            <span class="kachel__titel">{e.name}</span>
             <b class="spr-kachel__preis">{euro(e.preis)}</b>
           </li>
         ))}
-        <li class="spr-kachel spr-kachel--alle">
-          <span class="spr-kachel__name">{EINMALIG_DAZU.gesamt.name}</span>
-          <b class="spr-kachel__preis">{euro(EINMALIG_DAZU.gesamt.preis)} <s>{euro(einmalSumme())}</s></b>
+        <li class="kachel kachel--mitte kachel--hervor">
+          <span class="kachel__titel">{EINMALIG_DAZU.gesamt.name}</span>
+          {/* Abmahn-Check Teil B 30.11.2026: Streichpreis als Summe der Einzelpreise benennen (vorher nur „599 € ~~696 €~~“) */}
+          <b class="spr-kachel__preis">{euro(EINMALIG_DAZU.gesamt.preis)} <small>statt einzeln zusammen <s>{euro(einmalSumme())}</s></small></b>
           <a class="btn sn-btn spr-kachel__btn" href={kontaktExtras}>{BUCHEN.knopf}<span class="sr-only">: {EINMALIG_DAZU.gesamt.name}</span></a>
         </li>
       </ul>

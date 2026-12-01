@@ -1,4 +1,5 @@
-import { ABO_PAKETE, KOMPLETTPAKET, aboPreisAb } from './pakete-abo';
+import { ABO_PAKETE, KOMPLETTPAKET, aboPreisAb, LAUFZEIT_MONATE, LAUFZEIT_HINWEIS } from './pakete-abo';
+import { ERREICHBAR } from './site'; // Vertrauensleiste (J_VERTRAUENSLEISTE)
 // STARTSEITE, neues Konzept von Jamil (Talk qh87y3sj #6176, 16.11.2026; Sicherung davor: Tag vor-jamil-6176-20261116).
 // Hier stehen die Punkte 1–3 WÖRTLICH von Jamil (Jamil #6176): 1 Hero, 2 Problem, 3 Lösung. Punkte 4–8 + Abschluss-CTA wörtlich aus
 // Jamil #6179 (16.11.2026), weiter unten. FAQ (9) bleibt unverändert (#6177). Komponenten: src/components/start6176/, Stil: src/styles/start-6176.css.
@@ -99,8 +100,10 @@ export const J_HERO = {
   // vorher: [`Websites ab … / Monat`, `Individuelle Software ab … / Monat – ohne hohe Einmalkosten. Kostenlose Vorschau vorab.`]
   preiszeile: [
     `Websites ab ${preis(HERO_PREISE.website)}${HERO_PREISE.mwst}\u00a0/ Monat, ohne Einrichtungsgebühr`,
-    `Individuelle Software ab ${preis(HERO_PREISE.software)}${HERO_PREISE.mwst}\u00a0/ Monat`,
-    'Kostenlose Vorschau vorab.',
+    // Abmahn-Check Teil B 30.11.2026: Einrichtung der Software direkt beim Preis, Mindestlaufzeit in der N\u00e4he der Monatspreise
+    // (vorher: `Individuelle Software ab \u2026 / Monat` \u00b7 'Kostenlose Vorschau vorab.')
+    `Individuelle Software ab ${preis(HERO_PREISE.software)}${HERO_PREISE.mwst}\u00a0/ Monat zzgl. Einrichtung ab ${preis(KOMPLETTPAKET.einrichtung)}`,
+    `${LAUFZEIT_MONATE} Monate Mindestlaufzeit. Kostenlose Vorschau vorab.`,
   ],
   /** Hero-Visual (Jamil #6192, 18.11.2026; Sicherung davor: Tag vor-jamil-6192-20261118): statt nur eines Handys drei echte
    *  Beispiele, je Nachricht (links) → sichtbares Ergebnis (rechts, eigenes CSS-Mockup) → Häkchen mit Jamils Ergebnis-Text.
@@ -155,7 +158,8 @@ export const J_HERO_BUEHNE = {
     },
     {
       stil: 'praxis', bild: 'praxis',
-      adresse: 'praxis-muster.de', firma: 'Praxis Muster',
+      // Abmahn-Check Teil B 30.11.2026: praxis-muster.de ist eine registrierte Domain eines Dritten → nicht registrierte Beispiel-Domain
+      adresse: 'physio-muster.de', firma: 'Praxis Muster',
       zeile: 'Physiotherapie', titel: 'Wieder gut in Bewegung.', knopf: 'Termin anfragen',
       kacheln: [{ icon: 'herz', text: 'Physiotherapie' }, { icon: 'puls', text: 'Krankengymnastik' }, { icon: 'haus', text: 'Hausbesuche' }],
       karten: [
@@ -175,6 +179,23 @@ export const J_HERO_BUEHNE = {
         { art: 'auftrag', titel: 'Auftrag angelegt', text: 'Positionen übernommen', zeit: '21:41' },
       ],
     },
+  ],
+} as const;
+
+/** Vertrauensleiste direkt unter dem Hero (30.11.2026, Can: „Vertrauen, Professionalität und Qualität“), J6Schwelle.astro.
+ *  Nur belegte Aussagen: Hosting in Deutschland (Paketleistung, Hoster laut Impressum), fester Ansprechpartner (site.ts/versprechen.ts),
+ *  Erreichbarkeit wörtlich aus site.ts (ERREICHBAR + ANTWORT_ZEIT, Can 30.11.2026: keine Uhrzeiten, kein Sofort-Versprechen).
+ *  Kein „DSGVO-konform“ (nicht als Zusicherung belegbar, site.ts sagt „DSGVO-orientiert“), darum „Datenschutz von Anfang an mitgedacht“.
+ *  Keine Siegel, Zahlen oder Superlative (UWG). Icons: IconName aus config/site.ts. `unter` = optionale zweite Zeile.
+ *  vorher 4. Punkt: { icon: 'euro', text: 'Feste Monatspreise' } (Preise stehen ohnehin in der Preiszeile direkt darüber). */
+export const J_VERTRAUENSLEISTE = {
+  label: 'Worauf Sie sich verlassen können',
+  punkte: [
+    { icon: 'server', text: 'Hosting in Deutschland' },
+    { icon: 'shield', text: 'Datenschutz von Anfang an mitgedacht' },
+    { icon: 'user', text: 'Fester Ansprechpartner' },
+    // UI-Befund 6 (30.11.2026): kurze zweite Zeile, damit sie am Handy (2 × 2) nicht dreizeilig umbricht; vorher unter: ANTWORT_ZEIT
+    { icon: 'clock', text: ERREICHBAR, unter: 'Antwort meist am nächsten Werktag' },
   ],
 } as const;
 
@@ -308,7 +329,8 @@ export const J_MASS = {
         { stange: 'Sie kommen an Ihre eigenen Inhalte und Ihre Domain kaum heran.', mass: 'Ihre Inhalte und Ihre Domain bleiben in Ihrer Hand.' },
       ] },
       { titel: 'Ihre Software', paare: [
-        { stange: 'Fertige Programme mit vielen Funktionen, die kein Betrieb ganz nutzt.', mass: 'Genau die Funktionen, die Ihre Abläufe wirklich brauchen.' },
+        // Abmahn-Check Teil B 30.11.2026: kein pauschales „… die kein Betrieb ganz nutzt“ (sachlicher Gattungsvergleich, UWG § 6)
+        { stange: 'Fertige Programme mit vielen Funktionen, von denen viele Betriebe nur einen Teil nutzen.', mass: 'Genau die Funktionen, die Ihre Abläufe wirklich brauchen.' },
         { stange: 'Ihr Team passt sich der Software an.', mass: 'Die Software passt sich Ihrem Team an.' },
         { stange: 'Überladene Masken mit Feldern, die niemand ausfüllt.', mass: 'Aufgeräumte Masken – nur, was für die Aufgabe zählt.' },
         { stange: 'Ihre Daten liegen verstreut in mehreren Programmen.', mass: 'Alle Informationen an einem Ort – ohne doppelte Eingabe.' },
@@ -319,7 +341,8 @@ export const J_MASS = {
       ] },
     ],
   },
-  label: 'Individuell programmiert für Bauwelt Handwerk – 100\u00a0% eigene Abläufe', // seit Jamil #6384 (vorher „… für Musterfirma GmbH …“)
+  // Abmahn-Check Teil B 30.11.2026: „100 % eigene Abläufe“ → sachlich (keine nicht belegbare Prozentangabe)
+  label: 'Individuell programmiert für Bauwelt Handwerk – nach den eigenen Abläufen', // seit Jamil #6384 (vorher „… für Musterfirma GmbH …“)
   labelIndividuell: 'Individuell programmiert für Ihren Betrieb – 100\u00a0% eigene Abläufe', // 4. Tab (#6427), Beispiel-Mockup
   labelMuster: 'Individuell programmiert für Musterfirma GmbH – 100\u00a0% eigene Abläufe', // nur mit ALT_ZEIGEN.musterfirmaMockupsAlt
   /** Echte Referenz Bauwelt Handwerk (Jamil #6384/#6385): Bildschirmfotos in src/assets/bilder/referenzen/ (Herkunft: QUELLEN.md).
@@ -354,7 +377,7 @@ export const J_MASS = {
     { kurz: 'Portal', problem: '„Kunden rufen ständig an, um nach dem Stand zu fragen.“',
       titel: 'Ein eigenes Kundenportal mit Login',
       zeigt: 'Eine aufgeräumte Ansicht für den Endkunden: „Ihr Auftrag ist in Fertigung“, dazu alle Angebote, Pläne und Rechnungen an einem Ort zum Download.',
-      warum: 'Ein eigenes Portal im Design der Firma. Kunden sehen ihren Stand – und rufen seltener an.' },
+      warum: 'Ein eigenes Portal im Design der Firma. Kunden sehen ihren Stand online – ohne nachfragen zu müssen.' }, // Abmahn-Check Teil B: keine unbelegte Wirkung („rufen seltener an“)
     // 4. Tab (Jamil #6427): nahezu jeder Wunsch umsetzbar – Wortlaut von uns, sachlich formuliert
     { kurz: 'Individuell', problem: '„Unser Ablauf ist besonders – dafür gibt es keine fertige Lösung.“',
       titel: 'Software, die sich nach Ihrem Betrieb richtet',
@@ -424,7 +447,7 @@ export const J_START = {
     art: 'Der persönliche Weg (Website & Software)',
     badge: 'Empfohlen für individuelle Abläufe',
     titel: '20 Minuten Gespräch', // KISS 30.11.2026 (vorher „Unternehmens-DNA aufnehmen (20 Min.)“)
-    text: 'Wir lernen Ihren Betrieb kennen und bauen Ihnen eine kostenlose Vorschau: Website in der Regel am nächsten Werktag, Software in 3 Werktagen.',
+    text: 'Wir lernen Ihren Betrieb kennen und bauen Ihnen eine kostenlose Vorschau: Website in der Regel am nächsten Werktag, Software-Prototyp in der Regel in 3 Werktagen.', // Abmahn-Check: „in der Regel“ auch für Software
     name: 'Ihr Name',
     kontakt: 'Telefonnummer oder E-Mail',
     grob: 'Worum geht es?',
@@ -436,7 +459,7 @@ export const J_START = {
   schnell: {
     art: 'Der Schnellstart (Nur Website)',
     badge: 'Ohne Gespräch vorab',
-    titel: 'Direkte Website-Vorschau für morgen',
+    titel: 'Direkte Website-Vorschau', // Abmahn-Check Teil B 30.11.2026: kein absolutes „für morgen“ (vorher 'Direkte Website-Vorschau für morgen')
     text: 'Ohne Termin: Website-Adresse schicken – in der Regel liegt Ihr Entwurf am nächsten Werktag bereit.',
     url: 'Ihre aktuelle Website-URL',
     urlBeispiel: 'z. B. www.webgold.io', // Jamil #7094
@@ -461,10 +484,12 @@ export const J_START = {
     rueckweg: { legende: 'Wie möchten Sie informiert werden?', optionen: ['E-Mail', 'WhatsApp', 'Beides'] },
     telefonFehler: 'Bitte geben Sie Ihre Telefonnummer an, damit wir Sie per WhatsApp erreichen können.',
     telefonPruefen: 'Bitte prüfen Sie die Telefonnummer (zum Beispiel 0171 1234567).',
-    knopf: 'Kostenlose Vorschau für morgen anfordern',
+    knopf: 'Kostenlose Vorschau anfordern', // Abmahn-Check Teil B 30.11.2026 (vorher „… für morgen anfordern“; Zeit steht mit „in der Regel“ im Text)
     betreff: 'Website-Vorschau morgen',
   },
   vertrauen: 'Kein Callcenter. Sie sprechen direkt mit den Machern.',
+  /** UI-Befund 4 (30.11.2026): eine Karte mit Umschalter statt zwei Formularen untereinander (nur mit JS, J6Start.astro) */
+  wahl: { label: 'Weg zur Vorschau wählen', gespraech: 'Gespräch vereinbaren', schnell: 'Direkt-Vorschau' },
 } as const;
 
 /** 6. „Klare Monatspreise“ (Jamil #6400, 19.11.2026). Texte WÖRTLICH; Preise, Namen, „Ideal für“ und ✓-Listen aus pakete-abo.ts
@@ -485,8 +510,8 @@ export const J_PREISE = {
   // 30.11.2026 (Software jetzt mit einmaliger Einrichtung, KOMPLETTPAKET.einrichtung): „keine Einrichtungsgebühr“ nur für Websites.
   // vorher: 'Fester Monatspreis, keine Einrichtungsgebühr. Sie entscheiden erst nach der kostenlosen Vorschau.'
   unter: 'Websites ohne Einrichtungsgebühr. Sie entscheiden erst nach der kostenlosen Vorschau.',
-  rolle: { basis: 'Basis', plus: 'Beliebt / Empfehlung', software: 'Erweiterung / Maßarbeit' },
-  badge: { plus: 'Unsere Empfehlung', software: '+ Kombinierbar oder einzeln' },
+  rolle: { basis: 'Basis', plus: 'Beliebt', software: 'Erweiterung / Maßarbeit' }, // UI-Befund 5c: nur EINE Empfehlung (Plakette)
+  badge: { plus: 'Empfehlung', software: '+ Kombinierbar oder einzeln' },
   alles: 'Alles aus dem Profi-Website-Paket',
   monat: '/ Monat',
   kombinierbar: '', // seit Jamil #6415 weg: „kombinierbar“ steht schon im Badge (vorher '(kombinierbar)')
@@ -494,7 +519,8 @@ export const J_PREISE = {
   // Abmahn-Check 30.11.2026: „netto“ + B2B-Hinweis (PAngV gilt nur gegenüber Verbrauchern), kein „versteckt“ (unterstellt Mitbewerbern etwas)
   // 30.11.2026: Einrichtung nur bei individueller Software (vorher: 'Alle Preise netto zzgl. gesetzlicher MwSt. Angebot für Unternehmen und
   // Selbstständige. Die erste Vorschau ist kostenlos und unverbindlich.')
-  hinweis: 'Alle Preise netto zzgl. gesetzlicher MwSt. Angebot für Unternehmen und Selbstständige. Website-Pakete ohne Einrichtungsgebühr; individuelle Software zzgl. einmaliger Einrichtung. Die erste Vorschau ist kostenlos und unverbindlich.',
+  // Abmahn-Check Teil B 30.11.2026: Mindestlaufzeit + Verlängerung direkt bei den Monatspreisen (fehlte auf der Startseite)
+  hinweis: `Alle Preise netto zzgl. gesetzlicher MwSt. Angebot nur für Unternehmer (§ 14 BGB), nicht für Verbraucher. Website-Pakete ohne Einrichtungsgebühr; individuelle Software zzgl. einmaliger Einrichtung. ${LAUFZEIT_HINWEIS} Die erste Vorschau ist kostenlos und unverbindlich.`,
 } as const;
 
 /** 5. „Keine Angst vor dem Umstieg“ (Jamil #6391, 19.11.2026) als ruhige „Sorglos-Matrix“ 2 × 2: Kundenfrage (Einwand) als

@@ -1,5 +1,5 @@
 ---
-title: "Echte Bewertungen sichtbar machen"
+title: "Kundenbewertungen: echte Stimmen sichtbar machen" # SEO 30.11.2026 (vorher „Echte Bewertungen sichtbar machen“)
 menuTitel: "Kundenbewertungen" # Jamil #6055 Fr. 33 (sprechender Name, Gruppen bleiben)
 gruppe: vertrauen
 station: vertrauen

@@ -1,0 +1,111 @@
+/* „Goldene Schwelle“ – Übergang Hero → erster Abschnitt + Vertrauensleiste (30.11.2026, J6Schwelle.astro; Startseite DE und /en/).
+   Aufbau: .schwelle (Elfenbein, über dem Hero gestapelt) · .schwelle__kante ragt per bottom: 100 % in den unteren Hero-Rand und deckt ihn
+   mit einer geschwungenen Elfenbein-Fläche ab · Linien (Metallgold, Glanzschein, Nachtblau-Begleitlinie) als SVG-Pfade mit pathLength = 1
+   · Siegel (Gold-Rosette, Nachtblau-Kern) auf dem tiefsten Punkt · Vertrauensleiste (.schwelle__punkte).
+   Bewegung nur stroke-dashoffset/transform/opacity (Siegel- und Leistenglanz transform; Glanz über der ersten H2 background-position):
+   - mit animation-timeline: scroll-getrieben über die Zeitleiste --schwelle (view() der Schwelle);
+   - ohne: einmal zeitgesteuert, sobald das Skript .schwelle--io.ist-da setzt;
+   - ohne JS, bei reduzierter Bewegung und im Druck: Endzustand (Linie gezeichnet, alles sichtbar).
+   Höhe der Kante: Desktop bis 66 px, Handy 26 px (flacher). Strichstärken je Stufe, weil das SVG in die Breite/Höhe gezogen wird. */
+
+.schwelle {
+  --sh: clamp(40px, 4.6vw, 66px);
+  --abstand: clamp(22px, 3vw, 44px);
+  position: relative; z-index: 3; background: #FFFEFB;
+  overflow-x: clip; /* runde Strichenden/Glanzschein an den Rändern erzeugen kein waagrechtes Scrollen; nach oben bleibt die Kante sichtbar */
+  padding: calc(var(--sh) * 0.1 + 28px) 16px clamp(8px, 1.2vw, 16px);
+}
+/* erster Abschnitt danach ebenfalls Elfenbein (auf / ohnehin über #problem in start-6176.css; auf /en/ sonst Weiß aus global.css) */
+html main > .schwelle.schwelle + .section.section { --band: #FFFEFB; background: #FFFEFB; }
+
+.schwelle__kante { position: absolute; left: 0; right: 0; bottom: 100%; height: var(--sh); pointer-events: none; }
+.schwelle__svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.schwelle__flaeche { fill: #FFFEFB; }
+.schwelle__strich { stroke-dasharray: 1 1; stroke-dashoffset: 0; }
+.schwelle__gold { stroke: url(#schwelle-gold); stroke-width: 2.4; }
+.schwelle__schein { stroke: url(#schwelle-gold); stroke-width: 12; opacity: 0.16; }
+.schwelle__blau { stroke: url(#schwelle-blau); stroke-width: 1.5; }
+
+/* Siegel auf dem tiefsten Punkt der Linie (y = 72 von 80 = 90 % der Kante); translate zentriert, transform bleibt für die Bewegung frei */
+.schwelle__siegel { position: absolute; left: 50%; top: 90%; width: 36px; height: 36px; translate: -50% -50%; overflow: hidden; border-radius: 50%;
+  box-shadow: 0 0 0 4px #FFFEFB, 0 10px 22px -10px rgb(140 109 18 / 60%), 0 2px 6px -2px rgb(27 43 75 / 25%); }
+.schwelle__siegel svg { display: block; width: 100%; height: 100%; }
+.schwelle__siegel::after { content: ''; position: absolute; inset: -20% auto -20% 0; width: 55%; pointer-events: none;
+  background: linear-gradient(100deg, rgb(255 250 228 / 0) 0%, rgb(255 250 228 / 95%) 50%, rgb(255 250 228 / 0) 100%);
+  transform: translateX(-160%) skewX(-14deg); opacity: 0; }
+
+/* Vertrauensleiste: vier Punkte, Nachtblau mit kleinem Goldakzent (Goldpunkt an der Icon-Plakette, Goldrauten dazwischen) */
+.schwelle__punkte { position: relative; overflow: hidden; overflow: clip; list-style: none; margin: 0 auto; padding: 4px 6px; max-width: var(--wrap, 1280px);
+  display: flex; flex-wrap: wrap; justify-content: center; gap: 10px var(--abstand); }
+.schwelle__punkte::after { content: ''; position: absolute; inset: 0 auto 0 0; width: 28%; pointer-events: none;
+  background: linear-gradient(100deg, rgb(255 233 160 / 0) 0%, rgb(255 240 196 / 75%) 50%, rgb(255 233 160 / 0) 100%);
+  transform: translateX(-110%) skewX(-14deg); opacity: 0; }
+/* UI-Befund 6 (30.11.2026): Symbole oben bündig (vorher align-items: center → bei zweizeiligem Text schief); die erste Textzeile sitzt
+   per padding-top mittig neben dem Symbol (Symbol 32 px bzw. 30 px am Handy, Zeilenhöhe 1,35em) */
+.schwelle__punkt { position: relative; display: inline-flex; align-items: flex-start; gap: 10px; min-width: 0; --ico: 32px;
+  font-size: var(--fs-small); font-weight: 650; line-height: 1.35; color: var(--nachtblau, #1B2B4B); } /* ≈ 13 : 1 auf Elfenbein */
+.schwelle__punkt + .schwelle__punkt::before { content: ''; position: absolute; left: calc(var(--abstand) / -2 - 2.5px); top: calc(var(--ico) / 2); width: 5px; height: 5px;
+  margin-top: -2.5px; rotate: 45deg; background: linear-gradient(135deg, #B8901C, #FFE9A0 50%, #9E7A12); }
+/* optionale zweite Zeile (z. B. „Antwort in der Regel am nächsten Werktag“): kleiner, Nachtblau weich (≈ 8 : 1 auf Elfenbein) */
+.schwelle__text { display: grid; gap: 1px; min-width: 0; text-align: left; padding-top: calc((var(--ico) - 1.35em) / 2); }
+.schwelle__unter { font-weight: 500; color: var(--nachtblau-weich, #3A4D73); }
+.schwelle__ico { position: relative; flex: none; width: var(--ico); height: var(--ico); display: grid; place-items: center; border-radius: 50%;
+  color: var(--nachtblau, #1B2B4B); background: radial-gradient(circle at 30% 25%, #FFFFFF 0%, #EEF2F8 70%, #E3EAF4 100%);
+  box-shadow: inset 0 0 0 1px rgb(27 43 75 / 14%); }
+.schwelle__ico::after { content: ''; position: absolute; right: -1px; top: -1px; width: 8px; height: 8px; border-radius: 50%;
+  background: linear-gradient(135deg, #B8901C 0%, #EFBF04 32%, #FFE9A0 50%, #D4AF37 68%, #9E7A12 100%); box-shadow: 0 0 0 2px #FFFEFB; }
+.schwelle__ico svg { width: 18px; height: 18px; }
+
+/* Tablet: Kante etwas niedriger → Striche kräftiger (das SVG wird gestaucht) */
+@media (max-width: 1099px) {
+  .schwelle__gold { stroke-width: 3.2; }
+  .schwelle__schein { stroke-width: 16; }
+  .schwelle__blau { stroke-width: 2; }
+}
+/* Handy: flachere Schwelle, kleineres Siegel, Leiste 2 × 2 */
+@media (max-width: 639px) {
+  .schwelle { --sh: 26px; padding-top: 28px; }
+  .schwelle__gold { stroke-width: 6; }
+  .schwelle__schein { stroke-width: 26; }
+  .schwelle__blau { stroke-width: 3.6; }
+  .schwelle__siegel { width: 28px; height: 28px; box-shadow: 0 0 0 3px #FFFEFB, 0 8px 18px -8px rgb(140 109 18 / 60%); }
+  .schwelle__punkte { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 12px; padding-inline: 0; }
+  .schwelle__punkt { gap: 8px; --ico: 30px; }
+  .schwelle__punkt + .schwelle__punkt::before { display: none; }
+}
+
+/* Erster Abschnitt nach der Schwelle: kurzer „Veredelung“-Glanz über der Überschrift (Band 30 % breit, nur background-position) */
+.schwelle + .section .sn-h2 { position: relative; }
+.schwelle + .section .sn-h2::after { content: ''; position: absolute; inset: 0; pointer-events: none; opacity: 0;
+  background: linear-gradient(100deg, rgb(255 250 228 / 0) 0%, rgb(255 250 228 / 85%) 50%, rgb(255 250 228 / 0) 100%) no-repeat -60% 0 / 30% 100%; }
+
+@media (prefers-reduced-motion: no-preference) {
+  /* A scroll-getrieben */
+  @supports (animation-timeline: view()) {
+    .schwelle { view-timeline: --schwelle block; }
+    .schwelle__strich { animation: schwelle-zeichnen linear both; animation-timeline: --schwelle; animation-range: cover 15% cover 40%; }
+    .schwelle__blau { animation-range: cover 20% cover 46%; }
+    .schwelle__siegel { animation: schwelle-siegel linear both; animation-timeline: --schwelle; animation-range: cover 28% cover 42%; }
+    .schwelle__siegel::after { animation: schwelle-glanz linear both; animation-timeline: --schwelle; animation-range: cover 40% cover 54%; }
+    .schwelle__punkt { animation: schwelle-punkt linear both; animation-timeline: --schwelle;
+      animation-range: cover calc(32% + var(--i) * 4%) cover calc(44% + var(--i) * 4%); }
+    .schwelle__punkte::after { animation: schwelle-glanz-breit linear both; animation-timeline: --schwelle; animation-range: cover 48% cover 66%; }
+    .schwelle + .section .sn-h2 { view-timeline: --schwelle-h2 block; }
+    .schwelle + .section .sn-h2::after { animation: schwelle-veredeln linear both; animation-timeline: --schwelle-h2; animation-range: entry 80% cover 45%; }
+  }
+  /* B Rückfall: einmal zeitgesteuert (Klassen setzt das Skript in J6Schwelle.astro nur ohne Scroll-Zeitleisten) */
+  .schwelle--io:not(.ist-da) .schwelle__strich { stroke-dashoffset: 1; }
+  .schwelle--io:not(.ist-da) :is(.schwelle__siegel, .schwelle__punkt) { opacity: 0; }
+  .schwelle--io.ist-da .schwelle__strich { animation: schwelle-zeichnen 1300ms cubic-bezier(0.65, 0, 0.35, 1) both; }
+  .schwelle--io.ist-da .schwelle__blau { animation-delay: 150ms; }
+  .schwelle--io.ist-da .schwelle__siegel { animation: schwelle-siegel 700ms cubic-bezier(0.22, 1, 0.36, 1) 700ms both; }
+  .schwelle--io.ist-da .schwelle__siegel::after { animation: schwelle-glanz 900ms ease 1300ms both; }
+  .schwelle--io.ist-da .schwelle__punkt { animation: schwelle-punkt 520ms cubic-bezier(0.22, 1, 0.36, 1) both; animation-delay: calc(1000ms + var(--i) * 110ms); }
+  .schwelle--io.ist-da .schwelle__punkte::after { animation: schwelle-glanz-breit 1200ms ease 1600ms both; }
+}
+@keyframes schwelle-zeichnen { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes schwelle-siegel { from { opacity: 0; transform: scale(0.3) rotate(-90deg); } 70% { opacity: 1; transform: scale(1.1) rotate(6deg); } to { opacity: 1; transform: none; } }
+@keyframes schwelle-glanz { 0% { opacity: 0; transform: translateX(-160%) skewX(-14deg); } 20%, 80% { opacity: 1; } 100% { opacity: 0; transform: translateX(260%) skewX(-14deg); } }
+@keyframes schwelle-glanz-breit { 0% { opacity: 0; transform: translateX(-110%) skewX(-14deg); } 15%, 85% { opacity: 1; } 100% { opacity: 0; transform: translateX(370%) skewX(-14deg); } }
+@keyframes schwelle-punkt { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@keyframes schwelle-veredeln { from { opacity: 1; background-position: -60% 0; } to { opacity: 1; background-position: 160% 0; } }

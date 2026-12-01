@@ -55,26 +55,38 @@ export type AboPaket = {
 
 // SEIT 19.11.2026 (Jamil, Talk qh87y3sj #6399/#6400; Sicherung Tag vor-jamil-6384-20261119): neue Preise und Leistungen WÖRTLICH aus #6400.
 // Vorher: „Online sichtbar“ 79,99 € / „Online wachsen“ 149,99 € mit E-Mail-Postfächern, Google-Profil, Monatsbericht, KI-Check (Git-Verlauf).
+// Seit 30.11.2026 (Can: „Schmück das Angebot mehr aus …“, vom Inhaber bestätigt) wieder enthalten: Profi-Website + E-Mail-Postfächer und
+// Einrichtung Google-Unternehmensprofil; Website + Google & KI + Monatsbericht, monatlicher KI-Sichtbarkeits-Check, Pflege des Google-Profils.
+// „Ideal für …“-Zeilen (fuer) geschärft: wer + welches Ergebnis, ohne Zusage (vorher: „Ideal für einen modernen, seriösen Webauftritt
+// ohne Baukasten-Optik.“ / „Ideal, wenn Sie aktiv über Google und KI-Suchen neue Kunden gewinnen wollen.“).
 export const ABO_PAKETE: AboPaket[] = [
   {
     id: 'basis', name: 'Profi-Website', kurz: 'Basis', preis: 54.99,
-    fuer: 'Ideal für einen modernen, seriösen Webauftritt ohne Baukasten-Optik.',
+    fuer: 'Ideal für Betriebe, die professionell auftreten wollen: eigene Website, eigene E-Mail-Adressen und Google-Profil, ohne sich um Technik zu kümmern.',
     leistungen: [
       { id: 'code', text: 'Handprogrammierter Code (kein Baukasten)', detail: 'Handprogrammierter Code (kein Baukasten).' },
       { id: 'tempo', text: 'Schnelle Ladezeiten & hochwertiges Design', detail: 'Schnelle Ladezeiten & hochwertiges Design.' },
       { id: 'geraete', text: 'Optimiert für Handy, Tablet & PC', detail: 'Optimiert für Handy, Tablet & PC.' },
       { id: 'betreuung', text: 'Inkl. Hosting, Sicherheit & Betreuung', detail: 'Inkl. Hosting, Sicherheit & Betreuung.' },
       { id: 'vorschau', text: 'Vorschau in der Regel am nächsten Werktag', detail: 'Vorschau in der Regel am nächsten Werktag.' }, // „in der Regel“: UWG, AGB § 7
+      { id: 'postfaecher', text: 'Bis zu 20 E-Mail-Postfächer mit Ihrer Domain', detail: 'Bis zu 20 E-Mail-Postfächer mit Ihrer eigenen Domain, zum Beispiel info@ihre-firma.de.' }, // Can 30.11.2026
+      { id: 'google-profil', text: 'Einrichtung Ihres Google-Unternehmensprofils', detail: 'Wir richten Ihr Google-Unternehmensprofil ein, passend zu Ihrer Website: gleiche Zeiten, gleiche Nummer.' }, // Can 30.11.2026; id auch für PreisBlock-Merkmale (ratgeber/[id].astro)
     ],
   },
   {
-    id: 'plus', name: 'Website + Google & KI', kurz: 'Beliebt / Empfehlung', preis: 119.99, empfohlen: true, baut: 'basis',
-    fuer: 'Ideal, wenn Sie aktiv über Google und KI-Suchen neue Kunden gewinnen wollen.',
+    id: 'plus', name: 'Website + Google & KI', kurz: 'Beliebt', preis: 119.99, empfohlen: true, baut: 'basis',
+    fuer: 'Ideal für Unternehmen, die über Google und KI-Suchen neue Kunden erreichen wollen und jeden Monat sehen möchten, was ihre Website bringt.',
     leistungen: [
       { id: 'google', text: 'Gezielte Google-Suchoptimierung', detail: 'Gezielte Google-Suchoptimierung.' },
-      { id: 'ki', text: 'Optimiert für KI-Antworten (ChatGPT & Co.)', detail: 'Optimiert für KI-Antworten (ChatGPT & Co.).' },
-      { id: 'inhalte', text: 'Strukturierte Inhalte für mehr Anfragen', detail: 'Strukturierte Inhalte für mehr Anfragen.' },
+      // Abmahn-Check Teil B 30.11.2026 (UWG § 5): keine Platzierung in KI-Antworten und keine Mehr-Anfragen-Wirkung versprechen.
+      // vorher: 'Optimiert für KI-Antworten (ChatGPT & Co.)' / 'Strukturierte Inhalte für mehr Anfragen'
+      { id: 'ki', text: 'Inhalte aufbereitet für KI-Suchen (z. B. ChatGPT)', detail: 'Inhalte so aufbereitet, dass KI-Suchen wie ChatGPT sie besser verstehen können. Eine Nennung in KI-Antworten kann niemand zusagen.' },
+      { id: 'inhalte', text: 'Strukturierte Inhalte mit klarem Weg zur Anfrage', detail: 'Strukturierte Inhalte mit klarem Weg zur Anfrage.' },
       { id: 'pflege', text: 'Laufende Pflege Ihrer Sichtbarkeit', detail: 'Laufende Pflege Ihrer Sichtbarkeit.' },
+      // Can 30.11.2026 (bestätigt). KI-Check: nur Prüfung, keine Platzierungszusage (Abmahn-Check, UWG § 5)
+      { id: 'profilpflege', text: 'Laufende Pflege Ihres Google-Profils', detail: 'Wir halten Ihr Google-Unternehmensprofil aktuell, zum Beispiel Öffnungszeiten und Leistungen.' },
+      { id: 'bericht', text: 'Monatsbericht zu Besuchern und Anfragen', detail: 'Jeden Monat ein kurzer Bericht: wie viele Besucher Ihre Website hatte und wie viele Anfragen kamen.' },
+      { id: 'ki-check', text: 'Monatlicher KI-Sichtbarkeits-Check', detail: 'Jeden Monat prüfen wir, wie KI-Suchen wie ChatGPT Ihr Unternehmen darstellen. Eine Nennung in KI-Antworten kann niemand zusagen.' },
     ],
   },
 ];
@@ -122,9 +134,10 @@ export const KOMPLETTPAKET = {
   id: 'komplett' as const,
   label: '+ Kombinierbar oder einzeln', // Jamil #6400 (Badge der Software-Karte)
   name: 'Individuelle Software', // Jamil #6400 (vorher „Rundum digital“, #5936)
-  kurz: 'Ideal, wenn Sie interne Abläufe vereinfachen oder ein Kundenportal brauchen.',
+  // Can 30.11.2026 geschärft (vorher „Ideal, wenn Sie interne Abläufe vereinfachen oder ein Kundenportal brauchen.“); endet mit Punkt (wird in Sätze eingefügt)
+  kurz: 'Ideal für Unternehmen, die Abläufe vereinfachen wollen: Anfragen, Aufträge oder Kundenportal in einer Web-App.',
   /** Seit #6400 einzeln ODER zusammen mit einer Website buchbar (vorher nur in Kombination, #5642). */
-  text: 'Ideal, wenn Sie interne Abläufe vereinfachen oder ein Kundenportal brauchen. Kombinierbar oder einzeln buchbar.',
+  text: 'Ideal für Unternehmen, die Abläufe vereinfachen wollen: Anfragen, Aufträge oder Kundenportal in einer Web-App. Kombinierbar oder einzeln buchbar.',
   preis: 299, // Can 30.11.2026 (vorher 199,99 €, Jamil #6400)
   /** Einmalige Einrichtung NETTO (Can 30.11.2026: „ab Einrichtungsgebühr 1000 €“). Websites bleiben ohne Einrichtungsgebühr. */
   einrichtung: 1000,
@@ -217,7 +230,8 @@ export const EINMALIG_DAZU = {
 /** Summe der vier Extras einzeln (696 €). */
 export const einmalSumme = () => EINMALIG_DAZU.liste.reduce((s, e) => s + e.preis, 0);
 /** Zeile „Alle vier als Gesamtpaket: 599 € statt 696 €“. */
-export const gesamtZeile = () => `Alle vier als Gesamtpaket: ${euro(EINMALIG_DAZU.gesamt.preis)} statt ${euro(einmalSumme())}`;
+// Abmahn-Check Teil B 30.11.2026: Vergleichspreis als Summe der Einzelpreise benennen (vorher nur „… statt 696 €“)
+export const gesamtZeile = () => `Alle vier als Gesamtpaket: ${euro(EINMALIG_DAZU.gesamt.preis)} statt einzeln zusammen ${euro(einmalSumme())}`;
 
 /** „Direkt buchen“ (Jamil #5085–#5089): Fenster auf den Paketkarten, Hinweis im Fenster und im Kontaktformular. */
 export const BUCHEN = {
@@ -226,7 +240,8 @@ export const BUCHEN = {
   weiter: 'Weiter zur Anfrage', // Jamil #6055 Fr. 18 (vorher „Weiter zur Buchung“)
   ohne: 'Ohne Extras weiter',
   // Jamil #6055 Fr. 18: Satz „Sie erhalten Vertrag und Auftragsbestätigung per E-Mail.“
-  kaufHinweis: 'Kein Online-Kauf: Sie erhalten Vertrag und Auftragsbestätigung per E-Mail. Erst damit ist die Buchung verbindlich.',
+  // Abmahn-Check Teil B 30.11.2026: Laufzeit bei der Paketauswahl (Kontaktformular, Buchen-Fenster); Konstanten von oben, weil LAUFZEIT_HINWEIS erst weiter unten steht
+  kaufHinweis: `Kein Online-Kauf: Sie erhalten Vertrag und Auftragsbestätigung per E-Mail. Erst damit ist die Buchung verbindlich. Monatspakete: ${LAUFZEIT_MONATE} Monate Mindestlaufzeit, danach Verlängerung um je ${VERLAENGERUNG_MONATE} Monate, wenn nicht ${KUENDIGUNGSFRIST_MONATE} Monate vor Ablauf gekündigt wird.`,
   /** Absende-Knopf im Kontaktformular, wenn man aus dem Fenster kommt (Jamil #6055 Fr. 18, vorher „Buchung anfragen“) */
   absenden: 'Paket anfragen',
 };
@@ -237,7 +252,8 @@ export const AUF_ANFRAGE = ['Kundenverwaltung', 'Abläufe automatisieren', 'Vide
 
 /** B2B-Hinweis unter den Preisen. */
 // DACH seit 30.11.2026 (Can): Kunden in Österreich (EU) und der Schweiz – Umsatzsteuer nach den gesetzlichen Regeln (z. B. Reverse-Charge), keine Steuerberatung
-export const B2B_HINWEIS = 'Alle Preise netto zzgl. gesetzlicher MwSt. Unser Angebot richtet sich an Unternehmen und Selbstständige in Deutschland, Österreich und der Schweiz. Für Unternehmen außerhalb Deutschlands richtet sich die Umsatzsteuer nach den gesetzlichen Regeln (zum Beispiel Reverse-Charge).';
+// Abmahn-Check 30.11.2026: ausdrücklich „nur Unternehmer (§ 14 BGB), keine Verbraucher“ (vorher „richtet sich an Unternehmen und Selbstständige“)
+export const B2B_HINWEIS = 'Alle Preise netto zzgl. gesetzlicher MwSt. Unser Angebot richtet sich ausschließlich an Unternehmer im Sinne von § 14 BGB (Unternehmen und Selbstständige) in Deutschland, Österreich und der Schweiz, nicht an Verbraucher. Für Unternehmen außerhalb Deutschlands richtet sich die Umsatzsteuer nach den gesetzlichen Regeln (zum Beispiel Reverse-Charge).';
 /** Laufzeit als kleiner Hinweis. */
 export const LAUFZEIT_HINWEIS = `${LAUFZEIT_MONATE} Monate Mindestlaufzeit, danach Verlängerung um je ${VERLAENGERUNG_MONATE} Monate, wenn nicht ${KUENDIGUNGSFRIST_MONATE} Monate vor Ablauf gekündigt wird.`;
 /** Laufzeit als ganzer Satz für FAQ, Preise und llms.txt (AGB § 9) */
@@ -269,7 +285,7 @@ export const FAQ_PAKETE: PaketFrage[] = [
   { q: 'Kann ich über den Preis verhandeln?',
     a: 'Bei den Paketen nicht. Jeder Kunde zahlt für dieselbe Leistung denselben Preis, das ist fair und für alle planbar. Bei größeren Vorhaben, etwa mit Kundenverwaltung oder automatisierten Abläufen, erstellen wir ein individuelles Angebot nach Ihrem Bedarf.' },
   { q: 'Gibt es Einrichtungskosten?',
-    a: `Für die Website-Pakete nicht. Bei der ${K.name} fällt einmalig eine Einrichtung ${euroAb(K.einrichtung, K.einrichtungAb)} netto an; den genauen Betrag nennen wir Ihnen vorher im Angebot. Einen einmaligen Festpreis zahlen Sie sonst nur, wenn Sie etwas dazubuchen, zum Beispiel ein Logo.` }, // Can 30.11.2026 (Einrichtung Software)
+    a: `Für die Website-Pakete nicht. Beim Paket „${K.name}“ fällt einmalig eine Einrichtung ${euroAb(K.einrichtung, K.einrichtungAb)} netto an; den genauen Betrag nennen wir Ihnen vorher im Angebot. Einen einmaligen Festpreis zahlen Sie sonst nur, wenn Sie etwas dazubuchen, zum Beispiel ein Logo.` }, // Can 30.11.2026 (Einrichtung Software)
   { q: 'Was kostet ein Paket im Jahr?',
     a: `${[...ABO_PAKETE.map((p) => `${p.name} ${euro(jahresPreis(p.preis))}`), `${K.name} ${euroAb(jahresPreis(K.preis), K.ab)}`].join(', ')} netto im Jahr, also 12 Monatspreise. Abgerechnet wird monatlich.` },
   { q: 'Wie lange läuft der Vertrag?',
@@ -282,7 +298,7 @@ export const FAQ_PAKETE: PaketFrage[] = [
     a: 'Ja, ein Wechsel in ein größeres Paket ist möglich. Sagen Sie uns einfach Bescheid, die Einzelheiten besprechen wir mit Ihnen.' },
   // Frage „Wem gehört das Logo …?“ entfernt (Jamil #5975, 15.11.2026)
   { q: 'Sind die Preise netto?',
-    a: 'Ja. Alle Preise verstehen sich netto zzgl. der gesetzlichen Umsatzsteuer von 19 %. Unser Angebot richtet sich an Unternehmen und Selbstständige.' },
+    a: 'Ja. Alle Preise verstehen sich netto zzgl. der gesetzlichen Umsatzsteuer von 19 %. Unser Angebot richtet sich ausschließlich an Unternehmen und Selbstständige (Unternehmer nach § 14 BGB), nicht an Verbraucher.' },
   { q: 'Kann ich meine bestehende Domain mitnehmen?',
     a: 'Ja. Wir übernehmen die Verwaltung Ihrer bestehenden Domain, in der Regel ohne Ausfall.' }, // Jamil #6038, Audit W4
 ];

@@ -1,0 +1,24 @@
+---
+// Sende-Status und Serverfehler für ALLE Formulare (Optik: src/styles/formular.css, Logik: src/lib/formular-ui.ts).
+// [data-fo-status]: „Wird gesendet …“ mit Spinner bzw. Hinweise (E-Mail-Programm in der Vorschau).
+// [data-fo-fehlbox]: erscheint nur bei einem Serverfehler, mit den Alternativen Telefon, WhatsApp und E-Mail.
+import Icon from '../Icon.astro';
+import { company, phoneTel, whatsappLink } from '../../config/site';
+import { UI_EN } from '../../config/i18n/en';
+interface Props { lang?: 'de' | 'en' }
+const { lang = 'de' } = Astro.props;
+const en = lang === 'en';
+const standard = en
+  ? 'Your details are still here. Please try again in a moment or reach us directly:'
+  : 'Ihre Angaben sind noch da. Bitte versuchen Sie es gleich noch einmal oder erreichen Sie uns direkt:';
+const telefon = en ? `+49 ${company.phone.replace(/^0/, '')}` : company.phone;
+---
+<p class="fo-status" role="status" aria-live="polite" data-fo-status></p>
+<div class="fo-fehlbox" role="alert" data-fo-fehlbox hidden>
+  <p class="fo-fehlbox__text"><span><strong>{en ? 'Sorry, that did not work.' : 'Das hat leider nicht geklappt.'}</strong> <span data-fo-fehltext data-standard={standard}>{standard}</span></span></p>
+  <ul class="fo-fehlbox__wege">
+    <li><a href={`tel:${phoneTel()}`}><Icon name="phone" size={18} /> {en ? 'Call' : 'Anrufen'}: {telefon}</a></li>
+    <li><a href={en ? whatsappLink(UI_EN.waText) : whatsappLink()} target="_blank" rel="noopener"><Icon name="whatsapp" size={18} /> WhatsApp<span class="sr-only"> {en ? UI_EN.neuerTab : '(öffnet in neuem Tab)'}</span></a></li>
+    <li><a href={`mailto:${company.email}`}><Icon name="mail" size={18} /> {company.email}</a></li>
+  </ul>
+</div>

@@ -43,7 +43,10 @@ for (const file of files.sort()) {
   const levels = [...html.matchAll(/<h([1-6])[\s>]/g)].map((m) => +m[1]);
   levels.forEach((l, i) => { if (i && l > levels[i - 1] + 1) report(file, `Überschriften-Sprung h${levels[i - 1]} → h${l}`); });
 
-  if (!/<link rel="canonical" href="https:\/\/[^"]+\/"/.test(html)) report(file, 'Canonical fehlt oder ohne abschließenden Slash');
+  // 404-Seite bewusst ohne Canonical (wird unter jeder fehlenden Adresse ausgeliefert, SEO-Technik 30.11.2026)
+  const ist404 = /[\\/]404\.html$/.test(file);
+  if (ist404 && /<link rel="canonical"/.test(html)) report(file, '404-Seite darf kein Canonical haben');
+  if (!ist404 && !/<link rel="canonical" href="https:\/\/[^"]+\/"/.test(html)) report(file, 'Canonical fehlt oder ohne abschließenden Slash');
   // Sprache: deutsche Seiten lang="de", englische (/en/) lang="en"
   const istEn = /(^|[\\/])en[\\/]/.test(file);
   if (istEn ? !/<html lang="en/.test(html) : !/<html lang="de"/.test(html)) report(file, istEn ? 'lang="en" fehlt' : 'lang="de" fehlt');

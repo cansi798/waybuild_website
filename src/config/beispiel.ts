@@ -27,15 +27,16 @@ export const BEISPIEL_SEITE = {
   description: 'Ein Beispiel in 13 Szenen: Wie ein Malerbetrieb mit Website, Kundenportal und eigener Software vom ersten Suchtreffer bis zur Weiterempfehlung arbeitet.',
   kennzeile: 'Beispiel',
   h1: 'So kann es ==laufen==.', // ==…== = goldener Marker (Jamil #7016)
-  intro: 'Vom ersten Google-Treffer bis zur Weiterempfehlung: Erleben Sie in einer kurzen Geschichte, wie ein Malerbetrieb mit webgold arbeitet.',
+  intro: 'Vom ersten Google-Treffer bis zur Weiterempfehlung: Erleben Sie in einer kurzen, frei erfundenen Geschichte, wie ein Malerbetrieb mit webgold arbeiten kann.',
   /** Name der Geschichte für Screenreader (Liste der Szenen) */
   geschichte: 'Die Geschichte von Frau Weber und dem Malerbetrieb Muster in 13 Szenen',
 };
 
 export const BEISPIEL_SZENEN: BeispielSzene[] = [
+  // Abmahn-Check Teil B 30.11.2026: kein Ranking-Versprechen (vorher „… steht ganz oben.“; mit eigenem Firmennamen wirkte das wie eine Zusage)
   { nr: 1, titel: 'Gefunden',
-    text: 'Frau Weber sucht einen Maler. Der Malerbetrieb Muster steht ganz oben.',
-    vorlage: 'Frau Weber sucht {sucht}. {firmaSatz} steht ganz oben.', baustein: 'Gefunden werden',
+    text: 'Frau Weber sucht einen Maler. Der Malerbetrieb Muster taucht in den Ergebnissen auf.',
+    vorlage: 'Frau Weber sucht {sucht}. {firmaSatz} taucht in den Ergebnissen auf.', baustein: 'Gefunden werden',
     bild: 'Handy: Suche „Maler in der Nähe“, Treffer „Malerbetrieb Muster“ oben mit ★ 4,9 und „Heute geöffnet“' },
   { nr: 2, titel: 'Überzeugt',
     text: 'Sie sieht echte Arbeiten, ehrliche Bewertungen und klare Preise.', baustein: 'Bewertungen',
@@ -122,7 +123,7 @@ export const BEISPIEL_TEASER = {
   id: 'beispiel',
   kennzeile: 'Beispiel',
   titel: 'So kann es bei Ihnen laufen.',
-  text: 'Vom ersten Google-Treffer bis zur Weiterempfehlung: Erleben Sie in einer kurzen Geschichte, wie ein Malerbetrieb mit webgold arbeitet.',
+  text: 'Vom ersten Google-Treffer bis zur Weiterempfehlung: Erleben Sie in einer kurzen, frei erfundenen Geschichte, wie ein Malerbetrieb mit webgold arbeiten kann.',
   knopf: 'Beispiel ansehen',
   /** Szenen, die im Teaser als kleines, ruhendes Mini-Mockup (Endzustand) erscheinen */
   vorschau: [1, 10],

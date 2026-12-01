@@ -1,5 +1,5 @@
 ---
-title: "Bei Google vor Ort gefunden werden"
+title: "Google-Profil: bei Google vor Ort gefunden werden" # SEO 30.11.2026 (vorher ohne „Google-Profil:“)
 menuTitel: "Google-Profil"
 gruppe: gefunden
 station: aufmerksamkeit

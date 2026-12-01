@@ -1,0 +1,104 @@
+/* ZWEITE MARKENFARBE „VERTRAUEN“: NACHTBLAU (30.11.2026, Can: „noch etwas andere passende Farbelemente, die passend sind, Vertrauen,
+ * Professionalität und Qualität widerspiegeln“; docs/superpowers/specs/2026-11-30-wow-redesign-design.md, Abschnitt „Vertrauen: Nachtblau“).
+ * Global eingebunden über src/layouts/BaseLayout.astro, gilt auf allen Seiten.
+ *
+ * Bedeutung: Gold = Website, Qualität, Veredelung · Nachtblau = Software, Verlässlichkeit, Professionalität.
+ * Sparsam: Nachtblau nur für Linien, Icons, Zahlen, Häkchen und Vertrauens-Signale; Flächen höchstens Rauchblau (hell). KEINE dunklen Flächen.
+ * Kennzeilen bleiben Gold (#8A6A00), H2 Anthrazit, Marker Metallgold. Kontrast: Nachtblau auf Elfenbein/Rauchblau ≈ 12–13 : 1.
+ * Nur Farben – Maße, Radien, Schatten und Raster der Kacheln kommen aus kacheln.css.
+ *
+ * Inhalt: 1 Tokens · 2 Einheitlicher Abschnittsübergang (geschwungene Haarlinie + Siegel als Hintergrundbilder) · 3 Icons, Zahlen,
+ * Häkchen, Vertrauens-Signale · 4 Software-/Web-App-Bereiche (Rauchblau-Fläche, Akzentlinie Nachtblau → Gold). */
+
+/* ── 1 Tokens ── */
+:root {
+  --nachtblau: #1B2B4B;          /* Text, Icons, Linien */
+  --nachtblau-weich: #3A4D73;    /* Nebenakzente (≈ 8 : 1 auf Weiß) */
+  --rauchblau: #EEF2F8;          /* Flächen hell */
+  --rauchblau-tief: #E3EAF4;     /* Flächen, Verlaufsende */
+  --blau-linie: rgb(27 43 75 / 14%); /* Haarlinie/Rand in Blau */
+  --rauchblau-verlauf: linear-gradient(160deg, #F7F9FC 0%, #EEF2F8 48%, #E3EAF4 100%);
+  /* Akzentlinie Software: Nachtblau → Gold */
+  --akzent-blau-gold: linear-gradient(90deg, #1B2B4B 0%, #3A4D73 34%, #D4AF37 74%, #EFBF04 100%);
+
+  /* Abschnittsübergang (gleiche Formensprache wie die Goldene Schwelle unter dem Hero, J6Schwelle.astro, nur ruhiger):
+     geschwungene Metallgold-Haarlinie, die zu den Rändern ausläuft, darunter eine feine Nachtblau-Begleitlinie (Bild 1200 × 28, wird
+     in die Breite gezogen, Strichstärke bleibt dank non-scaling-stroke gleich), tiefster Punkt in der Mitte bei y = 20 px. */
+  --grenze-linie: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 28' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' x2='1' y1='0' y2='0'%3E%3Cstop offset='.08' stop-color='%23B8901C' stop-opacity='0'/%3E%3Cstop offset='.28' stop-color='%23B8901C'/%3E%3Cstop offset='.42' stop-color='%23EFBF04'/%3E%3Cstop offset='.5' stop-color='%23FFE9A0'/%3E%3Cstop offset='.58' stop-color='%23D4AF37'/%3E%3Cstop offset='.72' stop-color='%239E7A12'/%3E%3Cstop offset='.92' stop-color='%239E7A12' stop-opacity='0'/%3E%3C/linearGradient%3E%3ClinearGradient id='b' x1='0' x2='1' y1='0' y2='0'%3E%3Cstop offset='.16' stop-color='%231B2B4B' stop-opacity='0'/%3E%3Cstop offset='.5' stop-color='%231B2B4B' stop-opacity='.5'/%3E%3Cstop offset='.84' stop-color='%231B2B4B' stop-opacity='0'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M0 8C300 8 450 24 600 24S900 8 1200 8' fill='none' stroke='url(%23b)' stroke-width='1' vector-effect='non-scaling-stroke'/%3E%3Cpath d='M0 4C300 4 450 20 600 20S900 4 1200 4' fill='none' stroke='url(%23g)' stroke-width='1.5' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");
+  /* Siegel: Gold-Rosette (zwölf Blätter, Metallgold) mit Nachtblau-Kern und Glanzpunkt, Elfenbein-Hof deckt die Linie darunter ab */
+  --grenze-siegel: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-12 -12 24 24'%3E%3Cdefs%3E%3ClinearGradient id='m' gradientUnits='userSpaceOnUse' x1='-11' y1='-11' x2='11' y2='11'%3E%3Cstop offset='0' stop-color='%23B8901C'/%3E%3Cstop offset='.32' stop-color='%23EFBF04'/%3E%3Cstop offset='.5' stop-color='%23FFE9A0'/%3E%3Cstop offset='.68' stop-color='%23D4AF37'/%3E%3Cstop offset='1' stop-color='%239E7A12'/%3E%3C/linearGradient%3E%3C/defs%3E%3Ccircle r='11.9' fill='%23FFFEFB'/%3E%3Cg fill='url(%23m)'%3E%3Ccircle r='8.3'/%3E%3Ccircle cx='8.2' r='2.7'/%3E%3Ccircle cx='7.1' cy='4.1' r='2.7'/%3E%3Ccircle cx='4.1' cy='7.1' r='2.7'/%3E%3Ccircle cy='8.2' r='2.7'/%3E%3Ccircle cx='-4.1' cy='7.1' r='2.7'/%3E%3Ccircle cx='-7.1' cy='4.1' r='2.7'/%3E%3Ccircle cx='-8.2' r='2.7'/%3E%3Ccircle cx='-7.1' cy='-4.1' r='2.7'/%3E%3Ccircle cx='-4.1' cy='-7.1' r='2.7'/%3E%3Ccircle cy='-8.2' r='2.7'/%3E%3Ccircle cx='4.1' cy='-7.1' r='2.7'/%3E%3Ccircle cx='7.1' cy='-4.1' r='2.7'/%3E%3C/g%3E%3Ccircle r='5.3' fill='%231B2B4B' stroke='%23FFFEFB' stroke-width='.9'/%3E%3Ccircle cx='-1.7' cy='-1.8' r='1.25' fill='%23FFE9A0'/%3E%3C/svg%3E");
+  /* fertige Hintergrund-Ebenen (Box 28 px hoch). UI-Befund 11 (30.11.2026): Siegel nur noch an den großen Übergängen, sonst Ruhe.
+     --grenze-bild-siegel = geschwungene Linie + Siegel 20 px (Mitte auf dem tiefsten Punkt der Linie) – NUR: vor den Preisen
+       (#preise-start, start-6176.css; /en/ #pricing, en.css), Abschluss (#kontakt-bereich, unten), Unterkante PageHeader.
+       Die Goldene Schwelle unter dem Hero (J6Schwelle) zeichnet ihr Siegel selbst.
+     --grenze-bild = Standard an allen übrigen Grenzen: feine, ruhige Gold-Haarlinie (1 px, zu den Rändern auslaufend) genau auf der
+       Grenze (14 px = Mitte der Box, die mit top: -14px auf der Grenze sitzt). vorher war --grenze-bild überall Linie + Siegel. */
+  --grenze-bild-siegel: var(--grenze-siegel) 50% 10px / 20px 20px no-repeat, var(--grenze-linie) 50% 0 / 100% 28px no-repeat;
+  --grenze-bild: linear-gradient(90deg, rgb(212 175 55 / 0) 8%, rgb(212 175 55 / 50%) 30%, rgb(212 175 55 / 50%) 70%, rgb(212 175 55 / 0) 92%) 0 14px / 100% 1px no-repeat;
+}
+
+/* ── 2 Einheitlicher Abschnittsübergang ──
+   Die Boxen setzen start-6176.css (Block „C“, Startseite), seite-rhythmus.css (Unterseiten), PageHeader.astro (Unterkante des Seitenkopfs),
+   start-6402.css/hier (#kontakt-bereich) und NaechsterSchritt.astro/hier (.ns, Unterkante). Bewegung, ruhig: Linie und Siegel öffnen sich
+   beim Hereinscrollen aus der Mitte (clip-path, scroll-getrieben, nur mit animation-timeline; sonst und bei reduzierter Bewegung steht sie). */
+@keyframes grenze-auf { from { clip-path: inset(0 50% 0 50%); opacity: .2; } 30% { opacity: 1; } to { clip-path: inset(0 0 0 0); opacity: 1; } }
+
+/* Abschluss der Startseite (#kontakt-bereich, J6Start): Horizontlinie oben in derselben Form (vorher gerade Metallgold-Linie, start-6402.css) */
+#kontakt-bereich.js7--edel .js7-licht__horizont { height: 28px; background: var(--grenze-bild-siegel); }
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    /* Zeitleiste/Bereich aus start-6402.css bleiben, nur die Bewegung wird zum Öffnen aus der Mitte (statt scaleX, das das Siegel verzerrt) */
+    #kontakt-bereich.js7--edel .js7-licht__horizont { animation-name: grenze-auf; }
+  }
+}
+/* „Nächster Schritt“ (.ns) unten zur Fußzeile: seit UI-Befund 11 (30.11.2026) wieder die eigene gerade Haarlinie (1 px,
+   NaechsterSchritt.astro); vorher hier Linie + Siegel: html .ns.ns::after { height: 28px; background: var(--grenze-bild); } */
+
+/* ── 3 Icons, Zahlen, Häkchen, Vertrauens-Signale ── */
+/* Icons in Karten/Kacheln: Linie Nachtblau in der Champagner-Plakette mit Metallgold-Rand (kacheln.css) – Gold + Blau = edel + seriös */
+:root .plakette:not(.plakette--still) { color: var(--nachtblau); }
+
+/* Häkchen in „Enthalten“-Listen: Nachtblau mit kleinem Goldakzent (versetzter Goldschatten) */
+:root :is(.jpr-liste svg, .sn-paket__liste svg, .sn-paket__liste .icon, .jl-karte__check, .js-punkt__check, .spr-vgl__ja) {
+  color: var(--nachtblau); filter: drop-shadow(1.5px 1.5px 0 rgb(212 175 55 / 60%));
+}
+/* Aufzählungspunkte in Leistungslisten: Nachtblau-Punkt mit feinem Goldring */
+:root .sn-punkt { background: var(--nachtblau); box-shadow: 0 0 0 2px #FFFEFB, 0 0 0 3px rgb(212 175 55 / 70%); }
+:root .en-haken li::before { background: var(--nachtblau); box-shadow: 0 0 0 2px #FFFEFB, 0 0 0 3.5px rgb(212 175 55 / 70%); }
+
+/* Zahlen und Schrittnummern: Nachtblau */
+:root :is(.sf-gruppe__nr, .swi-nr, .jp-karte__nr, .je-kennzahl__wert) { color: var(--nachtblau); }
+:root .jm-tab__nr { color: var(--nachtblau); }
+
+/* Vertrauens-Signale (Laufzeit, Hinweise unter Preisen): Nachtblau weich */
+:root :is(.sn-paket__laufzeit, .jpr-hinweis) { color: var(--nachtblau-weich); }
+
+/* ── 4 Software-/Web-App-Bereiche: Rauchblau-Verlauf statt Champagner, Akzentlinie Nachtblau → Gold ── */
+/* Startseite: Web-App-Karte (J6Leistungen) – Fläche, Rand, Akzentlinie oben, Ablauf-Chips */
+#leistungen-ueberblick .jl-karte[data-leistung='webapp'] { background: var(--rauchblau-verlauf); border-color: rgb(27 43 75 / 16%); }
+#leistungen-ueberblick .jl-karte[data-leistung='webapp']::before { background: var(--akzent-blau-gold); }
+#leistungen-ueberblick .jl-karte[data-leistung='webapp'] .jl-fluss__schritt { background: #FFFFFF; border-color: rgb(27 43 75 / 18%); color: var(--nachtblau); }
+#leistungen-ueberblick .jl-karte[data-leistung='webapp'] .jl-chip { background: #FFFFFF; border-color: rgb(27 43 75 / 16%); color: var(--nachtblau); }
+#leistungen-ueberblick .jl-karte[data-leistung='webapp'] .jl-karte__int { border-top-color: var(--blau-linie); }
+/* Startseite „Ihre Website. Wir kümmern uns.“: der Baustein „+ Web-App“ in der Wachstums-Grafik */
+#starten .js-bau.js-bau--4 { background: var(--rauchblau); border-color: var(--nachtblau-weich); color: var(--nachtblau); }
+
+/* Software-Paketkarten: Startseite (J6Preise, 3. Karte), /preise/ (#komplettpaket), /en/ + /en/pricing/ (#pk-software).
+   Akzentlinie als oberste Hintergrund-Ebene (3 px), darunter Rauchblau; Rand in Blau-Haarlinie. */
+#preise-start .jpr-karte.jpr-karte--plus,
+#komplettpaket.sn-paket,
+#pk-software.en-paket {
+  background: var(--akzent-blau-gold) 0 0 / 100% 3px no-repeat, var(--rauchblau-verlauf);
+  border-color: rgb(27 43 75 / 16%);
+}
+
+/* /leistungen/software/: Wechsel Elfenbein / Rauchblau statt Elfenbein / Champagner (seite-rhythmus.css), Preiskarte Rauchblau mit
+   Kante Nachtblau → Gold. Erkannt über die kanonische Adresse der Seite (kein Eingriff in Layout oder Seitendatei nötig). */
+:root:has(link[rel='canonical'][href$='/leistungen/software/']) main > :nth-child(even of .section:not(.section--dark), .sb-film, .bsp-abschnitt) {
+  --band: #EEF2F8;
+  background: linear-gradient(180deg, #FFFEFB 0%, #EEF2F8 16%, #EEF2F8 84%, #FFFEFB 100%);
+}
+:root:has(link[rel='canonical'][href$='/leistungen/software/']) .ls-preis.karte--hervor {
+  background: linear-gradient(160deg, #F7F9FC, #EEF2F8) padding-box,
+    linear-gradient(135deg, #1B2B4B 0%, #3A4D73 36%, #D4AF37 72%, #EFBF04 100%) border-box;
+}

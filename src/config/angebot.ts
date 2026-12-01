@@ -34,7 +34,7 @@ export const TAGESSATZ = 760;
 /** Zusatzstunden für Kunden mit Pflege-/Betreuungsvertrag */
 export const STUNDENSATZ_VERTRAG = 85;
 
-export const REAKTION_HINWEIS = 'Antwortzeiten gelten werktags (Mo–Fr, 9 bis 17 Uhr) und beschreiben, wann wir mit der Bearbeitung beginnen – nicht die Lösungszeit.';
+export const REAKTION_HINWEIS = 'Nachrichten nehmen wir rund um die Uhr entgegen; Antwortzeiten gelten werktags (Montag bis Freitag) und beschreiben, wann wir mit der Bearbeitung beginnen – nicht die Lösungszeit.';
 
 const eur = (n: number, ab = false) =>
   `${ab ? 'ab ' : ''}${new Intl.NumberFormat('de-DE', { minimumFractionDigits: Number.isInteger(n) ? 0 : 2, maximumFractionDigits: 2 }).format(n)} €`;

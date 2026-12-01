@@ -1,5 +1,5 @@
 ---
-title: "Mit Ihrer Website bei Google gefunden werden"
+title: "SEO: mit Ihrer Website bei Google gefunden werden" # SEO 30.11.2026 (vorher ohne „SEO:“)
 menuTitel: "Suchmaschinen-Optimierung"
 gruppe: gefunden
 station: aufmerksamkeit
@@ -12,7 +12,7 @@ fragen:
   - frage: "Was ist der Unterschied zwischen Profi-Website und Website + Google & KI?"
     antwort: "Im Paket Profi-Website richten wir Ihre Website beim Erstellen sauber ein. Ab Website + Google & KI finden wir zusätzlich heraus, wonach Ihre Kunden suchen, richten Ihre Seiten gezielt darauf aus und verknüpfen Ihr Google-Profil mit der Website."
   - frage: "Was haben KI-Assistenten mit meiner Website zu tun?"
-    antwort: "Manche Kunden fragen heute auch ChatGPT oder andere KI-Assistenten nach einem passenden Anbieter. Wir bereiten Ihre Website so auf, dass solche Assistenten Ihr Angebot richtig verstehen."
+    antwort: "Manche Kunden fragen heute auch ChatGPT oder andere KI-Assistenten nach einem passenden Anbieter. Wir bereiten Ihre Website so auf, dass solche Assistenten Ihr Angebot besser verstehen können. Ob und wie sie Sie nennen, entscheiden die Anbieter der Assistenten."
   - frage: "Muss ich dafür selbst Texte schreiben?"
     antwort: "Nein. Die Texte erarbeiten wir gemeinsam mit Ihnen und achten dabei auf die Begriffe, mit denen Ihre Kunden suchen."
 probleme:
@@ -24,7 +24,7 @@ probleme:
     text: "Leistungen heißen im Betrieb oft anders, als Kunden danach suchen."
   - icon: bot
     titel: "KI-Assistenten kennen Sie nicht"
-    text: "ChatGPT nennt Ihr Unternehmen eher, wenn Ihr Angebot gut verständlich ist."
+    text: "Ein unklar beschriebenes Angebot können KI-Assistenten wie ChatGPT schwer einordnen."
 umfang:
   - icon: doc
     text: "Klare Titel und Überschriften"

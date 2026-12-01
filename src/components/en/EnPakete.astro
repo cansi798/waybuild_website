@@ -3,6 +3,7 @@
 // formatiert en-GB (€54.99). Knopf je Karte → /en/contact/?package=<id> (das Kontaktformular wählt das Anliegen vor).
 
 import { href } from '../../lib/paths';
+import Icon from '../Icon.astro';
 import { KOMPLETTPAKET as K } from '../../config/pakete-abo';
 import { paketeEn, SOFTWARE_EN, PREISE_EN, eur, EINRICHTUNG_SOFTWARE } from '../../config/i18n/en';
 
@@ -11,11 +12,12 @@ const { kompakt = false } = Astro.props;
 const pakete = paketeEn();
 ---
 
-<ul class="en-pakete">
+{/* UI-Befund 5: Zeilen aller Karten bündig (reihe--buendig, kacheln.css), Listen mit demselben Häkchen wie auf den deutschen Seiten */}
+<ul class="reihe reihe--3 reihe--buendig" style="--zeilen: 5">
   {pakete.map((p) => (
-    <li class:list={['en-paket reveal', { 'en-paket--tipp': p.empfohlen }]} id={`pk-${p.id}`}>
+    <li class:list={['karte en-paket reveal', { 'karte--hervor en-paket--tipp': p.empfohlen }]} id={`pk-${p.id}`}>
       <p class="en-paket__tag">{p.kurz}</p>
-      <h3 class="en-paket__name">{p.name}</h3>
+      <h3 class="karte__titel">{p.name}</h3>
       <p class="en-paket__preis">
         <span class="en-paket__betrag">{eur(p.preis)}</span>
         <span class="en-paket__einheit">net / month, plus VAT</span>
@@ -24,14 +26,14 @@ const pakete = paketeEn();
       <div class="en-paket__inhalt">
         {!kompakt && <p class="en-paket__fuer">{p.fuer}</p>}
         {p.baut && !kompakt && <p class="en-paket__alles">{PREISE_EN.alles(p.baut)}</p>}
-        <ul class="en-haken">{p.liste.map((l) => <li>{l}</li>)}</ul>
+        <ul class="sn-paket__liste">{p.liste.map((l) => <li><Icon name="check" size={18} /><span>{l}</span></li>)}</ul>
       </div>
-      <a class:list={['btn en-btn', { 'en-btn--hell': !p.empfohlen }]} href={href(`/en/contact/?package=${p.id}`)}>{PREISE_EN.waehlen}</a>
+      <a class:list={['btn en-btn karte__fuss', { 'en-btn--hell': !p.empfohlen }]} href={href(`/en/contact/?package=${p.id}`)}>{PREISE_EN.waehlen}</a>
     </li>
   ))}
-  <li class="en-paket reveal" id="pk-software">
+  <li class="karte en-paket reveal" id="pk-software">
     <p class="en-paket__tag">+ On its own or combined</p>
-    <h3 class="en-paket__name">{SOFTWARE_EN.name}</h3>
+    <h3 class="karte__titel">{SOFTWARE_EN.name}</h3>
     <p class="en-paket__preis">
       {K.ab && <span class="en-paket__ab">from</span>}
       <span class="en-paket__betrag">{eur(K.preis)}</span>
@@ -40,8 +42,8 @@ const pakete = paketeEn();
     </p>
     <div class="en-paket__inhalt">
       {!kompakt && <p class="en-paket__fuer">{SOFTWARE_EN.kurz} {SOFTWARE_EN.kombi}</p>}
-      <ul class="en-haken">{SOFTWARE_EN.leistungen.map((l) => <li>{l}</li>)}</ul>
+      <ul class="sn-paket__liste">{SOFTWARE_EN.leistungen.map((l) => <li><Icon name="check" size={18} /><span>{l}</span></li>)}</ul>
     </div>
-    <a class="btn en-btn en-btn--hell" href={href('/en/contact/?package=software')}>{PREISE_EN.waehlen}</a>
+    <a class="btn en-btn en-btn--hell karte__fuss" href={href('/en/contact/?package=software')}>{PREISE_EN.waehlen}</a>
   </li>
 </ul>

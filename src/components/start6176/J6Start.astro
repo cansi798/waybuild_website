@@ -11,14 +11,17 @@ import { company, phoneTel, whatsappLink } from '../../config/site';
 import Icon from '../Icon.astro';
 import { href } from '../../lib/paths';
 import SchnellFelder from './SchnellFelder.astro';
+import FormDatenschutz from '../formular/FormDatenschutz.astro';
+import FormStatus from '../formular/FormStatus.astro';
 import { FORM_ENDPOINT } from '../../lib/formular';
+// 30.11.2026: EIN Formular-Design für alle Formulare (.fo, src/styles/formular.css); Prüf-/Sende-Helfer src/lib/formular-ui.ts
+import '../../styles/formular.css';
 const endpoint = FORM_ENDPOINT;
 const G = T.gespraech, S = T.schnell;
-const ds = href('/datenschutz/');
 // 30.11.2026 (Can: „heller, passend zum Logo, edel – eben wie Gold“): Abschluss als helle, edle Bühne (Klammer zum Hero) – Champagner-
 // Verlauf, goldenes „Feierabend-Licht“ geht beim Hereinscrollen auf, Formulare mit Metallgold-Kante (start-6402.css, „edel“).
 // Kunde 30.11.2026: Schnellstart auch ohne bestehende Website (Umschalter „Ich habe noch keine Website“, Anker #start-ohne-website,
-// ?ohne=1). Ohne JS (und mit :has) blendet CSS das Adressfeld aus und die Betriebsfelder ein; die Pflicht prüft das Skript unten.
+// ?ohne=1). Das Skript unten blendet das Adressfeld aus und die Betriebsfelder ein (hidden/disabled) und prüft die Pflichtfelder.
 const O = S.ohne;
 ---
 
@@ -31,63 +34,148 @@ const O = S.ohne;
     </div>
 
     {/* Jamil #7092: Sprungziel aller „Kostenlose Erstberatung“-Knöpfe = die Karten-Zeile (direkt unter der Kopfzeile, Abstand: start-6402.css) */}
-    <div class="js7-karten" id="kontakt-start">
-      <form class="js7-karte" id="start-gespraech" data-js7 data-betreff={G.betreff} data-weg="gespraech" data-endpoint={endpoint}
+    {/* UI-Befund 4 (30.11.2026): EINE Karte mit Umschalter „Gespräch vereinbaren | Direkt-Vorschau“ statt zwei Formularen untereinander.
+        Ohne JS bleibt die Tab-Leiste verborgen (hidden) und beide Formulare stehen da wie vorher; das Skript unten schaltet die Tabs ein
+        (role=tab/tabpanel, Tastatur ←/→/Pos1/Ende). Sprungziele: #kontakt-start und #start-gespraech → Gespräch, #start-schnell und
+        #start-ohne-website (auch ?ohne=1) → Direkt-Vorschau (Standard). Feldnamen, IDs und Versand unverändert. */}
+    <div class="js7-karten" id="kontakt-start" data-js7-wahl>
+      <div class="js7-wahl" role="tablist" aria-label={T.wahl.label} hidden>
+        <button type="button" class="js7-wahl__tab" role="tab" id="js7-tab-gespraech" aria-controls="start-gespraech" aria-selected="false" tabindex="-1">{T.wahl.gespraech}</button>
+        <button type="button" class="js7-wahl__tab" role="tab" id="js7-tab-schnell" aria-controls="start-schnell" aria-selected="true" tabindex="0">{T.wahl.schnell}</button>
+      </div>
+      <form class="karte js7-karte fo" id="start-gespraech" data-js7 data-betreff={G.betreff} data-weg="gespraech" data-endpoint={endpoint}
         data-mailto={company.email} data-thanks={href('/danke/')} novalidate aria-labelledby="js7-g-h">
         <p class="js7-karte__art">{G.art}</p>
         <span class="js7-badge">{G.badge}</span>
-        <h3 id="js7-g-h" class="js7-karte__titel">{G.titel}</h3>
-        <p class="js7-karte__text">{G.text}</p>
-        <label class="js7-feld"><span>{G.name}*</span><input name="name" autocomplete="name" required /></label>
-        <label class="js7-feld"><span>{G.kontakt}*</span><input name="kontakt" autocomplete="email" required data-art="kontakt" />{/* ohne inputmode=email: Telefonnummer muss am Handy genauso leicht gehen (Loop 22.11.2026) */}</label>
-        <fieldset class="js7-chips">
-          <legend>{G.grob} <small>{G.optional}</small></legend>
-          {G.themen.map((t) => <label class="js7-chip"><input type="radio" name="thema" value={t} /><span>{t}</span></label>)}
+        <h3 id="js7-g-h" class="karte__titel js7-karte__titel">{G.titel}</h3>
+        <p class="karte__text js7-karte__text">{G.text}</p>
+        <div class="fo-feld">
+          <label for="sg-name">{G.name}<span class="fo-pflicht" aria-hidden="true">*</span></label>
+          <input id="sg-name" name="name" autocomplete="name" required />
+        </div>
+        <div class="fo-feld">
+          <label for="sg-kontakt">{G.kontakt}<span class="fo-pflicht" aria-hidden="true">*</span></label>
+          <input id="sg-kontakt" name="kontakt" autocomplete="email" required data-art="kontakt" />{/* ohne inputmode=email: Telefonnummer muss am Handy genauso leicht gehen (Loop 22.11.2026) */}
+        </div>
+        <fieldset class="fo-chips">
+          <legend>{G.grob} <span class="fo-zusatz">{G.optional}</span></legend>
+          {G.themen.map((t) => <label class="fo-chip"><input type="radio" name="thema" value={t} /><span>{t}</span></label>)}
         </fieldset>
-        <input type="text" name="website" class="js7-hp" tabindex="-1" autocomplete="off" aria-hidden="true" />
+        <input type="text" name="website" class="fo-hp" tabindex="-1" autocomplete="off" aria-hidden="true" />
         <input type="hidden" name="paket" value="" />
-        <label class="js7-check"><input type="checkbox" name="datenschutz" required /><span>Ich habe die <a href={ds}>Datenschutzerklärung</a> gelesen und bin mit der Verarbeitung meiner Angaben zur Bearbeitung der Anfrage einverstanden.*</span></label>
-        <button class="btn btn--lg js7-btn" type="submit">{G.knopf}</button>
-        <p class="js7-status" role="status" aria-live="polite"></p>
+        <FormDatenschutz />
+        <button class="fo-knopf js7-knopf" type="submit">{G.knopf}</button>
+        <FormStatus />
       </form>
 
-      <form class="js7-karte" id="start-schnell" data-js7 data-betreff={S.betreff} data-weg="schnell" data-endpoint={endpoint}
+      <form class="karte js7-karte fo" id="start-schnell" data-js7 data-betreff={S.betreff} data-weg="schnell" data-endpoint={endpoint}
         data-mailto={company.email} data-thanks={href('/danke/')} novalidate aria-labelledby="js7-s-h">
         <p class="js7-karte__art">{S.art}</p>
         <span class="js7-badge js7-badge--hell">{S.badge}</span>
-        <h3 id="js7-s-h" class="js7-karte__titel">{S.titel}</h3>
-        <p class="js7-karte__text">{S.text}</p>
+        <h3 id="js7-s-h" class="karte__titel js7-karte__titel">{S.titel}</h3>
+        <p class="karte__text js7-karte__text">{S.text}</p>
         {/* type=text statt url: „www.webgold.io“ ohne https:// soll gehen; Prüfung im Skript */}
-        <label class="js7-feld js7-feld--url"><span>{S.url}*</span><input name="website_url" type="text" inputmode="url" autocomplete="url" placeholder={S.urlBeispiel} required data-art="url" /></label>
-        {/* Kunde 30.11.2026: ohne bestehende Website anfragen. Feldnamen nur a–z/_ (server/anfrage.php), Betreff-Zusatz aus data-betreff-zusatz */}
-        <div class="js7-ohne" id="start-ohne-website" data-ohne data-betreff-zusatz={O.betreff}>
-          <label class="js7-schalter"><input type="checkbox" name="keine_website" value="ja" data-ohne-schalter /><span>{O.schalter}</span></label>
-          <div class="js7-ohne__felder">
-            <label class="js7-feld"><span>{O.firma}*</span><input name="firma" type="text" autocomplete="organization" data-ohne-pflicht data-fehler={O.firmaFehler} /></label>
-            <label class="js7-feld"><span>{O.branche}*</span><input name="branche" type="text" placeholder={O.brancheBeispiel} data-ohne-pflicht data-fehler={O.brancheFehler} /></label>
-            <label class="js7-feld"><span>{O.ort} <small>{S.optional}</small></span><input name="ort" type="text" autocomplete="address-level2" /></label>
-            <label class="js7-feld"><span>{O.wunsch} <small>{S.optional}</small></span><textarea name="wunsch" rows="3" maxlength="800" placeholder={O.wunschBeispiel}></textarea></label>
+        <div class="fo-feld" data-ohne-aus>
+          <label for="ss-website-url">{S.url}<span class="fo-pflicht" aria-hidden="true">*</span></label>
+          <input id="ss-website-url" name="website_url" type="text" inputmode="url" autocomplete="url" placeholder={S.urlBeispiel} required data-art="url" />
+        </div>
+        {/* Kunde 30.11.2026: ohne bestehende Website anfragen. Feldnamen nur a–z/_ (server/anfrage.php), Betreff-Zusatz aus data-betreff-zusatz.
+            Gleicher Aufbau wie auf der Kontaktseite (data-ohne-aus / data-ohne-an, Skript unten). */}
+        <div class="fo-ohne" id="start-ohne-website" data-ohne data-betreff-zusatz={O.betreff}>
+          <label class="fo-schalter"><input type="checkbox" name="keine_website" value="ja" data-ohne-schalter /><span>{O.schalter}</span></label>
+          <div class="fo-ohne__felder" data-ohne-an hidden>
+            <div class="fo-feld">
+              <label for="ss-firma">{O.firma}<span class="fo-pflicht" aria-hidden="true">*</span></label>
+              <input id="ss-firma" name="firma" type="text" autocomplete="organization" data-ohne-pflicht data-fehler={O.firmaFehler} disabled />
+            </div>
+            <div class="fo-feld">
+              <label for="ss-branche">{O.branche}<span class="fo-pflicht" aria-hidden="true">*</span></label>
+              <input id="ss-branche" name="branche" type="text" placeholder={O.brancheBeispiel} data-ohne-pflicht data-fehler={O.brancheFehler} disabled />
+            </div>
+            <div class="fo-feld">
+              <label for="ss-ort">{O.ort} <span class="fo-zusatz">{S.optional}</span></label>
+              <input id="ss-ort" name="ort" type="text" autocomplete="address-level2" disabled />
+            </div>
+            <div class="fo-feld">
+              <label for="ss-wunsch">{O.wunsch} <span class="fo-zusatz">{S.optional}</span></label>
+              <textarea id="ss-wunsch" name="wunsch" rows="3" maxlength="800" placeholder={O.wunschBeispiel} disabled></textarea>
+            </div>
           </div>
         </div>
-        <SchnellFelder />
-        <button class="btn btn--lg js7-btn" type="submit">{S.knopf}</button>
-        <p class="js7-status" role="status" aria-live="polite"></p>
+        <SchnellFelder id="ss" />
+        <button class="fo-knopf js7-knopf" type="submit">{S.knopf}</button>
+        <FormStatus />
       </form>
     </div>
 
     {/* 30.11.2026 (Sichtprüfung): Vertrauenssatz und „Lieber direkt?“ zu EINER Zeile zusammengefasst (Gründerfotos entfallen) */}
     <div class="js7-direkt">
       <span class="js7-direkt__text">{T.vertrauen}</span>
-      <a class="js7-direkt__btn js7-direkt__btn--wa" href={whatsappLink()} target="_blank" rel="noopener"><Icon name="whatsapp" size={20} /> WhatsApp schreiben<span class="sr-only"> (öffnet in neuem Tab)</span></a>
-      <a class="js7-direkt__btn" href={`tel:${phoneTel()}`}><Icon name="phone" size={20} /> {company.phone}</a>
+      <div class="knopfpaar knopfpaar--mitte">
+        <a class="js7-direkt__btn js7-direkt__btn--wa" href={whatsappLink()} target="_blank" rel="noopener"><Icon name="whatsapp" size={20} /> WhatsApp schreiben<span class="sr-only"> (öffnet in neuem Tab)</span></a>
+        <a class="js7-direkt__btn" href={`tel:${phoneTel()}`}><Icon name="phone" size={20} /> {company.phone}</a>
+      </div>
     </div>
   </div>
 </section>
 
 <script>
-  const MAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
-  const TEL = /^[+\d][\d\s/()-]{5,}$/;
-  const URL_OK = (v: string) => { try { const u = new URL(/^https?:\/\//i.test(v) ? v : `https://${v}`); return /\.[a-z]{2,}$/i.test(u.hostname); } catch { return false; } };
+  // Prüf-/Sende-Helfer gemeinsam mit Kontaktseite und EN Contact (src/lib/formular-ui.ts); Optik: src/styles/formular.css (.fo).
+  import { MAIL, TEL, URL_OK, mitHttps, setzeFehler, pruefeAlle, liveNachpruefen, datenschutzMeldung, sendet, zeigeStatus, zeigeServerfehler, sendeAnfrage, type Feld } from '../../lib/formular-ui';
+  // UI-Befund 4 (30.11.2026): Umschalter zwischen den beiden Formularen (Tabs). Ohne JS stehen beide Formulare untereinander.
+  type Weg = 'gespraech' | 'schnell';
+  const wahl = document.querySelector<HTMLElement>('[data-js7-wahl]');
+  const tabliste = wahl?.querySelector<HTMLElement>('[role="tablist"]');
+  const tabs = tabliste ? [...tabliste.querySelectorAll<HTMLButtonElement>('[role="tab"]')] : [];
+  const tafel = (t: HTMLButtonElement) => document.getElementById(t.getAttribute('aria-controls') ?? '');
+  /** Weg zu einem Sprungziel: #kontakt-start (alle „Erstberatung“-Knöpfe) und #start-gespraech → Gespräch, sonst Direkt-Vorschau */
+  const wegZu = (hash: string): Weg | null =>
+    hash === '#start-gespraech' || hash === '#kontakt-start' ? 'gespraech'
+    : hash === '#start-schnell' || hash === '#start-ohne-website' ? 'schnell' : null;
+  const zeigeWeg = (weg: Weg, fokus = false) => {
+    tabs.forEach((t) => {
+      const an = t.id === `js7-tab-${weg}`;
+      t.setAttribute('aria-selected', String(an));
+      t.tabIndex = an ? 0 : -1;
+      const p = tafel(t);
+      if (p) p.hidden = !an;
+      if (an && fokus) t.focus();
+    });
+  };
+  if (wahl && tabliste && tabs.length === 2 && tabs.every(tafel)) {
+    tabs.forEach((t) => {
+      const p = tafel(t)!;
+      p.setAttribute('role', 'tabpanel');
+      p.setAttribute('aria-labelledby', t.id);
+    });
+    tabliste.hidden = false;
+    wahl.classList.add('js7-karten--wahl');
+    const start = new URLSearchParams(location.search).get('ohne') === '1' ? 'schnell' : wegZu(location.hash) ?? 'schnell';
+    zeigeWeg(start);
+    // Beim Laden mit Anker auf eines der Formulare: nach dem Umschalten (das andere Formular verschwindet, die Lage ändert sich) erneut
+    // dorthin springen. #start-ohne-website erledigt zumOhne() unten.
+    if (location.hash === '#start-gespraech' || location.hash === '#start-schnell')
+      requestAnimationFrame(() => document.querySelector(location.hash)?.scrollIntoView({ block: 'start', behavior: 'instant' }));
+    tabs.forEach((t, i) => {
+      t.addEventListener('click', () => zeigeWeg(t.id === 'js7-tab-gespraech' ? 'gespraech' : 'schnell'));
+      t.addEventListener('keydown', (e) => {
+        const n = e.key === 'ArrowRight' ? (i + 1) % tabs.length : e.key === 'ArrowLeft' ? (i - 1 + tabs.length) % tabs.length
+          : e.key === 'Home' ? 0 : e.key === 'End' ? tabs.length - 1 : -1;
+        if (n < 0) return;
+        e.preventDefault();
+        zeigeWeg(tabs[n].id === 'js7-tab-gespraech' ? 'gespraech' : 'schnell', true);
+      });
+    });
+    // Links auf die Sprungziele öffnen den passenden Tab, BEVOR gescrollt wird (Capture-Phase: vor den Klick-Skripten der
+    // Knöpfe, z. B. J6Erstsehen, und vor dem Sprung des Browsers). Fremde Seiten (/#start-…) laufen über den Anker beim Laden.
+    document.addEventListener('click', (e) => {
+      const a = (e.target as Element | null)?.closest?.('a[href*="#"]') as HTMLAnchorElement | null;
+      if (!a || a.pathname !== location.pathname || a.origin !== location.origin) return;
+      const weg = wegZu(a.hash);
+      if (weg) zeigeWeg(weg);
+    }, true);
+    addEventListener('hashchange', () => { const weg = wegZu(location.hash); if (weg) zeigeWeg(weg); });
+  }
   // Paket-Knöpfe aus Abschnitt 6 (J6Preise, data-paket): gewähltes Paket ins Ziel-Formular übernehmen (MKT-002)
   document.querySelectorAll<HTMLAnchorElement>('a[data-paket][href^="#start-"]').forEach((a) => a.addEventListener('click', () => {
     document.querySelectorAll<HTMLInputElement>('form[data-js7] input[name="paket"]').forEach((f) => { f.value = ''; }); // nur das zuletzt gewählte Paket
@@ -100,29 +188,21 @@ const O = S.ohne;
   const grosses = document.querySelector<HTMLInputElement>('#start-schnell input[name="website_url"]');
   if (vorgabe && grosses && !grosses.value) grosses.value = vorgabe;
   document.querySelectorAll<HTMLFormElement>('form[data-js7]').forEach((form) => {
-    const status = form.querySelector<HTMLElement>('.js7-status')!;
-    const felder = [...form.querySelectorAll<HTMLInputElement>('input[required], input[data-art="telefon"], input[data-ohne-pflicht]')];
-    const meldung = (f: HTMLInputElement): string => {
+    // Meldungen unter dem Feld (aria-invalid + aria-describedby), Fokus auf das erste fehlerhafte Feld
+    const regel = (f: Feld): string => {
       const v = f.value.trim();
-      if (!f.required) return ''; // Telefon ist nur bei WhatsApp/Beides Pflicht
-      if (f.dataset.art === 'telefon') return !v ? f.dataset.fehler! : TEL.test(v) ? '' : f.dataset.pruefen!;
-      if (f.type === 'checkbox') return f.checked ? '' : 'Bitte stimmen Sie der Datenschutzerklärung zu.';
+      if (f instanceof HTMLInputElement && f.type === 'checkbox') return f.checked ? '' : datenschutzMeldung(form);
+      if (f.dataset.art === 'telefon') return !v ? (f.required ? f.dataset.fehler! : '') : TEL.test(v) ? '' : f.dataset.pruefen!; // Pflicht nur bei WhatsApp/Beides
+      if (!f.required && !v) return '';
       if (!v && f.hasAttribute('data-ohne-pflicht')) return f.dataset.fehler!; // ohne Website: Betrieb + Angebot
-      if (!v) return f.name === 'name' ? 'Bitte geben Sie Ihren Namen an.' : f.name === 'website_url' ? 'Bitte geben Sie Ihre Website-Adresse an.' : f.name === 'kontakt' ? 'Bitte geben Sie eine Telefonnummer oder E-Mail-Adresse an.' : 'Bitte geben Sie Ihre E-Mail-Adresse an.';
+      if (!v) return f.name === 'name' ? 'Bitte geben Sie Ihren Namen an.' : f.name === 'website_url' ? 'Bitte geben Sie Ihre Website-Adresse an.' : f.name === 'kontakt' ? 'Bitte geben Sie eine Telefonnummer oder E-Mail-Adresse an.' : 'Bitte geben Sie Ihre E-Mail-Adresse an (dorthin schicken wir den Vorschau-Link).';
       if (f.dataset.art === 'kontakt' && !MAIL.test(v) && !TEL.test(v)) return 'Bitte prüfen Sie die Angabe (Telefonnummer oder E-Mail, zum Beispiel name@firma.de).';
       if (f.dataset.art === 'url' && !URL_OK(v)) return 'Bitte prüfen Sie die Adresse (zum Beispiel www.webgold.io).';
-      if (f.type === 'email' && !MAIL.test(v)) return 'Bitte prüfen Sie die E-Mail-Adresse (zum Beispiel name@firma.de).';
+      if (f.name === 'email' && !MAIL.test(v)) return 'Bitte prüfen Sie die E-Mail-Adresse (zum Beispiel name@firma.de).';
       return '';
     };
-    const zeige = (f: HTMLInputElement) => {
-      const id = `${form.id}-fehler-${f.name}`;
-      let el = document.getElementById(id);
-      const text = meldung(f);
-      if (!text) { el?.remove(); f.removeAttribute('aria-invalid'); f.removeAttribute('aria-describedby'); return true; }
-      if (!el) { el = document.createElement('span'); el.id = id; el.className = 'js7-fehler'; (f.type === 'checkbox' ? f.closest('label')! : f).insertAdjacentElement('afterend', el); }
-      el.textContent = text; f.setAttribute('aria-invalid', 'true'); f.setAttribute('aria-describedby', id);
-      return false;
-    };
+    const felder = [...form.querySelectorAll<HTMLInputElement>('input[required], input[data-art="telefon"], input[data-ohne-pflicht]')];
+    liveNachpruefen(felder, regel);
     // Rückweg-Auswahl (Jamil #6907): bei WhatsApp oder Beides wird die Telefonnummer Pflicht
     const tel = form.querySelector<HTMLInputElement>('input[data-art="telefon"]');
     form.querySelectorAll<HTMLInputElement>('input[name="informiert_per"]').forEach((r) => r.addEventListener('change', () => {
@@ -131,21 +211,23 @@ const O = S.ohne;
       tel.required = pflicht;
       form.querySelector<HTMLElement>('[data-tel-pflicht]')!.hidden = !pflicht;
       form.querySelector<HTMLElement>('[data-tel-opt]')!.hidden = pflicht;
-      if (!pflicht) zeige(tel); else if (tel.hasAttribute('aria-invalid')) zeige(tel);
+      if (!pflicht || tel.getAttribute('aria-invalid') === 'true') setzeFehler(tel, regel(tel));
     }));
-    felder.forEach((f) => f.addEventListener(f.type === 'checkbox' ? 'change' : 'input', () => { if (f.hasAttribute('aria-invalid')) zeige(f); }));
-    // Kunde 30.11.2026: „Ich habe noch keine Website“ – Adresse nicht mehr Pflicht (und nicht gesendet), dafür Betrieb + Angebot Pflicht
+    // Kunde 30.11.2026: „Ich habe noch keine Website“ – Adresse weg (nicht Pflicht, nicht gesendet), dafür Betrieb + Angebot Pflicht.
+    // Gleiches Muster wie auf der Kontaktseite: [data-ohne-aus] wird ausgeblendet, [data-ohne-an] eingeblendet.
     const ohne = form.querySelector<HTMLElement>('[data-ohne]');
     const schalter = ohne?.querySelector<HTMLInputElement>('[data-ohne-schalter]');
     const urlFeld = form.querySelector<HTMLInputElement>('input[name="website_url"]');
-    if (ohne && schalter && urlFeld) {
+    const ohneAus = form.querySelector<HTMLElement>('[data-ohne-aus]');
+    const ohneAn = form.querySelector<HTMLElement>('[data-ohne-an]');
+    if (ohne && schalter && urlFeld && ohneAus && ohneAn) {
       const setze = () => {
         const an = schalter.checked;
-        form.classList.toggle('ist-ohne', an);
-        urlFeld.required = !an; urlFeld.disabled = an; if (urlFeld.hasAttribute('aria-invalid')) zeige(urlFeld);
-        ohne.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('.js7-ohne__felder input, .js7-ohne__felder textarea').forEach((f) => {
+        ohneAus.hidden = an; urlFeld.required = !an; urlFeld.disabled = an; if (an) setzeFehler(urlFeld, '');
+        ohneAn.hidden = !an;
+        ohneAn.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('input, textarea').forEach((f) => {
           f.disabled = !an;
-          if (f.hasAttribute('data-ohne-pflicht')) { (f as HTMLInputElement).required = an; if (f.hasAttribute('aria-invalid')) zeige(f as HTMLInputElement); }
+          if (f.hasAttribute('data-ohne-pflicht')) { f.required = an; if (!an) setzeFehler(f, ''); }
         });
       };
       schalter.addEventListener('change', setze);
@@ -157,16 +239,15 @@ const O = S.ohne;
       const mehr = form.querySelector<HTMLElement>('[data-mehr]');
       if (mehr?.hidden) {
         const u = form.querySelector<HTMLInputElement>('input[name="website_url"]')!;
-        if (zeige(u)) { mehr.hidden = false; form.classList.add('ist-offen'); form.querySelector<HTMLInputElement>('input[name="email"]')?.focus(); } else u.focus();
+        if (setzeFehler(u, regel(u))) { mehr.hidden = false; form.classList.add('ist-offen'); form.querySelector<HTMLInputElement>('input[name="email"]')?.focus(); } else u.focus();
         return;
       }
-      const fehlend = felder.filter((f) => !zeige(f)); // zeigt Meldungen am jeweiligen Feld
-      if (fehlend.length) { fehlend[0].focus(); return; }
+      if (!pruefeAlle(felder, regel)) return;
       const data = Object.fromEntries(new FormData(form)) as Record<string, string>;
       if (data.website) return; // Honeypot
       delete data.website; delete data.datenschutz;
       if (data.kontakt) { if (MAIL.test(data.kontakt.trim())) data.email = data.kontakt.trim(); else data.telefon = data.kontakt.trim(); }
-      if (data.website_url && !/^https?:\/\//i.test(data.website_url.trim())) data.website_url = `https://${data.website_url.trim()}`;
+      if (data.website_url) data.website_url = mitHttps(data.website_url);
       if (!data.paket) delete data.paket;
       const betreff = `${form.dataset.betreff}${data.keine_website ? ` – ${ohne?.dataset.betreffZusatz ?? 'ohne Website'}` : ''}${data.thema ? ` (${data.thema})` : ''}${data.informiert_per ? ` – Info per ${data.informiert_per}` : ''}${data.paket ? ` – Paket: ${data.paket}` : ''}`;
       data.anliegen = betreff;
@@ -174,27 +255,21 @@ const O = S.ohne;
       if (!endpoint) {
         const body = Object.entries(data).map(([k, v]) => `${k}: ${v}`).join('\n');
         location.href = `mailto:${form.dataset.mailto}?subject=${encodeURIComponent(betreff)}&body=${encodeURIComponent(body)}`;
-        status.textContent = 'Ihr E-Mail-Programm hat sich geöffnet. Bitte senden Sie die Nachricht dort ab.';
+        zeigeStatus(form, 'Ihr E-Mail-Programm hat sich geöffnet. Bitte senden Sie die Nachricht dort ab.');
         return;
       }
-      status.textContent = 'Wird gesendet …';
-      const button = form.querySelector<HTMLButtonElement>('button[type="submit"]')!;
-      button.disabled = true;
+      sendet(form, true);
       try {
-        const res = await fetch(endpoint, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-          body: JSON.stringify({ ...data, subject: betreff, from_name: 'webgold Website', ...(data.email ? { replyto: data.email } : {}) }),
-        });
-        const json = await res.json().catch(() => ({}));
-        if (!res.ok || json.success === false) throw new Error(String(res.status));
+        await sendeAnfrage(endpoint, { ...data, subject: betreff, from_name: 'webgold Website', ...(data.email ? { replyto: data.email } : {}) });
         // Danke-Seite mit passenden nächsten Schritten je Weg (?weg=gespraech|schnell, Loop 22.11.2026, MKT-004)
         const q = new URLSearchParams({ weg: form.dataset.weg ?? '' });
-        if (data.name) q.set('name', data.name.split(' ')[0]);
+        if (data.name) q.set('name', data.name.trim().split(' ')[0]);
         location.href = `${form.dataset.thanks}?${q}`;
-      } catch {
-        button.disabled = false;
-        status.textContent = `Das hat leider nicht geklappt. Bitte schreiben Sie uns direkt an ${form.dataset.mailto}.`;
+      } catch (err) {
+        const code = err instanceof Error ? err.message : '';
+        const mail = form.querySelector<HTMLInputElement>('input[name="email"], input[name="kontakt"]');
+        if (code === '422' && mail) { setzeFehler(mail, 'Bitte prüfen Sie die Angabe (E-Mail-Adresse, zum Beispiel name@firma.de).'); zeigeServerfehler(form, 'Bitte prüfen Sie Ihre E-Mail-Adresse und senden Sie erneut – oder erreichen Sie uns direkt:'); mail.focus(); return; }
+        zeigeServerfehler(form, code === '429' ? 'Zu viele Anfragen in kurzer Zeit. Bitte versuchen Sie es in ein paar Minuten erneut oder erreichen Sie uns direkt:' : undefined);
       }
     });
   });
@@ -205,6 +280,7 @@ const O = S.ohne;
     const s = box?.querySelector<HTMLInputElement>('[data-ohne-schalter]');
     const form = box?.closest('form');
     if (!box || !s || !form) return;
+    if (form.hidden) zeigeWeg('schnell'); // Umschalter (UI-Befund 4): Direkt-Vorschau öffnen
     if (!s.checked) { s.checked = true; s.dispatchEvent(new Event('change')); }
     const ruhig = matchMedia('(prefers-reduced-motion: reduce)').matches;
     form.scrollIntoView({ behavior: ruhig ? 'auto' : 'smooth', block: 'start' });

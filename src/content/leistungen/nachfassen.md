@@ -4,7 +4,7 @@ menuTitel: "Angebote nachfassen" # Jamil #6055 Fr. 33 (sprechender Name, Gruppen
 gruppe: betreuung
 station: betreuung
 kurz: "Offene Angebote und erledigte Aufträge im Blick behalten, freundlich und planbar."
-description: "Nachfassen bei offenen Angeboten und nach dem Auftrag: Wir sorgen dafür, dass kein Kunde vergessen wird und aus Aufträgen zufriedene Kunden werden."
+description: "Nachfassen bei offenen Angeboten und nach dem Auftrag: Wir helfen Ihnen dabei, dass möglichst kein Kunde vergessen wird."
 paket: "auf Anfrage"
 fragen:
   - frage: "Wirkt Nachfassen nicht aufdringlich?"

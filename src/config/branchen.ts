@@ -91,7 +91,7 @@ const ROH: Branche[] = [
     name: 'Arzt- und Therapiepraxen',
     fuer: 'Arzt- und Therapiepraxen',
     beispiele: 'Physiotherapie, Zahnarzt, Hausarzt, Ergotherapie, Logopädie',
-    kurz: 'Terminanfrage online, Leistungen sachlich erklärt, Stellen besetzen.',
+    kurz: 'Terminanfrage online, Leistungen sachlich erklärt, Karriereseite für offene Stellen.', // Abmahn-Check Teil B (vorher „Stellen besetzen“: Erfolgsversprechen)
     icon: 'calendar',
     motiv: 'terminbuchung',
     seoTitle: 'Website für Arztpraxis und Physiotherapie im Abo',

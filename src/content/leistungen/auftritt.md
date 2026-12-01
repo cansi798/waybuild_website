@@ -1,5 +1,5 @@
 ---
-title: "Ein einheitlicher Auftritt bis zum Brief"
+title: "Logo & Geschäftspapiere im einheitlichen Stil" # SEO 30.11.2026 (vorher „Ein einheitlicher Auftritt bis zum Brief“)
 menuTitel: "Logo & Geschäftspapiere" # Jamil #6055 Fr. 33 (sprechender Name, Gruppen bleiben)
 gruppe: vertrauen
 station: vertrauen

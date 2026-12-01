@@ -24,6 +24,7 @@ export function waasOffers(site: URL | undefined, path = '/preise/') {
       priceCurrency: 'EUR',
       valueAddedTaxIncluded: false,
       unitCode: 'MON',
+      unitText: 'Monat',
       referenceQuantity: { '@type': 'QuantitativeValue', value: 1, unitCode: 'MON' },
     },
   }));
@@ -43,6 +44,7 @@ export function waasOffers(site: URL | undefined, path = '/preise/') {
       priceCurrency: 'EUR',
       valueAddedTaxIncluded: false,
       unitCode: 'MON',
+      unitText: 'Monat',
       referenceQuantity: { '@type': 'QuantitativeValue', value: 1, unitCode: 'MON' },
     },
   });
@@ -98,3 +100,21 @@ export function seitenSchema(site: URL | undefined, typ: 'ContactPage' | 'AboutP
     mainEntity: { '@id': `${root}#organization` },
   };
 }
+
+/** Autor der Ratgeber-/Blogartikel (Inhaberentscheidung Can, 30.11.2026): „Team webgold“, keine Personennamen, keine Qualifikationen.
+ *  Sichtbar im Artikelkopf, als meta author und als JSON-LD-author (Organisationseinheit unter der Organisation webgold). */
+export const ARTIKEL_AUTOR = `Team ${company.name}`;
+
+export function artikelAutor(site: URL | undefined) {
+  const root = absolute('/', site);
+  return {
+    '@type': 'Organization',
+    '@id': `${root}#team`,
+    name: ARTIKEL_AUTOR,
+    url: absolute('/ueber-uns/', site),
+    parentOrganization: { '@id': `${root}#organization` },
+  };
+}
+
+/** publisher der Artikel: die Organisation aus BaseLayout (gleiche @id) */
+export const artikelHerausgeber = (site: URL | undefined) => ({ '@id': `${absolute('/', site)}#organization` });

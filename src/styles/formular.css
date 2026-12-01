@@ -1,0 +1,177 @@
+/* EIN Formular-Design für alle Formulare (Can, 30.11.2026: „Mach bitte auch das Kontaktformular, alles passt.“).
+ * Gilt für: Kontaktseite (/kontakt/, #contact-form), EN Contact (/en/contact/, #en-contact-form), Hero-Schnellfeld (#hero-schnell)
+ * und Startseiten-Abschluss (#start-gespraech, #start-schnell). Danke-Seiten: Bestätigungskarte unten (.fo-danke).
+ * Jedes Formular trägt die Klasse .fo; alles hier hängt daran. Seiten-CSS legt KEINE eigenen Feld-, Knopf-, Haken- oder Fehlerstile mehr fest,
+ * nur noch die Anordnung (Raster, Abstände). Gemeinsames Skript: src/lib/formular-ui.ts; Bausteine: FormDatenschutz.astro, FormStatus.astro.
+ *
+ * Werte: Feld 52 px hoch (mind. 48), Radius 12 px, Rand Taupe #9C8F6E (3,2 : 1 auf Weiß, Feldgrenze ≥ 3 : 1), Überfahren #8A6A00,
+ * Fokus: Rand #8A6A00 (5,1 : 1) + Goldring #D4AF37. Fehler #B42318 (6,6 : 1 auf Weiß) mit Symbol. Knopf Markengold #EFBF04, Schrift #111827
+ * (10,2 : 1), Metall-Lichtkante. Bewegung nur transform/opacity, prefers-reduced-motion = ruhig. */
+
+.fo {
+  --fo-hoehe: 52px;
+  --fo-radius: 12px;
+  --fo-rand: #9C8F6E;
+  --fo-rand-hover: #8A6A00;
+  --fo-fokus-rand: #8A6A00;
+  --fo-ring: #D4AF37;
+  --fo-flaeche: #FFFFFF;
+  --fo-text: #111827;
+  --fo-leise: #475569;
+  --fo-fehler: #B42318;
+  --fo-gold: #EFBF04;
+  --fo-gold-schrift: #8A6A00;
+  --fo-kaestchen: 24px;               /* Kontrollkästchen (Datenschutz, „Ich habe noch keine Website“) */
+  --fo-haken: var(--nachtblau, #1B2B4B); /* Häkchen-Farbe wie in den Leistungslisten (marke-farben.css) */
+  --fo-tipp: 44px;                    /* kleinste Tippfläche einer Kästchen-Zeile */
+}
+
+/* ── Feld: Label oben, fett; Pflicht-* dezent; Zusatz (optional) normal ── */
+.fo .fo-feld { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; min-width: 0; margin: 0;
+  font-weight: 650; font-size: var(--fs-body, 1rem); line-height: 1.4; color: var(--fo-text); }
+.fo .fo-pflicht { margin-left: 2px; font-weight: 500; color: var(--fo-gold-schrift); }
+.fo .fo-zusatz { font-weight: 400; font-size: var(--fs-small, 0.9rem); color: var(--fo-leise); }
+.fo .fo-hinweis { margin: 0; font-weight: 400; font-size: var(--fs-small, 0.9rem); line-height: 1.5; color: var(--fo-leise); }
+
+/* Eingaben (Text, E-Mail, Telefon, Auswahl, Textfeld) */
+.fo :where(input:not([type="checkbox"], [type="radio"], [type="hidden"]), select, textarea) {
+  box-sizing: border-box; width: 100%; max-width: 100%; min-height: var(--fo-hoehe); margin: 0;
+  padding: 12px 16px; border: 1.5px solid var(--fo-rand); border-radius: var(--fo-radius); background: var(--fo-flaeche);
+  font: inherit; font-weight: 450; font-size: 1rem; line-height: 1.4; color: var(--fo-text);
+  box-shadow: 0 1px 2px rgb(140 109 18 / 8%);
+  transition: border-color .2s ease, box-shadow .2s ease;
+}
+.fo textarea { min-height: 112px; line-height: 1.55; resize: vertical; }
+.fo select { padding-right: 40px; contain: paint; /* lange Optionen sprengen in WebKit sonst die Seitenbreite (QA #5952) */
+  -webkit-appearance: none; appearance: none; cursor: pointer;
+  background: var(--fo-flaeche) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238A6A00' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 14px center / 18px 18px; }
+@media (max-width: 480px) { .fo select { padding-left: 12px; } }
+.fo ::placeholder { color: #6B7280; opacity: 1; } /* 4,8 : 1 */
+.fo :where(input:not([type="checkbox"], [type="radio"], [type="hidden"]), select, textarea):hover { border-color: var(--fo-rand-hover); }
+.fo :where(input:not([type="checkbox"], [type="radio"], [type="hidden"]), select, textarea):focus { outline: none; }
+.fo :where(input:not([type="checkbox"], [type="radio"], [type="hidden"]), select, textarea):focus-visible,
+.fo :where(input:not([type="checkbox"], [type="radio"], [type="hidden"]), select, textarea):focus {
+  border-color: var(--fo-fokus-rand); box-shadow: 0 0 0 4px rgb(212 175 55 / 45%);
+  outline: 2px solid transparent; /* Windows-Kontrastmodus: dort wird daraus ein sichtbarer Rahmen */ }
+.fo :is(input, select, textarea):disabled { opacity: .55; cursor: not-allowed; }
+
+/* Fehler: Rand rot, Meldung unter dem Feld mit Symbol */
+.fo :is(input, select, textarea)[aria-invalid="true"] { border-color: var(--fo-fehler); box-shadow: 0 0 0 1px var(--fo-fehler); }
+.fo :is(input, select, textarea)[aria-invalid="true"]:focus { box-shadow: 0 0 0 4px rgb(180 35 24 / 22%); }
+.fo .fo-fehler { display: flex; align-items: flex-start; gap: 6px; margin: -2px 0 0; font-weight: 600; font-size: var(--fs-small, 0.9rem);
+  line-height: 1.45; color: var(--fo-fehler); text-align: left; }
+.fo .fo-fehler::before { content: ''; flex: none; width: 16px; height: 16px; margin-top: 2px; background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm-1.2 5.5h2.4l-.3 7h-1.8l-.3-7ZM12 18.2a1.4 1.4 0 1 1 0-2.8 1.4 1.4 0 0 1 0 2.8Z'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm-1.2 5.5h2.4l-.3 7h-1.8l-.3-7ZM12 18.2a1.4 1.4 0 1 1 0-2.8 1.4 1.4 0 0 1 0 2.8Z'/%3E%3C/svg%3E") center / contain no-repeat; }
+.fo .fo-fehler[hidden] { display: none; }
+
+/* Zwei Felder nebeneinander (ab 640 px), am Handy untereinander */
+.fo .fo-reihe { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; min-width: 0; }
+@media (min-width: 640px) { .fo .fo-reihe { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* Gruppe (z. B. „E-Mail oder Telefon“): Legende wie ein Label, Hinweis darunter */
+.fo .fo-gruppe { display: grid; gap: 10px; min-width: 0; margin: 0; padding: 0; border: 0; }
+.fo .fo-gruppe > legend { float: left; width: 100%; margin: 0 0 2px; padding: 0; font-weight: 650; font-size: var(--fs-body, 1rem); color: var(--fo-text); }
+.fo .fo-gruppe > legend + * { clear: both; }
+
+/* Auswahl-Chips (Radio): mind. 44 px hoch, Gold bei Auswahl */
+.fo .fo-chips { display: flex; flex-wrap: wrap; gap: 8px; min-width: 0; margin: 0; padding: 0; border: 0; }
+.fo .fo-chips > legend { margin: 0 0 8px; padding: 0; font-weight: 650; font-size: var(--fs-body, 1rem); color: var(--fo-text); }
+.fo .fo-chip { position: relative; }
+.fo .fo-chip input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.fo .fo-chip span { display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; border-radius: 999px;
+  border: 1.5px solid var(--fo-rand); background: var(--fo-flaeche); font-weight: 600; font-size: var(--fs-small, 0.9rem); color: var(--fo-text);
+  transition: border-color .2s ease, background-color .2s ease; }
+.fo .fo-chip input:hover + span { border-color: var(--fo-rand-hover); }
+.fo .fo-chip input:checked + span { border-color: var(--fo-fokus-rand); background: #FBF3D5; box-shadow: inset 0 0 0 1px var(--fo-fokus-rand); }
+.fo .fo-chip input:focus-visible + span { outline: 3px solid var(--fo-ring); outline-offset: 2px; }
+
+/* Schalter-Zeile „Ich habe noch keine Website“ (Kontrollkästchen als große, gut tippbare Zeile) */
+.fo .fo-schalter { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 12px; align-items: center; min-height: var(--fo-hoehe);
+  padding: 12px 16px; border: 1.5px dashed var(--fo-rand); border-radius: var(--fo-radius); background: #FFFEFB; cursor: pointer;
+  font-weight: 650; font-size: var(--fs-body, 1rem); color: var(--fo-text); }
+.fo .fo-schalter input { width: var(--fo-kaestchen); height: var(--fo-kaestchen); margin: 0; accent-color: var(--fo-haken); cursor: pointer; }
+.fo .fo-schalter:has(input:checked) { border-style: solid; border-color: var(--fo-fokus-rand); background: #FBF3D5; }
+.fo .fo-schalter:has(input:focus-visible) { outline: 3px solid var(--fo-ring); outline-offset: 2px; }
+.fo .fo-ohne { display: grid; gap: 18px; min-width: 0; }
+.fo .fo-ohne__felder { display: grid; gap: 18px; min-width: 0; padding: 16px; border-radius: var(--fo-radius); background: #FBF6E6; }
+.fo .fo-ohne__felder[hidden] { display: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .fo .fo-ohne__felder:not([hidden]) { animation: fo-auf 380ms cubic-bezier(0.22, 1, 0.36, 1); }
+}
+@keyframes fo-auf { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+
+/* Datenschutz-Zeile: die ganze Zeile ist das <label> und damit Tippfläche (mind. 44 px hoch über den Innenabstand),
+   Kästchen 24 px, Text in Fließtextgröße (UI-Befund 2, 30.11.2026; vorher 22 px Kästchen und --fs-small ≈ 13 px). */
+.fo .fo-check { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 12px; align-items: start; min-height: var(--fo-tipp);
+  margin: 0; padding-block: 10px; cursor: pointer; font-weight: 400; font-size: var(--fs-body, 1rem); line-height: 1.5; color: #374151; }
+.fo .fo-check input { width: var(--fo-kaestchen); height: var(--fo-kaestchen); margin: 0; accent-color: var(--fo-haken); cursor: pointer; }
+/* Fokus wie bei den Eingabefeldern: dunkle Kante (#8A6A00) + Goldring */
+.fo :is(.fo-check, .fo-schalter) input:focus-visible { outline: 2px solid var(--fo-fokus-rand); outline-offset: 2px; }
+.fo .fo-check input:focus-visible { box-shadow: 0 0 0 6px rgb(212 175 55 / 45%); }
+.fo .fo-check input[aria-invalid="true"] { outline: 2px solid var(--fo-fehler); outline-offset: 2px; }
+.fo .fo-check a { color: var(--fo-text); font-weight: 600; text-decoration: underline; text-decoration-color: var(--fo-ring);
+  text-decoration-thickness: 2px; text-underline-offset: 3px; }
+.fo .fo-check a:focus-visible { outline: 3px solid var(--fo-fokus-rand); outline-offset: 2px; border-radius: 3px; }
+
+/* B2B-Hinweis direkt über dem Knopf (Abmahnprüfung 30.11.2026, § 14 BGB): klein, ruhig, 7,6 : 1 */
+.fo .fo-b2b { margin: -6px 0 0; font-size: var(--fs-small, 0.9rem); line-height: 1.5; color: var(--fo-leise); text-align: left; }
+
+/* Spam-Schutz (Honeypot „website“): für Menschen unsichtbar, nicht per Tab erreichbar */
+.fo .fo-hp { position: absolute !important; left: -9999px; width: 1px; height: 1px; overflow: hidden; opacity: 0; }
+
+/* ── Knopf: Markengold mit Metall-Lichtkante, Schrift Anthrazit; mobil volle Breite ── */
+.fo .fo-knopf { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 10px; width: 100%;
+  min-height: 54px; margin: 0; padding: 12px 24px; border: 1px solid #D4AF37; border-radius: 999px; background: var(--fo-gold); color: #111827;
+  font-family: var(--font-head, inherit); font-weight: 700; font-size: var(--fs-body, 1rem); line-height: 1.25; text-align: center; white-space: normal;
+  cursor: pointer; text-decoration: none;
+  box-shadow: inset 0 1px 0 rgb(255 233 160 / 95%), inset 0 -1px 0 rgb(158 122 18 / 45%), 0 16px 32px -18px rgb(140 109 18 / 60%);
+  transition: transform .3s cubic-bezier(0.22, 1, 0.36, 1), box-shadow .3s ease, background-color .2s ease; }
+.fo .fo-knopf:hover { background: #F5CB1F; color: #111827; transform: translateY(-1px);
+  box-shadow: inset 0 1px 0 rgb(255 233 160 / 95%), inset 0 -1px 0 rgb(158 122 18 / 45%), 0 20px 36px -18px rgb(140 109 18 / 70%); }
+.fo .fo-knopf:focus-visible { outline: 3px solid #111827; outline-offset: 3px; }
+.fo .fo-knopf:disabled { opacity: .7; cursor: progress; transform: none; }
+
+/* ── Sende-Status: „Wird gesendet …“ mit kleinem Spinner; Hinweise (E-Mail-Programm) ── */
+.fo .fo-status { display: flex; align-items: center; gap: 10px; margin: 0; font-weight: 600; font-size: var(--fs-small, 0.9rem); line-height: 1.5; color: #111827; }
+.fo .fo-status:empty { display: none; }
+.fo .fo-status[data-art="senden"]::before { content: ''; flex: none; width: 18px; height: 18px; border-radius: 50%;
+  border: 2.5px solid rgb(212 175 55 / 35%); border-top-color: var(--fo-gold-schrift); animation: fo-dreh .8s linear infinite; }
+@keyframes fo-dreh { to { transform: rotate(360deg); } }
+
+/* Serverfehler mit Alternativen (Telefon, WhatsApp, E-Mail) */
+.fo .fo-fehlbox { display: grid; gap: 12px; margin: 0; padding: 14px 16px; border: 1.5px solid var(--fo-fehler); border-radius: var(--fo-radius);
+  background: #FEF3F2; color: #111827; font-size: var(--fs-small, 0.9rem); line-height: 1.55; text-align: left; }
+.fo .fo-fehlbox[hidden] { display: none; }
+.fo .fo-fehlbox__text { display: flex; align-items: flex-start; gap: 8px; margin: 0; }
+.fo .fo-fehlbox__text strong { color: var(--fo-fehler); }
+.fo .fo-fehlbox__text::before { content: ''; flex: none; width: 18px; height: 18px; margin-top: 2px; background: var(--fo-fehler);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm-1.2 5.5h2.4l-.3 7h-1.8l-.3-7ZM12 18.2a1.4 1.4 0 1 1 0-2.8 1.4 1.4 0 0 1 0 2.8Z'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm-1.2 5.5h2.4l-.3 7h-1.8l-.3-7ZM12 18.2a1.4 1.4 0 1 1 0-2.8 1.4 1.4 0 0 1 0 2.8Z'/%3E%3C/svg%3E") center / contain no-repeat; }
+.fo .fo-fehlbox__wege { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.fo .fo-fehlbox__wege a { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 8px 14px; border-radius: 999px;
+  border: 1.5px solid var(--fo-rand); background: #FFFFFF; color: #111827; font-weight: 600; text-decoration: none; overflow-wrap: anywhere; }
+.fo .fo-fehlbox__wege a:hover { border-color: var(--fo-fokus-rand); }
+.fo .fo-fehlbox__wege a:focus-visible { outline: 3px solid var(--fo-fokus-rand); outline-offset: 2px; }
+.fo .fo-fehlbox__wege svg { flex: none; color: #111827; }
+
+@media (prefers-reduced-motion: reduce) {
+  .fo :is(input, select, textarea), .fo .fo-chip span, .fo .fo-knopf { transition: none; }
+  .fo .fo-knopf:hover { transform: none; }
+  .fo .fo-status[data-art="senden"]::before { animation: none; border-color: var(--fo-gold-schrift); border-right-color: rgb(212 175 55 / 35%); }
+}
+
+/* ── Hero-Schnellfeld (#hero-schnell): Feld + Knopf in einer Zeile ab 640 px, Knopf dort so breit wie sein Text ── */
+@media (min-width: 640px) { .fo .jh-schnell__zeile > .fo-knopf { width: auto; } }
+
+/* ── Danke-Seiten: Bestätigung in der Optik der Formulare (Karte mit Metallgold-Kante, Goldhäkchen, nächster Schritt) ── */
+.fo-danke { display: grid; justify-items: center; gap: 14px; max-width: 720px; margin: 0 auto; padding: clamp(28px, 5vw, 48px) clamp(20px, 4vw, 44px);
+  border: 1px solid transparent; border-radius: var(--karte-radius, 20px); text-align: center; color: #111827;
+  background: linear-gradient(#FFFEFB, #FFFEFB) padding-box, linear-gradient(135deg, #B8901C 0%, #EFBF04 32%, #FFE9A0 50%, #D4AF37 68%, #9E7A12 100%) border-box;
+  box-shadow: 0 30px 60px -30px rgb(140 109 18 / 28%); }
+.fo-danke h1 { margin: 0; font-size: clamp(1.9rem, 1.3rem + 2.6vw, 3rem); line-height: 1.1; letter-spacing: -0.03em; text-wrap: balance; }
+.fo-danke__lead { margin: 0; max-width: 46ch; font-size: var(--fs-lead, 1.15rem); line-height: 1.55; color: #374151; }
+.fo-danke__naechster { display: flex; align-items: center; gap: 12px; margin: 6px 0 0; padding: 12px 18px; border-radius: 12px;
+  background: #FBF6E6; border: 1px solid #EFE3BF; font-weight: 600; line-height: 1.45; text-align: left; }
+.fo-danke__naechster small { display: block; font-weight: 500; font-size: var(--fs-small, 0.9rem); color: #475569; }
+.fo-danke__punkt { flex: none; width: 10px; height: 10px; border-radius: 50%; background: #EFBF04; box-shadow: 0 0 0 4px rgb(239 191 4 / 25%); }

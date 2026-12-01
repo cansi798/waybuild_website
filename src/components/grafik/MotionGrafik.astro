@@ -15,6 +15,8 @@
 //
 // Einbinden: <MotionGrafik motiv="terminbuchung" />  (Motive = Schlüssel aus LEISTUNG_FOTO / SEITEN_FOTO in config/bilder.ts)
 
+import { ABO_PAKETE, KOMPLETTPAKET, euro, euroAb } from '../../config/pakete-abo';
+
 interface Props {
   /** Motiv-Schlüssel, z. B. 'website', 'terminbuchung', 'wissen'. Unbekannt → neutrale Grafik. */
   motiv: string;
@@ -23,6 +25,14 @@ interface Props {
   class?: string;
 }
 const { motiv, label, class: klasse } = Astro.props;
+
+// Preise (UI-Befund 10, 30.11.2026): die drei echten Monatspreise aus der Config (vorher abstrakte Balken und „€ / Monat“).
+const PREIS_KARTEN = [
+  ...ABO_PAKETE.map((p) => ({ name: p.name, ab: false, betrag: euro(p.preis), hervor: !!p.empfohlen, zusatz: '' })),
+  { name: KOMPLETTPAKET.name, ab: KOMPLETTPAKET.ab, betrag: euro(KOMPLETTPAKET.preis), hervor: false,
+    zusatz: `zzgl. Einrichtung ${euroAb(KOMPLETTPAKET.einrichtung, KOMPLETTPAKET.einrichtungAb)}` },
+];
+const PREIS_LABEL = `Grafik: Feste Monatspreise, netto im Monat: ${PREIS_KARTEN.map((k) => `${k.name} ${k.ab ? 'ab ' : ''}${k.betrag}${k.zusatz ? `, ${k.zusatz}` : ''}`).join('; ')}`;
 
 /** Weitere Schlüssel aus bilder.ts (SEITEN_FOTO) auf vorhandene Motive abbilden */
 const ALIAS: Record<string, string> = {
@@ -49,7 +59,7 @@ const LABELS: Record<string, string> = {
   blog: 'Grafik: Artikelkarten mit einem goldenen Lesezeichen',
   software: 'Grafik: Ein Dashboard mit Kacheln, Diagramm und erledigten Aufgaben',
   // Seitenköpfe (Runde 2, 30.11.2026)
-  preise: 'Grafik: Ein fester Monatspreis, im Kalender wird Monat für Monat dasselbe Häkchen gesetzt',
+  preise: PREIS_LABEL,
   kontakt: 'Grafik: Eine Nachricht fliegt los, kommt an und wird bestätigt, die Antwort folgt',
   'ueber-uns': 'Grafik: Zwei feste Ansprechpartner sind mit goldenen Linien mit Ihrem Unternehmen verbunden',
   'warum-wir': 'Grafik: Ein goldenes Siegel baut sich auf, darum drei abgehakte Plaketten',
@@ -750,48 +760,7 @@ const brancheXY = (i: number) => ({ x: 42 + (i % 3) * 112, y: 44 + Math.floor(i 
       </g>
     )}
 
-    {/* ───────────── Preise: fester Monatsbetrag, Monat für Monat dasselbe Häkchen („planbar“) ───────────── */}
-    {art === 'preise' && (
-      <g>
-        <g class="a-auf" style="--d:.45s">
-          <rect x="168" y="112" width="206" height="160" rx="16" class="glas" />
-          <rect x="196" y="124" width="60" height="6" rx="3" class="zh" />
-          <circle cx="352" cy="127" r="4" class="gold" />
-          <path d="M168 142 H374" class="trenn" />
-        </g>
-        {Array.from({ length: 12 }, (_, i) => ({ x: 186 + (i % 4) * 46, y: 150 + Math.floor(i / 4) * 38, i })).map((z) => (
-          <g>
-            <g class="a-ein" style={`--d:${0.6 + z.i * 0.03}s`}>
-              <rect x={z.x} y={z.y} width="40" height="32" rx="7" class="zelle" />
-              <rect x={z.x + 7} y={z.y + 6} width="14" height="3" rx="1.5" class="z2" />
-            </g>
-            <g class="a-pop" style={`--d:${1.3 + z.i * 0.13}s`}>
-              <circle cx={z.x + 22} cy={z.y + 19} r="7" fill={AU} />
-              <path d={`M${z.x + 18.8} ${z.y + 19} l2.2 2.2 l4.2 -4.2`} class="ds-duenn" />
-            </g>
-          </g>
-        ))}
-        <g class="l-schweben" style="--d:3.4s">
-          <g class="a-auf" style="--d:.1s;--y:18px">
-            <rect x="28" y="36" width="160" height="128" rx="16" class="creme schatten" />
-            <rect x="48" y="54" width="40" height="5" rx="2.5" class="gold" />
-            <rect x="48" y="70" width="62" height="22" rx="6" class="zh" />
-            <text x="118" y="87" class="txt-dunkel">€ / Monat</text>
-            <rect x="48" y="108" width="112" height="4" rx="2" class="z2" />
-            <rect x="48" y="118" width="90" height="4" rx="2" class="z2" />
-            <rect x="48" y="134" width="64" height="14" rx="7" fill={AU} />
-          </g>
-        </g>
-        <g transform="translate(184 40)">
-          <g class="a-pop" style="--d:.9s">
-            <g class="l-puls" style="--d:3.8s">
-              <polygon points={zacken(0, 0, 15, 12.5, 12)} fill={AU} filter={GLOW} />
-              <path d="M-5 0 l3.5 3.5 L5 -4" class="ds" />
-            </g>
-          </g>
-        </g>
-      </g>
-    )}
+    {/* Preise: Inhalt als HTML-Karten über der Fläche (unten, .mg-preise), damit die Beträge am Handy lesbar bleiben */}
 
     {/* ───────────── Kontakt: Nachricht fliegt los, kommt an, „Antwort folgt“ ───────────── */}
     {art === 'kontakt' && (
@@ -996,6 +965,19 @@ const brancheXY = (i: number) => ({ x: 42 + (i % 3) * 112, y: 44 + Math.floor(i 
       </g>
     )}
   </svg>
+  {art === 'preise' && (
+    <ul class="mg-preise" aria-hidden="true">{/* Text steht vollständig im aria-label der Grafik */}
+      {PREIS_KARTEN.map((k, i) => (
+        <li class:list={['mg-preis a-auf', { 'mg-preis--hervor': k.hervor }]} style={`--d:${0.15 + i * 0.15}s`}>
+          <span class="mg-preis__name">{k.name}</span>
+          <b class="mg-preis__betrag">{k.ab && <small>ab </small>}{k.betrag}</b>
+          <span class="mg-preis__einheit">netto im Monat</span>
+          {k.zusatz && <span class="mg-preis__zusatz">{k.zusatz}</span>}
+          <span class="mg-preis__haken" aria-hidden="true"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5" /></svg></span>
+        </li>
+      ))}
+    </ul>
+  )}
 </div>
 
 <script>
@@ -1045,6 +1027,29 @@ const brancheXY = (i: number) => ({ x: 42 + (i % 3) * 112, y: 44 + Math.floor(i 
   .mg--bewertungen .mg__licht { --lx: 50%; --ly: 30%; }
   .mg--auswertung .mg__licht { --lx: 78%; --ly: 44%; }
   .mg__svg { display: block; width: 100%; height: 100%; }
+
+  /* Preise (UI-Befund 10): drei Preiskarten im Stil der Seite (weiße Karte, Goldkante, Empfehlung mit Metallgold-Kante),
+     Schrift skaliert mit der Grafik (Container-Einheiten, Deko-Ausnahme der Typo-Regel). Häkchen Nachtblau mit Goldschatten. */
+  .mg--preise { container-type: inline-size; }
+  .mg-preise { position: absolute; inset: 0; margin: 0; padding: 8cqi 4cqi; list-style: none;
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2.5cqi; align-items: center; }
+  .mg-preis { position: relative; min-width: 0; display: flex; flex-direction: column; gap: 0.8cqi; padding: 3.4cqi 2.6cqi 4cqi;
+    border-radius: 3.6cqi; background: #FFFFFF; border: 1px solid #EFE3BF; color: #111827; text-align: center;
+    box-shadow: 0 1px 2px rgb(140 109 18 / 6%), 0 4cqi 8cqi -5cqi rgb(140 109 18 / 32%); }
+  .mg-preis--hervor { translate: 0 -3cqi; border-color: transparent;
+    background: linear-gradient(#FFFEFB, #FFFEFB) padding-box, linear-gradient(135deg, #B8901C 0%, #EFBF04 32%, #FFE9A0 50%, #D4AF37 68%, #9E7A12 100%) border-box; }
+  .mg-preis__name { min-height: 2.5em; display: grid; place-items: center; font-weight: 700; font-size: clamp(10px, 3cqi, 14px); line-height: 1.25;
+    color: #475569; overflow-wrap: anywhere; hyphens: auto; }
+  .mg-preis__betrag { font-family: var(--font-head); font-weight: 800; font-size: clamp(15px, 5cqi, 26px); line-height: 1.1; letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .mg-preis__betrag small { font-size: 0.62em; font-weight: 700; color: #475569; }
+  .mg-preis__einheit, .mg-preis__zusatz { font-size: clamp(9px, 2.6cqi, 13px); line-height: 1.3; color: #475569; }
+  .mg-preis__zusatz { font-weight: 600; color: #111827; }
+  .mg-preis__haken { position: absolute; left: 50%; bottom: 0; display: grid; place-items: center; width: 6.4cqi; height: 6.4cqi; min-width: 22px; min-height: 22px;
+    border-radius: 50%; transform: translate(-50%, 50%); color: var(--nachtblau, #1B2B4B); border: 1.5px solid transparent;
+    background: radial-gradient(circle at 30% 25%, #FFFEFB 0%, #FBF6E6 55%, #F4E9C8 100%) padding-box,
+      linear-gradient(135deg, #B8901C 0%, #EFBF04 32%, #FFE9A0 50%, #D4AF37 68%, #9E7A12 100%) border-box; }
+  .mg-preis__haken svg { filter: drop-shadow(1px 1px 0 rgb(212 175 55 / 60%)); }
 
   /* Flächen und Linien (eine Bildsprache für alle Motive) */
   /* Flächen und Linien (eine Bildsprache für alle Motive, hell und „veredelt“) */

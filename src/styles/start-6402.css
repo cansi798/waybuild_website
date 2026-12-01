@@ -1,103 +1,53 @@
 /* 7. Abschluss „Bereit zu sehen …“ (Jamil #6402, 19.11.2026). Markup: components/start6176/J6Start.astro.
-   Dunkle Box (tiefes Anthrazit-Türkis aus der Palette), zwei weiße Karten mit Mini-Formular, darunter Vertrauenszeile mit Fotos. */
-#kontakt-bereich.js7 { --band: #111827; background: #111827; color: var(--white); }
-.js7 .js7__kopf .sn-h2 { max-width: 22ch; color: var(--white); }
-.js7 .js7__kopf .sn-lead { max-width: 56ch; color: #CBD5E1; }
+   Zwei Formularkarten (Kachel-System: .karte aus kacheln.css – Radius, Rand, Schatten, Innenabstand kommen von dort),
+   darunter Vertrauenssatz + WhatsApp/Anruf als gleich breites Knopfpaar (.knopfpaar).
+   30.11.2026 (Can: „heller, passend zum Logo, edel – eben wie Gold“): Abschluss als helle, edle Bühne (js7--edel, unten). */
+#kontakt-bereich.js7 { padding-block: clamp(64px, 9vw, 120px); }
+.js7 .js7__kopf .sn-lead { max-width: 56ch; }
 /* Jamil #7092: Sprungziel; html hat scroll-padding-top 80px → Karten beginnen 16 px unter der Kopfzeile (Handy und PC) */
 #kontakt-start { scroll-margin-top: calc(var(--header-h, 72px) + 16px - 80px); }
-.js7-karten { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; }
-@media (min-width: 900px) { .js7-karten { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(18px, 2.4vw, 28px); } }
-.js7-karte { min-width: 0; display: flex; flex-direction: column; gap: 12px; padding: clamp(22px, 2.8vw, 34px); border-radius: 26px;
-  background: var(--white); color: var(--ink); box-shadow: 0 30px 60px -40px rgb(0 0 0 / 70%); }
-.js7-karte__art { margin: 0; font-size: var(--fs-small); font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: var(--ink-soft); }
+.js7-karten { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--reihe-abstand); align-items: stretch; }
+@media (min-width: 900px) { .js7-karten { grid-template-columns: repeat(2, minmax(0, 1fr)); } } /* Formulare erst ab 900 px nebeneinander */
+/* UI-Befund 4 (30.11.2026): mit JS EINE Karte mit Umschalter (J6Start.astro, .js7-karten--wahl); ohne JS bleiben beide Formulare
+   (oben). Segment-Leiste wie ein Pillen-Schalter: aktiv Anthrazit mit Elfenbein-Schrift, inaktiv Anthrazit auf Weiß (Farbwechsel ohne
+   Übergang). Tippfläche ≥ 44 px. */
+.js7-karten--wahl { grid-template-columns: minmax(0, 1fr); max-width: 680px; margin-inline: auto; }
+@media (min-width: 900px) { .js7-karten--wahl { grid-template-columns: minmax(0, 1fr); } }
+.js7-karten--wahl > form[hidden] { display: none; }
+.js7-wahl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; justify-self: center; width: min(100%, 460px);
+  padding: 4px; border-radius: 999px; background: #FFFFFF; box-shadow: inset 0 0 0 1px #E6D7A8, 0 10px 24px -18px rgb(140 109 18 / 35%); }
+.js7-wahl[hidden] { display: none; }
+.js7-wahl__tab { min-height: 44px; padding: 8px 12px; border: 0; border-radius: 999px; background: transparent; color: #111827;
+  font: inherit; font-size: var(--fs-small); font-weight: 650; line-height: 1.25; cursor: pointer; }
+.js7-wahl__tab:hover { background: #FBF3D5; }
+.js7-wahl__tab[aria-selected='true'] { background: #111827; color: #FFFEFB; }
+.js7-wahl__tab:focus-visible { outline: 3px solid #8A6A00; outline-offset: 2px; }
+.js7-karte__art { margin: 0; font-size: var(--fs-small); font-weight: 700; color: var(--ink-soft); } /* Kicker ohne Versalien (30.11.2026) */
 .js7-badge { align-self: start; padding: 4px 11px; border-radius: 999px; background: #EFBF04; color: #111827; font-size: var(--fs-small); font-weight: 700; line-height: 1.35; }
 .js7-badge--hell { background: #FBF3D5; color: #111827; box-shadow: inset 0 0 0 1px #EADBA6; }
-.js7-karte__titel { margin: 0; font-family: var(--font-head); font-size: var(--fs-h3); line-height: 1.25; color: var(--ink); }
-.js7-karte__text { margin: 0 0 4px; line-height: 1.6; color: var(--ink-soft); text-wrap: pretty; }
-.js7-feld { display: grid; gap: 6px; font-weight: 600; font-size: var(--fs-small); color: var(--ink); }
-.js7-feld small, .js7-chips small { font-weight: 500; color: var(--ink-soft); }
-.js7-feld input { font-size: var(--fs-body); width: 100%; min-height: 48px; padding: 10px 14px; border-radius: 12px; border: 1.5px solid #CBD5E1; background: #F8FAFC;
-  font: inherit; font-weight: 450; color: var(--ink); }
-.js7-feld input:focus-visible { outline: 3px solid var(--gold); outline-offset: 1px; border-color: #EFBF04; background: var(--white); }
-.js7-feld input[aria-invalid="true"] { border-color: #b42318; }
-.js7-chips { margin: 0; padding: 0; border: 0; display: flex; flex-wrap: wrap; gap: 8px; }
-.js7-chips legend { margin-bottom: 8px; padding: 0; font-weight: 600; font-size: var(--fs-body); color: var(--ink); }
-.js7-chip { position: relative; }
-.js7-chip input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
-.js7-chip span { display: inline-flex; align-items: center; min-height: 40px; padding: 0 16px; border-radius: 999px; border: 1.5px solid #CBD5E1; background: var(--white); font-weight: 600; font-size: var(--fs-small); }
-.js7-chip input:checked + span { border-color: #EFBF04; background: #FBF3D5; color: #111827; }
-.js7-chip input:focus-visible + span { outline: 3px solid var(--gold); outline-offset: 2px; }
-.js7-hp { position: absolute; left: -9999px; width: 1px; height: 1px; }
-.js7-check { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px; align-items: start; font-size: var(--fs-small); line-height: 1.5; color: var(--ink-soft); }
-.js7-check input { width: 18px; height: 18px; margin-top: 2px; accent-color: #EFBF04; }
-.js7-check a { color: #111827; font-weight: 600; }
-.js7-btn { margin-top: auto; justify-content: center; width: 100%; background: #EFBF04; color: #111827; border: 0; white-space: normal; text-align: center; }
-.js7-btn:hover { background: #111827; color: var(--white); }
-.js7-btn:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
-.js7-btn:disabled { opacity: 0.7; }
-.js7-fehler { display: block; margin-top: -4px; font-size: var(--fs-small); font-weight: 600; color: #b42318; }
-.js7-status { margin: 0; min-height: 1.4em; font-size: var(--fs-small); font-weight: 600; color: #111827; }
-.js7-vertrauen { margin-top: clamp(24px, 3.5vw, 40px); display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px 16px; text-align: center; }
-.js7-vertrauen p { margin: 0; max-width: 60ch; color: #E2E8F0; line-height: 1.6; }
-.js7-fotos { display: inline-flex; }
-.js7-fotos picture + picture { margin-left: -10px; }
-.js7-foto { display: block; width: 48px; height: 48px; border-radius: 50%; object-fit: cover; border: 2px solid #111827; box-shadow: 0 0 0 1.5px var(--gold); }
-#kontakt-bereich .js7-karte__titel { color: var(--ink); }
-#kontakt-bereich .js7-karte__text, #kontakt-bereich .js7-karte p { color: var(--ink-soft); }
-#kontakt-bereich .js7-karte .js7-status { color: #111827; }
+/* Felder, Chips, Datenschutz-Zeile, Knopf, Fehler und Sende-Status: einheitlich aus src/styles/formular.css (.fo, 30.11.2026). */
+.fo.js7-karte .js7-knopf { margin-top: auto; } /* Knopf unten in der Karte, beide Karten gleich */
 
-/* Seit Jamil #6515 hell: Goldstich-Fläche, feine Goldlinie oben, Karten weiß mit feinem Rand, Texte Anthrazit */
-#kontakt-bereich.js7 { --band: #FFFEFB; background: #FFFEFB; color: #111827; padding-block: clamp(64px, 9vw, 120px); }
-#kontakt-bereich.js7 .js7__kopf .sn-h2 { color: #111827; }
-#kontakt-bereich.js7 .js7__kopf .sn-lead { color: #4B5563; }
-#kontakt-bereich .js7-karte { border: 1px solid #ECE7DA; box-shadow: 0 18px 40px -32px rgb(17 24 39 / 30%); }
-#kontakt-bereich .js7-vertrauen p { color: #374151; }
-#kontakt-bereich .js7-foto { border-color: #FFFEFB; }
-
-/* KISS/AIDA 30.11.2026: „Lieber direkt?“ – WhatsApp + Anruf unter den Formularen */
-.js7-direkt { margin-top: 20px; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px 12px; }
-.js7-direkt__text { color: var(--ink-soft); font-weight: 600; font-size: var(--fs-body); }
+/* „Lieber direkt?“ – Vertrauenssatz über einem gleich breiten Knopfpaar WhatsApp + Anruf (am Handy untereinander, .knopfpaar) */
+.js7-direkt { margin-top: clamp(24px, 3.5vw, 40px); display: grid; gap: 12px; text-align: center; }
+.js7-direkt__text { color: #374151; font-weight: 600; font-size: var(--fs-body); }
 .js7-direkt__btn { display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 10px 20px; border-radius: 999px;
-  border: 1.5px solid var(--line, #E5E7EB); background: #fff; color: var(--ink); font-weight: 600; font-size: var(--fs-body); text-decoration: none;
-  transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease; }
-.js7-direkt__btn:hover { transform: translateY(-2px); box-shadow: 0 10px 24px -12px rgba(17, 24, 39, .35); border-color: var(--gold); }
+  border: 1.5px solid #E6D7A8; background: #fff; color: var(--ink); font-weight: 600; font-size: var(--fs-body); text-decoration: none;
+  box-shadow: 0 12px 26px -18px rgb(140 109 18 / 30%); transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease; }
+.js7-direkt__btn:hover { transform: translateY(-2px); box-shadow: 0 10px 24px -12px rgb(140 109 18 / 35%); border-color: var(--gold); }
 .js7-direkt__btn:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
-.js7-direkt__btn--wa { background: #25D366; border-color: #25D366; color: #0B2E13; }
+.js7-direkt__btn--wa { background: #25D366; border-color: #25D366; color: #0B2E13; box-shadow: none; }
 .js7-direkt__btn--wa:hover { border-color: #1EBE5A; }
 @media (prefers-reduced-motion: reduce) { .js7-direkt__btn, .js7-direkt__btn:hover { transition: none; transform: none; } }
 
-/* ── Kunde 30.11.2026: „Ich habe noch keine Website“ im Schnellstart (#start-schnell) ──────────────────────────────────────────
-   Schalter als große, gut tippbare Zeile. Mit :has() (auch ohne JS): Häkchen an → Adressfeld weg, Betriebsfelder da.
-   Ohne :has()-Unterstützung bleiben beide sichtbar (Pflicht prüft das Skript in J6Start). */
+/* Kunde 30.11.2026: „Ich habe noch keine Website“ im Schnellstart (#start-schnell). Optik der Schalter-Zeile und der Felder:
+   src/styles/formular.css (.fo-schalter, .fo-ohne); Ein-/Ausblenden per Skript in J6Start (hidden/disabled). */
 #start-ohne-website { scroll-margin-top: 96px; }
-.js7-ohne { display: grid; gap: 12px; }
-.js7-schalter { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px; align-items: center; min-height: 48px;
-  padding: 10px 14px; border-radius: 12px; border: 1.5px dashed #CBD5E1; background: #FFFEFB; cursor: pointer;
-  font-weight: 600; font-size: var(--fs-body); color: var(--ink); }
-.js7-schalter input { width: 20px; height: 20px; margin: 0; accent-color: #EFBF04; }
-.js7-schalter:has(input:checked) { border-style: solid; border-color: #EFBF04; background: #FBF3D5; }
-.js7-schalter:has(input:focus-visible) { outline: 3px solid var(--gold); outline-offset: 2px; }
-.js7-ohne__felder { display: grid; gap: 12px; }
-.js7-feld textarea { font-size: var(--fs-body); width: 100%; min-height: 84px; padding: 10px 14px; border-radius: 12px; border: 1.5px solid #CBD5E1;
-  background: #F8FAFC; font: inherit; font-weight: 450; color: var(--ink); resize: vertical; }
-.js7-feld textarea:focus-visible { outline: 3px solid var(--gold); outline-offset: 1px; border-color: #EFBF04; background: var(--white); }
-@supports selector(:has(*)) {
-  .js7-ohne__felder { display: none; }
-  .js7-karte:has([data-ohne-schalter]:checked) .js7-ohne__felder { display: grid; }
-  .js7-karte:has([data-ohne-schalter]:checked) .js7-feld--url { display: none; }
-}
-@media (prefers-reduced-motion: no-preference) {
-  .js7-karte:has([data-ohne-schalter]:checked) .js7-ohne__felder { animation: js7-auf 420ms cubic-bezier(0.22, 1, 0.36, 1); }
-}
-@keyframes js7-auf { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
-
-/* Kicker in den Karten ohne Versalien (keine generische Eyebrow-Optik, 30.11.2026) */
-.js7-karte__art { text-transform: none; letter-spacing: 0; }
 
 /* ── 30.11.2026 (Can: „heller, passend zum Logo, edel – eben wie Gold“): Abschluss hell und edel ──────────────────────────
    Elfenbein → Champagner-Verlauf (oben Elfenbein = weicher Übergang zum Abschnitt davor), goldenes „Feierabend-Licht“ oben rechts,
-   sehr zartes Goldraster, Metallgold-Haarlinie. Formulare weiß mit feiner Metallgold-Kante und warmem Schatten; beim Hereinscrollen
-   wischt einmal ein Glanz über die Kante („Veredelung“). Schrift Anthrazit/Schiefer (≥ 4,5 : 1). Nur transform/opacity/background-position. */
+   sehr zartes Goldraster, Metallgold-Haarlinie. Formulare = .karte; beim Hereinscrollen wischt einmal ein Glanz über die Kante
+   („Veredelung“). Schrift Anthrazit/Schiefer (≥ 4,5 : 1). Nur transform/opacity/background-position. */
 #kontakt-bereich.js7--edel { --band: #FBF6E6; position: relative; isolation: isolate; overflow: clip; color: #111827;
   background: linear-gradient(180deg, #FFFEFB 0%, #FBF6E6 34%, #F4E9C8 100%); }
 .js7-licht { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
@@ -114,18 +64,12 @@
 #kontakt-bereich.js7--edel .js7__kopf { justify-items: center; text-align: center; margin-inline: auto; }
 #kontakt-bereich.js7--edel .js7__kopf .sn-h2 { max-width: 18ch; color: #111827; }
 #kontakt-bereich.js7--edel .js7__kopf .sn-lead { color: #475569; }
-#kontakt-bereich.js7--edel .js7-karte { position: relative; border: 1px solid transparent;
-  background: linear-gradient(#FFFFFF, #FFFFFF) padding-box, linear-gradient(135deg, #B8901C 0%, #EFBF04 32%, #FFE9A0 50%, #D4AF37 68%, #9E7A12 100%) border-box;
-  box-shadow: 0 30px 60px -30px rgb(140 109 18 / 28%); }
-/* Glanz, der einmal über die Goldkante wischt (Ring per Maske, nur background-position) */
+/* Glanz, der einmal über die Kartenkante wischt (Ring per Maske, nur background-position) */
 .js7--edel .js7-karte::after { content: ''; position: absolute; inset: -1px; border-radius: inherit; padding: 1.5px; pointer-events: none;
   background: linear-gradient(110deg, rgb(255 233 160 / 0) 40%, #FFF6D6 50%, rgb(255 233 160 / 0) 60%) no-repeat; background-size: 300% 100%;
   background-position: 130% 0;
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
   mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
-#kontakt-bereich.js7--edel .js7-vertrauen p { color: #374151; }
-#kontakt-bereich.js7--edel .js7-direkt__text { color: #475569; }
-#kontakt-bereich.js7--edel .js7-direkt__btn:not(.js7-direkt__btn--wa) { border-color: #E6D7A8; box-shadow: 0 12px 26px -18px rgb(140 109 18 / 30%); }
 @media (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: view()) {
     .js7--edel { view-timeline: --js7-edel block; }
@@ -137,6 +81,3 @@
 @keyframes js7-sonne { from { opacity: 0.15; transform: translateY(18%) scale(0.7); } to { opacity: 1; transform: none; } }
 @keyframes js7-horizont { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 @keyframes js7-glanz { from { background-position: 130% 0; } to { background-position: -30% 0; } }
-/* 30.11.2026: Vertrauenssatz + WhatsApp/Anruf in EINER Zeile unter den Formularen */
-#kontakt-bereich .js7-direkt { margin-top: clamp(24px, 3.5vw, 40px); }
-#kontakt-bereich.js7--edel .js7-direkt__text { color: #374151; font-weight: 600; text-align: center; }

@@ -142,7 +142,7 @@ const [k1, k2, k3, k4] = T.karten;
   // Knöpfe in Station 01 (Jamil #6500): weich zum Formular scrollen und das erste Feld fokussieren
   document.querySelectorAll<HTMLAnchorElement>('[data-je-ziel]').forEach((a) => a.addEventListener('click', (e) => {
     const form = document.getElementById(a.dataset.jeZiel ?? '');
-    const feld = form?.querySelector<HTMLInputElement>('input:not([type=hidden]):not(.js7-hp):not(:disabled)'); // :disabled seit „ohne Website“ (30.11.2026)
+    const feld = form?.querySelector<HTMLInputElement>('input:not([type=hidden]):not(.fo-hp):not(:disabled)'); // :disabled seit „ohne Website“ (30.11.2026)
     if (!form || !feld) return;
     e.preventDefault();
     const ruhig = matchMedia('(prefers-reduced-motion: reduce)').matches;

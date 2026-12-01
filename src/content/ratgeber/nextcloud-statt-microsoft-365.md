@@ -6,7 +6,6 @@ kurz:
   - 'Bei Nextcloud bestimmen Sie den Speicherort selbst. Dafür muss jemand Updates, Backups und Sicherheit übernehmen.'
   - 'Microsoft 365 passt, wenn Sie stark mit Office-Desktop-Apps und Teams arbeiten. Nextcloud passt, wenn Ihnen Kontrolle über die Daten wichtig ist.'
 datum: 2026-10-11
-leistung: nextcloud
 ---
 
 ## Zwei Wege zum gleichen Ziel

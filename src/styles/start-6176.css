@@ -466,23 +466,17 @@
      Metallgold-Strich (Hintergrund je Zeile, box-decoration-break: clone), daneben das Symbol; darunter Lösungstitel + ein Satz.
      Motion (EIN Moment): beim Hereinscrollen zieht sich der Strich durch das Problem (background-position) und das Symbol wird
      vergoldet (opacity/transform einer goldenen Fläche). Problemzeile bleibt #5C6775 (5,9 : 1 auf Weiß). Scroll-getrieben je Karte; ohne Unterstützung/reduzierte Bewegung fertig. */
-.jp-paare { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
-@media (min-width: 640px) { .jp-paare { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; } }
-@media (min-width: 1100px) { .jp-paare { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; } }
-.jp-paar { min-width: 0; display: grid; gap: 8px; align-content: start; padding: clamp(18px, 1.8vw, 24px); border-radius: 20px;
-  background: #FFFFFF; border: 1px solid #EFE4C4; box-shadow: 0 30px 60px -36px rgb(140 109 18 / 24%); }
+/* Raster und Kartenbox aus kacheln.css (.reihe.reihe--4 > .karte); hier nur der Inhalt */
 .jp-paar__problem { margin: 0 0 4px !important; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px; align-items: center;
   font-size: var(--fs-small); font-weight: 600; line-height: 1.4; color: #5C6775; }
-.jp-paar__ico { position: relative; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: #EEF1F4; color: #111827; }
-.jp-paar__ico svg { position: relative; z-index: 1; }
+.jp-paar__ico { position: relative; display: grid; place-items: center; width: var(--plakette); height: var(--plakette); border-radius: 50%; background: #EEF1F4; color: #111827; }
+.jp-paar__ico svg { position: relative; z-index: 1; width: var(--plakette-symbol); height: var(--plakette-symbol); }
 .jp-paar__ico::before { content: ''; position: absolute; inset: 0; border-radius: inherit;
   background: linear-gradient(135deg, #B8901C 0%, #EFBF04 32%, #FFE9A0 50%, #D4AF37 68%, #9E7A12 100%); }
 .jp-paar__alt { text-decoration: none; padding-bottom: 1px;
   background-image: linear-gradient(90deg, #B8901C 0%, #EFBF04 16%, #FFE9A0 25%, #D4AF37 34%, #9E7A12 50%, rgb(158 122 18 / 0) 50% 100%);
   background-repeat: no-repeat; background-size: 200% 2px; background-position: 0% 56%;
   -webkit-box-decoration-break: clone; box-decoration-break: clone; }
-.jp-paar__titel { margin: 0; font-size: var(--fs-h3); line-height: 1.25; letter-spacing: -0.015em; color: var(--ink); text-wrap: balance; }
-.jp-paar__satz { margin: 0; line-height: 1.55; color: #374151; text-wrap: pretty; }
 @media (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: view()) {
     .jp-paar { view-timeline: --jp-paar block; }
@@ -501,12 +495,19 @@
 :is(#problem, #loesung, #erst-sehen) { --band: #FFFEFB; --paper: #FFFFFF; background: #FFFEFB; }
 :is(#leistungen-ueberblick, #starten, #preise-start) { --band: #FBF6E6; --paper: #FFFFFF;
   background: linear-gradient(180deg, #FFFEFB 0%, #FBF6E6 18%, #FBF6E6 82%, #FFFEFB 100%); }
-:is(#leistungen-ueberblick, #loesung, #starten, #erst-sehen, #preise-start) { position: relative; border-top: 1px solid transparent;
-  border-image: linear-gradient(90deg, rgb(184 144 28 / 0) 10%, #B8901C 30%, #EFBF04 42%, #FFE9A0 50%, #D4AF37 58%, #9E7A12 70%, rgb(158 122 18 / 0) 90%) 1; }
-:is(#leistungen-ueberblick, #loesung, #starten, #erst-sehen, #preise-start)::before { content: ''; position: absolute; left: 50%; top: -1px; z-index: 1;
-  width: 9px; height: 9px; transform: translate(-50%, -50%) rotate(45deg); pointer-events: none;
-  background: linear-gradient(135deg, #B8901C 0%, #EFBF04 32%, #FFE9A0 50%, #D4AF37 68%, #9E7A12 100%); box-shadow: 0 0 0 5px #FFFEFB; }
-#leistungen-ueberblick .jl-karte { border-color: #EFE4C4; box-shadow: 0 30px 60px -30px rgb(140 109 18 / 28%); }
-#leistungen-ueberblick .jl-karte:hover { box-shadow: 0 34px 64px -28px rgb(140 109 18 / 34%); }
-#preise-start .jpr-karte { background: #FFFFFF; border-color: #EFE4C4; box-shadow: 0 30px 60px -32px rgb(140 109 18 / 22%); }
-#preise-start .jpr-karte--tipp { background: #FFFEFB; border-color: transparent; box-shadow: 0 30px 60px -30px rgb(140 109 18 / 28%); }
+/* Grenze seit 30.11.2026 (Can: „Übergänge mehr WOW … Vertrauen“): dieselbe Formensprache wie die Goldene Schwelle unter dem Hero
+   (J6Schwelle.astro), nur ruhiger – geschwungene Metallgold-Haarlinie mit feiner Nachtblau-Begleitlinie und Siegel (Gold-Rosette,
+   Nachtblau-Kern), Bild aus --grenze-bild (marke-farben.css); öffnet sich beim Hereinscrollen aus der Mitte (grenze-auf).
+   vorher: gerade Haarlinie als border-image (1 px) + Goldraute 9 px als ::before */
+:is(#leistungen-ueberblick, #loesung, #starten, #erst-sehen, #preise-start) { position: relative; }
+:is(#leistungen-ueberblick, #loesung, #starten, #erst-sehen, #preise-start)::before { content: ''; position: absolute; left: 0; right: 0; top: -14px; z-index: 1;
+  height: 28px; pointer-events: none; background: var(--grenze-bild); }
+/* UI-Befund 11 (30.11.2026): Siegel nur am großen Übergang vor den Preisen, sonst die ruhige Haarlinie (--grenze-bild, marke-farben.css) */
+#preise-start::before { background: var(--grenze-bild-siegel); }
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    :is(#leistungen-ueberblick, #loesung, #starten, #erst-sehen, #preise-start)::before {
+      animation: grenze-auf linear both; animation-timeline: view(); animation-range: entry 10% entry 90%; }
+  }
+}
+/* Karten (Leistungen, Preise) einheitlich aus kacheln.css – keine Sonderwerte mehr hier. */

@@ -27,7 +27,7 @@ body { background: var(--white); font-family: var(--font-body); font-weight: 450
 html:root .sn { /* QA #5952: global, html-Präfix hält die Rangfolge über start-neu.css */
   --sn-tinte: #EFBF04; /* dunkles Gold, ≥ 4,5 : 1 auch auf Champagner (Jamil #6435) */ --sn-tief: #111827; --sn-tuerkis: #EFBF04; --sn-mittel: #EFBF04; --sn-hauch: #FBF3D5;
   --sn-sand: #F1F5F9; --sn-linie: #E2E8F0; --sn-linie-t: #EADBA6;
-  --sn-schatten: 0 1px 2px rgb(17 24 39 / 5%), 0 28px 56px -36px rgb(17 24 39 / 34%);
+  --sn-schatten: var(--k-schatten); /* warm, aus dem Kachel-System (kacheln.css) */
 }
 /* Überschriften 700–800, Buttons 600 */
 html:root :is(h1, h2, .sn-h2, .v-titel) { font-family: var(--font-head); font-weight: 800; letter-spacing: -0.035em; }
@@ -60,20 +60,18 @@ html:root .sn-pk.ist-aktiv { box-shadow: 0 0 0 3px rgb(212 175 55 / 45%); }
 html:root .svg-ja .svg-zeichen { color: #111827; background: #FBF3D5; }
 
 /* Kopf- und Fußzeile in den neuen Grüntönen */
-html:root .footer { background: linear-gradient(160deg, #EFBF04 0%, #FFDE21 100%); color: #111827; } /* Jamil #6442 */
 /* Hero-Unterzeile kleiner auf Handy und Desktop (Jamil #5972, 15.11.2026) */
 html[data-thema='besucherreise'] .v-hero .v-unter { font-size: var(--fs-lead); line-height: 1.55; max-width: 56ch; }
 
 /* Farbpalette Jamil #6431 (20.11.2026): Primär #111827 (Slate 900), Akzent #EFBF04 (Gold), zweiter Akzent #FBF3D5 (Champagner),
    Hintergründe #FFFFFF / #F8FAFC. Kontrast: Weiß auf #EFBF04 nur ~3,2 : 1 → Knöpfe mit Amber-Fläche haben dunkle Schrift #111827
    (≈ 6,6 : 1); Links/kleine Schrift auf Hell in dunkles Gold #EFBF04 (≈ 5,0 : 1). Grün nur noch für echte Erfolgs-/Status-Zeichen. */
-html:root :is(.sn-btn:not(.sn-btn--rand), .jpr-btn--voll, .js7-btn, .hdr__cta) { background: #EFBF04; border-color: #EFBF04; color: #111827; }
-html:root :is(.sn-btn:not(.sn-btn--rand), .jpr-btn--voll, .js7-btn, .hdr__cta):hover { background: #EFBF04; border-color: #EFBF04; color: #111827; }
+html:root :is(.sn-btn:not(.sn-btn--rand), .jpr-btn--voll, .hdr__cta) { background: #EFBF04; border-color: #EFBF04; color: #111827; }
+html:root :is(.sn-btn:not(.sn-btn--rand), .jpr-btn--voll, .hdr__cta):hover { background: #EFBF04; border-color: #EFBF04; color: #111827; }
 
 /* 60/30/10 (Jamil #6448/#6449, 20.11.2026): Seite durchgehend Weiß, Karten #FAFAFA, Text/Struktur Anthrazit #111827, Gold nur Akzent.
    Abschnitte trennt eine feine Linie statt eines Farbwechsels (nicht zwischen Hero/dunklen Flächen). */
 /* feine Trennlinie entfällt seit #6453 (Weiß/Goldstich im Wechsel) */
-html[data-hero-stil='weiss']:root .footer { background: #FFFFFF; color: #111827; } /* Jamil #6509: Fußzeile hell */
 
 /* Jamil #6470/#6471: Startseite beginnt mit Goldstich im Hero (#FDFAF1), danach fortlaufend Weiß / #FDFAF1 (Abschnitt 2 weiß, 3 Goldstich …) */
 html[data-thema='besucherreise'] main[data-stapel] > :nth-child(odd of .section:not(.section--dark), .sb-film, .bsp-abschnitt) { --band: var(--white); --paper: #FAFAFA; background: var(--band); }

@@ -3,7 +3,7 @@
 // ERSTER VORSCHLAG – Jamil passt die Formulierungen ggf. an.
 // WICHTIG (UWG): Das sind EIGENE Zusagen, keine fremden Prüfzeichen – kein „Testsieger“, „zertifiziert von“ o. ä.
 // UWG (Jamil, Talk qh87y3sj #5204/#5215, 09.11.2026): keine absoluten Zeitzusagen, Zeiten immer mit „in der Regel“;
-// „kleine Änderungen in der Regel innerhalb von 1 Stunde (werktags 9 bis 17 Uhr)“ wie in der Zeitleiste (variante.ts).
+// „kleine Änderungen in der Regel am selben Werktag“ wie in der Zeitleiste (variante.ts).
 // Jamil, Talk qh87y3sj #5223: Ansprechpartner-Versprechen jetzt „Bei uns antwortet ein Mensch, keine Maschine.“, Siegel „Ein Mensch antwortet“.
 import { WAAS, type IconName } from './site';
 import { SEITEN_MAX } from './pakete-abo';
@@ -37,11 +37,11 @@ export const VERSPRECHEN: Versprechen[] = [
   {
     id: 'minuten',
     icon: 'zap',
-    title: 'Kleine Änderungen in der Regel in 1 Stunde',
+    title: 'Kleine Änderungen in der Regel am selben Werktag',
     // dritte Zeile „werktags“: kurze Stempel-Zeilen passen am Handy nicht breiter (Jamil, Talk qh87y3sj #5215)
-    zeilen: ['Änderungen', 'meist in 1 Std.', 'werktags'],
-    short: 'Werktags 9 bis 17 Uhr.',
-    long: 'Kleine Änderungen wie ein neuer Text, ein Bild oder geänderte Öffnungszeiten sind in der Regel innerhalb von 1 Stunde online (werktags 9 bis 17 Uhr). Bei größeren Wünschen sagen wir Ihnen vorher, wann sie fertig sind.',
+    zeilen: ['Änderungen', 'meist am', 'selben Werktag'],
+    short: 'Nachrichten rund um die Uhr.',
+    long: 'Kleine Änderungen wie ein neuer Text, ein Bild oder geänderte Öffnungszeiten sind in der Regel am selben Werktag online. Bei größeren Wünschen sagen wir Ihnen vorher, wann sie fertig sind.',
   },
   {
     id: 'antwort',

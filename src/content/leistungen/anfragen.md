@@ -12,7 +12,7 @@ fragen:
   - frage: "Brauche ich eine Kundenverwaltung (CRM)?"
     antwort: "Nicht jedes Unternehmen braucht eine. Bei wenigen Anfragen reichen oft gut geordnete Postfächer. Ob sich eine Kundenverwaltung für Sie lohnt, klären wir im Erstgespräch. Dafür erstellen wir ein eigenes Angebot."
   - frage: "Was davon ist in den Paketen enthalten?"
-    antwort: "E-Mail-Postfächer mit Signatur sind im Paket Profi-Website enthalten, die Organisation mit Ordnern und Regeln ab Paket Website + Google & KI. Eine Kundenverwaltung bieten wir auf Anfrage an."
+    antwort: "E-Mail-Postfächer sind im Paket Profi-Website enthalten, die Organisation mit Ordnern und Regeln ab Paket Website + Google & KI. Eine Kundenverwaltung bieten wir auf Anfrage an."
   - frage: "Was ist, wenn Besucher die Anfrage abbrechen?"
     antwort: "Dann suchen wir mit Ihnen die Stelle, an der sie abspringen, und besprechen, wie sie sich verbessern lässt. Ab Paket Website + Google & KI zeigt der Monatsbericht, wie viele Anfragen ankommen."
 probleme:

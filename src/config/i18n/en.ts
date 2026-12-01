@@ -17,7 +17,7 @@ export const eur = (n: number) =>
 export const eurAb = (n: number, ab = false) => `${ab ? 'from ' : ''}${eur(n)}`;
 
 export const NETTO = 'net, plus VAT';
-export const B2B = 'For businesses and self-employed only.';
+export const B2B = 'For businesses and the self-employed only (traders within the meaning of § 14 German Civil Code), not for consumers.'; // Abmahn-Check 30.11.2026
 export const UST_AUSLAND = 'For businesses outside Germany (e.g. Austria, Switzerland), VAT according to statutory rules (e.g. reverse charge).';
 export const PREIS_HINWEIS = `All prices are net, plus statutory VAT. ${B2B} ${UST_AUSLAND}`;
 export const LAUFZEIT = `${LAUFZEIT_MONATE}-month minimum term, then renews for ${VERLAENGERUNG_MONATE} months unless cancelled ${KUENDIGUNGSFRIST_MONATE} months before the end.`;
@@ -30,31 +30,39 @@ export const PAKET_EN: Record<AboPaket['id'], { name: string; kurz: string; fuer
   basis: {
     name: 'Professional Website',
     kurz: 'Essentials',
-    fuer: 'For a modern, professional web presence without the template look.',
+    // 30.11.2026 (Can): „Ideal for …“ geschärft wie pakete-abo.ts (vorher „For a modern, professional web presence without the template look.“)
+    fuer: 'Ideal for businesses that want to look professional: your own website, your own email addresses and Google profile, with the technology taken care of.',
     leistungen: {
       code: 'Hand-coded, no website builder',
       tempo: 'Fast loading times and a high-quality design',
       geraete: 'Works well on phone, tablet and desktop',
       betreuung: 'Hosting, security and support included',
       vorschau: 'Preview usually by the next working day',
+      postfaecher: 'Up to 20 email mailboxes on your own domain', // Can 30.11.2026
+      'google-profil': 'Setup of your Google Business Profile', // Can 30.11.2026
     },
   },
   plus: {
     name: 'Website + Google & AI',
     kurz: 'Our recommendation',
-    fuer: 'For winning new customers through Google and AI search.',
+    fuer: 'Ideal for businesses that want to reach new customers through Google and AI search and see each month what their website delivers.', // 30.11.2026 (vorher „For winning new customers through Google and AI search.“)
     leistungen: {
       google: 'Targeted search engine optimisation for Google',
-      ki: 'Optimised for AI answers (ChatGPT & co.)',
-      inhalte: 'Structured content designed to win enquiries',
+      // Abmahn-Check Teil B 30.11.2026 (wie pakete-abo.ts): keine Platzierung in KI-Antworten, keine Mehr-Anfragen-Wirkung versprechen
+      ki: 'Content prepared for AI search (e.g. ChatGPT)',
+      inhalte: 'Structured content with a clear path to enquiry',
       pflege: 'Ongoing care of your online visibility',
+      // Can 30.11.2026 (bestätigt); KI-Check = Prüfung, keine Platzierungszusage
+      profilpflege: 'Ongoing care of your Google Business Profile',
+      bericht: 'Monthly report on visitors and enquiries',
+      'ki-check': 'Monthly AI visibility check',
     },
   },
 };
 
 export const SOFTWARE_EN = {
   name: 'Custom software (web app)',
-  kurz: 'For simpler internal processes or a customer portal.',
+  kurz: 'Ideal for businesses that want simpler processes: enquiries, jobs or a customer portal in one web app.', // 30.11.2026 (vorher „For simpler internal processes or a customer portal.“)
   kombi: 'Book it on its own or together with a website package.',
   leistungen: [
     'A web app built around the way you work',
@@ -114,7 +122,7 @@ export const UI_EN = {
   whatsapp: 'WhatsApp',
   whatsappSchreiben: 'Message us on WhatsApp',
   neuerTab: '(opens in a new tab)',
-  zeiten: 'Monday to Friday, 9 am to 5 pm (CET)',
+  zeiten: 'Messages around the clock',
   antwort: 'We usually reply by the next working day.',
   stickyLabel: 'Quick contact',
   /** Vorlage für WhatsApp-Links auf englischen Seiten */
@@ -145,7 +153,7 @@ export const FOOTER_EN = {
     ],
   },
   rechtHinweis: 'The German version is legally binding.',
-  unten: (jahr: number, name: string, firma: string) => `© ${jahr} ${name} is a service of ${firma}. All prices net, plus statutory VAT.`,
+  unten: (jahr: number, name: string, firma: string) => `© ${jahr} ${name} is a service of ${firma}. All prices net, plus statutory VAT. For businesses only, not for consumers.`,
 };
 
 // ── Nächster Schritt (Ende jeder Seite) ──────────────────────────────────────────────────────────────────────────────────
@@ -175,7 +183,7 @@ export const START_EN = {
     unterKurz: 'Website and software from one team – connected into one system.',
     knopf: 'Free consultation',
     knopf2: 'See pricing',
-    vorschau: 'Free preview first.',
+    vorschau: `${LAUFZEIT_MONATE}-month minimum term. Free preview first.`, // Abmahn-Check Teil B 30.11.2026: Laufzeit bei den Hero-Preisen (vorher 'Free preview first.')
   },
   // KISS 30.11.2026 wie die deutsche Startseite (J6Problem): je Paar EINE Karte – Problem als durchgestrichene Zeile, darunter Lösung + ein Satz (≤ 9 Wörter)
   problem: {
@@ -190,7 +198,7 @@ export const START_EN = {
   },
   leistungen: {
     titel: 'More enquiries. ==More time off.==',
-    lead: 'The website brings in enquiries. The web app handles the rest.',
+    lead: 'The website collects enquiries. The web app handles the rest.', // Abmahn-Check Teil B: kein Erfolgsversprechen (vorher „brings in enquiries“)
     karten: [
       { id: 'websites', icon: 'layout' as const, marke: 'Website', einzeiler: 'A web presence you can be proud of.',
         text: 'So customers find you – and visitors turn into enquiries.', fluss: ['Google', 'Your website', 'Enquiry'],
@@ -219,6 +227,19 @@ export const START_EN = {
   },
 };
 
+/** Vertrauensleiste unter dem Hero (J6Schwelle.astro, Prop `texte`; deutsch: J_VERTRAUENSLEISTE in config/start-6176.ts).
+ *  Nur belegte Aussagen, kein „GDPR-compliant“ als Zusicherung, keine Siegel oder Superlative. Erreichbarkeit wie UI_EN.zeiten/antwort
+ *  (= ERREICHBAR/ANTWORT_ZEIT in site.ts): keine Uhrzeiten, kein Sofort-Versprechen. vorher 4. Punkt: 'Fixed monthly prices' (euro). */
+export const VERTRAUENSLEISTE_EN = {
+  label: 'What you can rely on',
+  punkte: [
+    { icon: 'server', text: 'Hosted in Germany' },
+    { icon: 'shield', text: 'Data protection considered from the start' },
+    { icon: 'user', text: 'One dedicated contact person' },
+    { icon: 'clock', text: UI_EN.zeiten, unter: 'Reply usually next working day' }, // UI-Befund 6 (30.11.2026), vorher 'We usually reply by the next working day'
+  ],
+} as const;
+
 /** Englische Bühnen-Texte (J6Buehne.astro, Prop `texte`). Erfundene Musterbetriebe, keine echten Firmen. */
 export const BUEHNE: BuehneTexte = {
   hinweis: 'Illustrative example',
@@ -239,7 +260,7 @@ export const BUEHNE: BuehneTexte = {
     },
     {
       stil: 'praxis', bild: 'praxis',
-      adresse: 'praxis-muster.de', firma: 'Sample Physio Practice',
+      adresse: 'physio-muster.de', firma: 'Sample Physio Practice', // Abmahn-Check: praxis-muster.de gehört einem Dritten
       zeile: 'Physiotherapy', titel: 'Moving well again.', knopf: 'Request appointment',
       kacheln: [{ icon: 'herz', text: 'Physiotherapy' }, { icon: 'puls', text: 'Exercise therapy' }, { icon: 'haus', text: 'Home visits' }],
       karten: [
@@ -301,11 +322,11 @@ export const LEISTUNGEN_EN = {
   lead: 'Book either on its own or both together – from one team, at a fixed monthly price.',
   website: {
     kenn: 'Website',
-    titel: 'A website that ==brings in enquiries==.',
+    titel: 'A website built ==for enquiries==.', // Abmahn-Check Teil B 30.11.2026 (vorher „that brings in enquiries“: Erfolgsversprechen)
     lead: 'We design, write, build and host your website – and keep looking after it.',
     punkte: [
       { icon: 'pen' as const, titel: 'Designed for you', text: 'Hand-coded, no website builder, no template look.' },
-      { icon: 'search' as const, titel: 'Found on Google and by AI', text: 'Clear structure and content, so people and search engines understand you.' },
+      { icon: 'search' as const, titel: 'Clear for Google and AI', text: 'Clear structure and content, so people and search engines understand you.' },
       { icon: 'mail' as const, titel: 'Enquiries in good order', text: 'Forms that ask the right questions, so you know what it is about before you call back.' },
       { icon: 'shield' as const, titel: 'Looked after', text: 'Hosting in Germany, SSL, updates, backups and changes by message.' },
     ],
@@ -318,7 +339,7 @@ export const LEISTUNGEN_EN = {
       { icon: 'portal' as const, titel: 'Customer portal', text: 'Customers upload documents, see the status and download files.' },
       { icon: 'calendar' as const, titel: 'Appointments and planning', text: 'Bookings, shifts and jobs in one shared view.' },
       { icon: 'euro' as const, titel: 'Calculator and quotes', text: 'Prices calculated online, quotes prepared as drafts.' },
-      { icon: 'database' as const, titel: 'Connected to your tools', text: 'Connections to the programs you already use, e.g. accounting software.' },
+      { icon: 'database' as const, titel: 'Connected to your tools', text: 'Connections to the programs you already use, e.g. accounting software, where an interface is available.' },
     ],
   },
   ablauf: {
@@ -342,7 +363,7 @@ export const UEBER_EN = {
   unter: 'Personal advice. Fast delivery. By your side for the long term.',
   lead: 'Your website on subscription and, if you like, a web app for your day-to-day business.',
   missionKenn: 'Our mission',
-  mission: 'Many businesses know AI exists, but not how to turn it into a website that brings in customers. ==That is where we help.==',
+  mission: 'Many businesses know AI exists, but not how to use it for a website that works for their business. ==That is where we help.==', // Abmahn-Check Teil B (vorher „that brings in customers“)
   missionLead: 'We combine personal advice with the speed of modern AI systems.',
   missionText: 'So that small businesses and SMEs can present themselves professionally, work more simply and grow. The website is the first step.',
   fakten: (jahr: string, websites: number) => [
@@ -382,7 +403,7 @@ export const BRANCHEN_EN = {
   fehltLink: 'Tell us about it',
   liste: [
     { slug: 'handwerk', icon: 'tools' as const, name: 'Trades and crafts', kurz: 'Emergency service visible, enquiries with photos, a clear service area.' },
-    { slug: 'praxen', icon: 'calendar' as const, name: 'Medical and therapy practices', kurz: 'Online appointment requests, services explained clearly, vacancies filled.' },
+    { slug: 'praxen', icon: 'calendar' as const, name: 'Medical and therapy practices', kurz: 'Online appointment requests, services explained clearly, a careers page for open positions.' }, // Abmahn-Check (vorher „vacancies filled“)
     { slug: 'kanzleien-steuerberater', icon: 'folder' as const, name: 'Tax advisers and law firms', kurz: 'A professional presence, clear specialisms, client uploads as a web app.' },
     { slug: 'gastronomie-hotels', icon: 'pin' as const, name: 'Restaurants and hotels', kurz: 'An up-to-date menu, online reservations, events and groups.' },
     { slug: 'friseure-kosmetik', icon: 'spark' as const, name: 'Hair, beauty and cosmetics', kurz: 'Online appointments, a clear price list, pictures of your work.' },
@@ -407,14 +428,39 @@ export const KONTAKT_EN = {
   interesse: 'What is it about?',
   interesseOffen: 'Not sure yet – please advise me',
   name: 'Name',
+  // 30.11.2026: gleiche Felder und Reihenfolge wie /kontakt/ (E-Mail ODER Telefon, Website bzw. „noch keine Website“)
+  weg: 'How can we reach you?',
+  wegHinweis: 'Email or phone – one is enough.',
   email: 'Email',
   telefon: 'Phone',
-  telefonZusatz: '(for a call-back)',
-  firma: 'Company',
+  website: 'Your website',
+  websitePlatzhalter: 'e.g. www.your-company.com',
+  ohne: {
+    schalter: "I don't have a website yet",
+    firma: 'Company name',
+    branche: 'What do you offer?',
+    brancheBeispiel: 'e.g. tax advice, engineering, physiotherapy',
+    ort: 'Town or region',
+    wunsch: 'What should the website do?',
+    wunschBeispiel: 'e.g. show services, receive enquiries via a form',
+    firmaFehler: 'Please enter the name of your company.',
+    brancheFehler: 'Please tell us briefly what you offer.',
+    betreff: 'no existing website',
+  },
+  optional: '(optional)',
   nachricht: 'Message',
-  nachrichtZusatz: '(optional)',
-  nachrichtPlatzhalter: 'E.g. industry, number of employees, existing domain or software …',
-  datenschutz: ['I have read the ', 'privacy policy (German)', ' and agree to my details being processed to handle my enquiry.*'],
+  nachrichtPlatzhalter: 'E.g. number of employees, existing domain or software …',
+  fehler: {
+    name: 'Please enter your name.',
+    weg: 'Please enter an email address or a phone number.',
+    email: 'Please check the email address (for example name@company.com).',
+    telefon: 'Please check the phone number (for example +49 171 1234567).',
+    website: 'Please check the address (for example www.your-company.com) or leave the field empty.',
+  },
+  // Abmahnprüfung 30.11.2026: keine Einwilligung (Art. 6 Abs. 1 lit. b/f DSGVO), nur „gelesen“; B2B-Satz direkt über dem Knopf
+  // (vorher: 'I have read the ', 'privacy policy (German)', ' and agree to my details being processed to handle my enquiry.')
+  datenschutz: ['I have read the ', 'privacy notice', '.'],
+  b2b: 'Our offer is exclusively for businesses (§ 14 BGB), not for consumers.',
   absenden: 'Request free consultation',
   danach: [
     { strong: 'Today', text: 'Send your enquiry' },
@@ -422,13 +468,11 @@ export const KONTAKT_EN = {
     { strong: '20 min', text: 'Initial consultation' },
   ],
   danachLabel: 'What happens next',
+  // Sende-Status und Serverfehler-Alternativen: src/components/formular/FormStatus.astro (lang="en")
   status: {
-    pflicht: 'Please fill in your name, a valid email address and confirm the privacy notice.',
-    senden: 'Sending …',
     mail: 'Your email program has opened. Please send the message from there.',
-    pruefen: 'Please check your email address or phone number.',
-    zuViele: 'Too many requests. Please try again in a few minutes.',
-    fehler: (mail: string) => `Sorry, that did not work. Please email us directly at ${mail}.`,
+    pruefen: 'Please check your email address and send again – or reach us directly:',
+    zuViele: 'Too many requests in a short time. Please try again in a few minutes or reach us directly:',
   },
   betreff: 'Enquiry',
   drahtTitel: 'Direct line',
@@ -445,7 +489,10 @@ export const DANKE_EN = {
   seoTitel: 'Thank you for your enquiry',
   seoText: 'Your enquiry has reached us.',
   titel: ['Thank you', '! Your enquiry ', 'has arrived', '.'],
-  lead: 'We will get back to you personally, usually by the next working day.',
+  // 30.11.2026: Bestätigungskarte wie /danke/ (vorher lead: 'We will get back to you personally, usually by the next working day.')
+  lead: 'Your details have reached us. We will get back to you personally – by email or phone.',
+  naechster: 'Next step: we get back to you personally – usually on the next working day.',
+  voraussichtlich: 'Expected',
   schritte: [
     { icon: 'mail' as const, strong: 'Enquiry sent', text: 'Done', fertig: true },
     { icon: 'chat' as const, strong: 'We get in touch', text: 'by email or phone' },

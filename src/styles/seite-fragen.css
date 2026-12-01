@@ -1,5 +1,5 @@
 /* HÄUFIGE FRAGEN (/fragen/) im Stil der neuen Startseite (Jamil Talk qh87y3sj #5892, 14.11.2026).
- * Themen links (am PC mitlaufend), Fragen rechts als ruhige Akkordeon-Liste (<details>) mit feinen Linien, Nummern statt Icons.
+ * Themen links (am PC mitlaufend), Fragen rechts als Akkordeon (<details>), jede Frage eine Kachel aus dem Kachel-System (kacheln.css).
  * Daten und FAQPage-JSON-LD unverändert (fragen.astro, config/fragen.ts). Tokens aus start-neu.css (.sn).
  * WebKit: Spalten minmax(0, 1fr) + min-width: 0, lange Fragen brechen um. */
 
@@ -13,35 +13,37 @@
 
 /* Themen */
 .sf-themen { min-width: 0; }
-.sf-themen__kopf { margin-bottom: 12px !important; font-weight: 600; font-size: 0.95rem; color: #111827; }
-.sf-themen ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
-.sf-themen a { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 8px 16px; border: 1px solid var(--sn-linie);
-  border-radius: 999px; background: var(--white); color: var(--ink); font-family: var(--font-head); font-weight: 600; font-size: 0.92rem;
+.sf-themen__kopf { margin-bottom: 12px !important; font-weight: 600; font-size: var(--fs-body); color: #111827; }
+.sf-themen ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+/* Handy/Tablet: Themen als gleich breite Kacheln (Radius, Rand, Schatten, Innenabstand aus kacheln.css-Tokens) */
+.sf-themen a { display: flex; align-items: center; justify-content: space-between; gap: 10px; height: 100%; min-height: 44px;
+  padding: var(--kachel-innen); border: var(--k-rand); border-radius: var(--kachel-radius); background: var(--k-flaeche); box-shadow: var(--k-schatten);
+  color: var(--ink); font-family: var(--font-head); font-weight: 600; font-size: var(--fs-small); line-height: 1.35; overflow-wrap: break-word;
   text-decoration: none; transition: border-color 0.25s ease, color 0.25s ease; }
-.sf-themen a:hover { border-color: var(--sn-tinte); color: #111827; }
-.sf-themen__zahl { font-family: var(--font-body); font-weight: 500; font-size: 0.8rem; color: var(--ink-soft); }
+.sf-themen a:hover { border-color: #D4AF37; color: #111827; }
+.sf-themen__zahl { font-family: var(--font-body); font-weight: 500; font-size: var(--fs-small); color: var(--ink-soft); }
 @media (min-width: 960px) {
   .sf-themen { position: sticky; top: 112px; }
-  .sf-themen ul { display: grid; gap: 0; border-top: 1px solid var(--sn-linie); }
-  .sf-themen li { border-bottom: 1px solid var(--sn-linie); }
-  .sf-themen a { display: flex; justify-content: space-between; width: 100%; padding: 12px 2px; border: 0; border-radius: 0; background: none; }
+  .sf-themen ul { grid-template-columns: minmax(0, 1fr); gap: 0; border-top: 1px solid var(--k-rand-farbe); }
+  .sf-themen li { border-bottom: 1px solid var(--k-rand-farbe); }
+  .sf-themen a { width: 100%; padding: 12px 2px; border: 0; border-radius: 0; background: none; box-shadow: none; }
 }
 
 /* Gruppen */
 .sf-gruppen { min-width: 0; display: grid; gap: clamp(48px, 7vw, 88px); }
 .sf-gruppe { min-width: 0; scroll-margin-top: 100px; }
 .sf-gruppe__kopf { display: flex; align-items: baseline; gap: 16px; margin-bottom: clamp(16px, 2.5vw, 24px); }
-.sf-gruppe__nr { flex: none; font-family: var(--font-head); font-weight: 650; font-size: 0.95rem; color: #8A6A00; font-variant-numeric: tabular-nums; }
+.sf-gruppe__nr { flex: none; font-family: var(--font-head); font-weight: 650; font-size: var(--fs-body); color: #8A6A00; font-variant-numeric: tabular-nums; }
 .sf-gruppe__kopf .sn-h3 { min-width: 0; overflow-wrap: break-word; }
 
-/* Akkordeon */
-.sf-liste { border-top: 1px solid var(--sn-linie); }
-.sf-frage { border-bottom: 1px solid var(--sn-linie); }
-.sf-frage summary { display: flex; align-items: center; justify-content: space-between; gap: 20px; min-height: 64px; padding: 18px 4px;
-  cursor: pointer; list-style: none; border-radius: 8px; }
+/* Akkordeon: jede Frage eine Kachel (Radius, Rand, Fläche, Schatten, Innenabstand aus kacheln.css-Tokens), gleich breit untereinander */
+.sf-liste { display: grid; gap: 10px; }
+.sf-frage { min-width: 0; border: var(--k-rand); border-radius: var(--kachel-radius); background: var(--k-flaeche); box-shadow: var(--k-schatten); }
+.sf-frage summary { display: flex; align-items: center; justify-content: space-between; gap: 20px; min-height: 64px; padding: var(--kachel-innen);
+  cursor: pointer; list-style: none; border-radius: var(--kachel-radius); }
 .sf-frage summary::-webkit-details-marker { display: none; }
 .sf-frage summary:focus-visible { outline: 3px solid #8A6A00; outline-offset: 2px; }
-.sf-frage h3 { margin: 0; min-width: 0; font-family: var(--font-head); font-weight: 600; font-size: clamp(1.02rem, 0.98rem + 0.2vw, 1.12rem);
+.sf-frage h3 { margin: 0; min-width: 0; font-family: var(--font-head); font-weight: 600; font-size: var(--fs-body);
   line-height: 1.45; letter-spacing: -0.01em; color: var(--ink); overflow-wrap: break-word; text-wrap: pretty; transition: color 0.25s ease; }
 .sf-frage summary:hover h3 { color: #111827; }
 /* Plus/Minus aus zwei feinen Linien in einem Kreis */
@@ -53,12 +55,12 @@
 .sf-frage[open] .sf-frage__zeichen { background: var(--sn-tinte); }
 .sf-frage[open] .sf-frage__zeichen::before, .sf-frage[open] .sf-frage__zeichen::after { background: var(--white); }
 .sf-frage[open] .sf-frage__zeichen::after { transform: rotate(0deg); opacity: 0; }
-.sf-frage__antwort { padding: 0 56px 24px 4px; }
+.sf-frage__antwort { padding: 0 calc(var(--kachel-innen) + 56px) var(--kachel-innen) var(--kachel-innen); }
 .sf-frage__antwort p { max-width: 68ch; line-height: 1.75; color: var(--ink-soft); overflow-wrap: break-word; }
-@media (max-width: 560px) { .sf-frage__antwort { padding-right: 4px; } }
+@media (max-width: 560px) { .sf-frage__antwort { padding-right: var(--kachel-innen); } }
 
 /* Platzhalter (nur Vorschau) */
-.sf-frage--platzhalter { padding-inline: 12px; border: 2px dashed #b3261e; border-radius: 14px; background: #fffafa; margin-block: 8px; }
+.sf-frage--platzhalter { border: 2px dashed #b3261e; background: #fffafa; }
 .sf-etikett { display: inline-block; margin-bottom: 8px; padding: 1px 10px; border-radius: 999px; background: #b3261e; color: #fff; font-size: 0.75rem; font-weight: 700; }
 
 @media (prefers-reduced-motion: reduce) {

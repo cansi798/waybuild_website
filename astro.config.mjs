@@ -23,6 +23,21 @@ const base = process.env.BASE ?? '/';
 const altLeistungen = ['business-website', 'online-shop', 'landingpage', 'website-relaunch', 'betreuung-pflege',
   'individuelle-software', 'software-webentwicklung', 'nextcloud', 'cloud-it', 'wettbewerbsanalyse', 'abo-wartung', 'social-media'];
 
+// Sitemap-lastmod nur, wo ein echtes Datum vorliegt (SEO-Technik 30.11.2026): Ratgeber/Blog aus dem Frontmatter
+// (`aktualisiert`, sonst `datum`/`date`, gleiche Werte wie „Stand“ und dateModified im Artikel). Vorher bekam jede URL die Build-Zeit
+// als lastmod – das ist kein Änderungsdatum, Suchmaschinen ignorieren solche Werte. Übrige Seiten: ohne lastmod.
+/** @type {Map<string, string>} Pfad ohne BASE (/ratgeber/<id>/) → ISO-Datum */
+const artikelStand = new Map();
+for (const [ordner, feld] of [['ratgeber', 'datum'], ['blog', 'date']]) {
+  const dir = new URL(`./src/content/${ordner}/`, import.meta.url);
+  if (!existsSync(dir)) continue;
+  for (const f of readdirSync(dir).filter((x) => x.endsWith('.md'))) {
+    const kopf = readFileSync(new URL(f, dir), 'utf8').split(/^---\s*$/m)[1] ?? '';
+    const wert = kopf.match(/^aktualisiert:\s*['"]?([0-9]{4}-[0-9]{2}-[0-9]{2})/m)?.[1] ?? kopf.match(new RegExp(`^${feld}:\\s*['"]?([0-9]{4}-[0-9]{2}-[0-9]{2})`, 'm'))?.[1];
+    if (wert) artikelStand.set(`/${ordner}/${f.replace(/\.md$/, '')}/`, new Date(wert).toISOString());
+  }
+}
+
 export default defineConfig({
   site,
   base,
@@ -31,7 +46,12 @@ export default defineConfig({
     // React nur für die 3D-Bühne der zweiten Startseite /neu/ (three.js); alle anderen Seiten bleiben ohne React
     react({ include: ['**/components/neu/**'] }),
     sitemap({
-      lastmod: new Date(),
+      // lastmod nur für Artikel mit Frontmatter-Datum (siehe artikelStand oben)
+      serialize: (item) => {
+        const pfad = new URL(item.url).pathname.slice(base.replace(/\/+$/, '').length) || '/';
+        const stand = artikelStand.get(pfad);
+        return stand ? { ...item, lastmod: stand } : item;
+      },
       // Rechtstexte, interne Seiten und 404 nicht in die Sitemap
       filter: (page) => !/\/(impressum|datenschutz|agb|404|checkliste|danke|referenzen|warum-waybuild|grafik-test|en\/thanks)\/?$/.test(page)
         && !new URL(page).pathname.startsWith(`${base.replace(/\/+$/, '')}/neu/`) // zweite Startseite /neu/: nicht in die Sitemap

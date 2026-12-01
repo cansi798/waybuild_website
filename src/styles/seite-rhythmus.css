@@ -8,7 +8,8 @@
  * - Kennzeile über jeder H2 ohne Versalien, Gold für Schrift auf Hell #8A6A00 (≥ 4,7 : 1 auf #FBF6E6), mit kurzem Metallgold-Strich;
  * - Marker unter ==Wort== in den H2 im Metallgold.
  * Zählung wie global.css (nur helle .section direkt in <main>; Seitenkopf .ph und „Nächster Schritt“ .ns zählen nicht).
- * Spezifität: „html main …“ liegt eine Stufe über den Regeln in global.css. Nur Hintergrund/Linien, keine Bewegung. */
+ * Spezifität: „html main …“ liegt eine Stufe über den Regeln in global.css. Nur Hintergrund/Linien; einzige Bewegung: die Grenze öffnet
+ * sich beim Hereinscrollen aus der Mitte (seit 30.11.2026). */
 
 html main > .section { padding-block: clamp(56px, 8vw, 104px); }
 
@@ -20,15 +21,20 @@ html main > :nth-child(even of .section:not(.section--dark), .sb-film, .bsp-absc
   background: linear-gradient(180deg, #FFFEFB 0%, #FBF6E6 16%, #FBF6E6 84%, #FFFEFB 100%);
 }
 
-/* Haarlinie + Siegel an jeder Grenze zwischen zwei Abschnitten */
-html main > :is(.section, .sb-film, .bsp-abschnitt) + :is(.section, .sb-film, .bsp-abschnitt) {
-  position: relative; border-top: 1px solid transparent;
-  border-image: linear-gradient(90deg, rgb(184 144 28 / 0) 10%, #B8901C 30%, #EFBF04 42%, #FFE9A0 50%, #D4AF37 58%, #9E7A12 70%, rgb(158 122 18 / 0) 90%) 1;
-}
+/* Grenze zwischen zwei Abschnitten (seit 30.11.2026 wie die Goldene Schwelle der Startseite, nur ruhiger; gleich wie Block „C“ in
+   start-6176.css): geschwungene Metallgold-Haarlinie mit Nachtblau-Begleitlinie und Siegel (Gold-Rosette, Nachtblau-Kern), Bild aus
+   --grenze-bild (marke-farben.css), öffnet sich beim Hereinscrollen aus der Mitte (grenze-auf, nur mit animation-timeline).
+   vorher: gerade Haarlinie als border-image (1 px) + Goldraute 9 px */
+html main > :is(.section, .sb-film, .bsp-abschnitt) + :is(.section, .sb-film, .bsp-abschnitt) { position: relative; }
 html main > :is(.section, .sb-film, .bsp-abschnitt) + :is(.section, .sb-film, .bsp-abschnitt)::after {
-  content: ''; position: absolute; left: 50%; top: -1px; z-index: 1; width: 9px; height: 9px; pointer-events: none;
-  transform: translate(-50%, -50%) rotate(45deg);
-  background: linear-gradient(135deg, #B8901C 0%, #EFBF04 32%, #FFE9A0 50%, #D4AF37 68%, #9E7A12 100%); box-shadow: 0 0 0 5px #FFFEFB;
+  content: ''; position: absolute; left: 0; right: 0; top: -14px; z-index: 1; width: auto; height: 28px; pointer-events: none;
+  transform: none; box-shadow: none; background: var(--grenze-bild);
+}
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    html main > :is(.section, .sb-film, .bsp-abschnitt) + :is(.section, .sb-film, .bsp-abschnitt)::after {
+      animation: grenze-auf linear both; animation-timeline: view(); animation-range: entry 10% entry 90%; }
+  }
 }
 
 /* Kennzeile: ohne Versalien, Gold-Schrift, kurzer Metallgold-Strich davor */
@@ -47,5 +53,3 @@ html main > .section .sn-h2 mark.hl {
   -webkit-box-decoration-break: clone; box-decoration-break: clone;
 }
 
-/* Karten warm statt grau (Spec „veredelt“) */
-html main > .section { --sn-schatten: 0 30px 60px -30px rgb(140 109 18 / 28%); }

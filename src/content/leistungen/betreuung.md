@@ -1,5 +1,5 @@
 ---
-title: "Ihre Website laufend betreut"
+title: "Website-Betreuung und Wartung im Monatspreis" # SEO 30.11.2026 (vorher „Ihre Website laufend betreut“)
 menuTitel: "Betreuung & Änderungen" # Jamil #6055 Fr. 33 (sprechender Name, Gruppen bleiben)
 gruppe: betreuung
 station: betreuung
@@ -10,7 +10,7 @@ fragen:
   - frage: "Wie schicke ich Änderungswünsche?"
     antwort: "Per Nachricht, zum Beispiel als Text, Screenshot oder Sprachnachricht. Sie müssen sich dafür nicht in ein Programm einarbeiten."
   - frage: "Wie schnell werden Änderungen umgesetzt?"
-    antwort: "Kleine Änderungen in der Regel innerhalb von 1 Stunde, werktags von 9 bis 17 Uhr. Wenn etwas länger dauert, sagen wir Ihnen das frühzeitig."
+    antwort: "Kleine Änderungen in der Regel am selben Werktag. Wenn etwas länger dauert, sagen wir Ihnen das frühzeitig."
   - frage: "Kostet jede Änderung extra?"
     antwort: "Nein. Änderungen per Nachricht sind im fairen Rahmen im Monatspreis enthalten. Größere Vorhaben besprechen wir vorher mit Ihnen."
   - frage: "Was kommt im Paket Website + Google & KI dazu?"
@@ -24,7 +24,7 @@ probleme:
     text: "An Updates denkt kaum jemand, bis etwas nicht mehr funktioniert."
   - icon: phone
     titel: "Unklar, wen man anrufen soll"
-    text: "Statt eines festen Ansprechpartners gibt es ein Ticketsystem oder niemanden."
+    text: "Statt eines festen Ansprechpartners gibt es oft nur ein Ticketsystem."
 umfang:
   - icon: server
     text: "Hosting in Deutschland"

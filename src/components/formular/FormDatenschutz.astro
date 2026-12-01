@@ -1,0 +1,20 @@
+---
+// Datenschutz-Zeile + B2B-Hinweis für ALLE Formulare (gleiche Optik: src/styles/formular.css → .fo-check, .fo-b2b). Steht in jedem
+// Formular direkt über dem Absende-Knopf. Feldname „datenschutz“ (Pflicht); server/anfrage.php verwirft das Feld, gesendet wird es nicht.
+// Abmahnprüfung 30.11.2026: KEINE Einwilligung (Rechtsgrundlage Art. 6 Abs. 1 lit. b/f DSGVO), nur „gelesen“; B2B-Satz (§ 14 BGB).
+// Vorher: „… gelesen und bin mit der Verarbeitung meiner Angaben zur Bearbeitung der Anfrage einverstanden.*“
+// Englisch verlinkt die deutschen Datenschutzhinweise (hreflang="de").
+import { href } from '../../lib/paths';
+import { KONTAKT_EN } from '../../config/i18n/en';
+interface Props { lang?: 'de' | 'en' }
+const { lang = 'de' } = Astro.props;
+const ds = href('/datenschutz/');
+const en = lang === 'en';
+---
+<label class="fo-check">
+  <input type="checkbox" name="datenschutz" required />
+  {en
+    ? <span>{KONTAKT_EN.datenschutz[0]}<a href={ds} hreflang="de">{KONTAKT_EN.datenschutz[1]}</a>{KONTAKT_EN.datenschutz[2]}<span class="fo-pflicht" aria-hidden="true">*</span></span>
+    : <span>Ich habe die <a href={ds}>Datenschutzhinweise</a> gelesen.<span class="fo-pflicht" aria-hidden="true">*</span></span>}
+</label>
+<p class="fo-b2b">{en ? KONTAKT_EN.b2b : 'Unser Angebot richtet sich ausschließlich an Unternehmer (§ 14 BGB), nicht an Verbraucher.'}</p>

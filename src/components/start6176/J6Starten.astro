@@ -38,7 +38,7 @@ const punkte = [
     </div>
 
     {/* Animation: Ihr Wunsch (Sprachnachricht / Text / Screenshot) kommt rein, wird umgesetzt – Ihre Lösung wächst. */}
-    <div class="js-anim" role="img" aria-label="Animation: Sie schicken einen Wunsch per Sprachnachricht, Text oder Screenshot. Er wird umgesetzt, und Ihre Lösung wächst Schritt für Schritt.">
+    <div class="karte js-anim" role="img" aria-label="Animation: Sie schicken einen Wunsch per Sprachnachricht, Text oder Screenshot. Er wird umgesetzt, und Ihre Lösung wächst Schritt für Schritt.">
       <div class="js-chat">
         <span class="js-chat__label">Ihr Wunsch</span>
         <div class="js-chat__bubble">
@@ -85,7 +85,7 @@ const punkte = [
   /* Handy (30.11.2026): Grafik direkt unter die Überschrift, die Punkte danach – sie verschwindet nicht unter dem Text */
   @media (max-width: 879px) {
     .js__text { display: contents; }
-    .js__text > .sn-kopf { order: 1; margin-bottom: 0; } .js-anim { order: 2; } .js-punkte { order: 3; margin-top: 0; } .js-link { order: 4; margin-top: 0; justify-self: start; }
+    .js__text > .sn-kopf { order: 1; margin-bottom: 0; } .js-anim { order: 2; } .js-punkte { order: 3; margin-top: 0; } .js-link { order: 4; margin-top: calc((var(--tipp, 44px) - 1lh) / -2); justify-self: start; }
   }
 
   .js-punkte { list-style: none; margin: clamp(18px, 2.5vw, 26px) 0 0; padding: 0; display: grid; gap: 16px; }
@@ -93,13 +93,14 @@ const punkte = [
   .js-punkt__check { width: 22px; height: 22px; margin-top: 1px; color: #0a7d2e; flex: none; }
   .js-punkt__titel { display: block; font-family: var(--font-head); font-weight: 800; color: var(--ink, #111827); }
   .js-punkt__text { display: block; margin-top: 2px; color: var(--ink-soft); line-height: 1.6; }
-  .js-link { margin-top: 22px; display: inline-flex; align-items: center; gap: 7px; font-weight: 700; color: #111827;
+  /* Tippfläche 44 px (UI-Befund 7), Außenabstände gleichen die zusätzliche Höhe aus (Text steht wie vorher) */
+  .js-link { margin-top: calc(22px - (var(--tipp, 44px) - 1lh) / 2); margin-bottom: calc((var(--tipp, 44px) - 1lh) / -2);
+    min-height: var(--tipp, 44px); display: inline-flex; align-items: center; gap: 7px; font-weight: 700; color: #111827;
     text-decoration: underline; text-decoration-color: #EFBF04; text-underline-offset: 4px; }
   .js-link:hover { text-decoration-color: #111827; }
 
-  /* Animationsbühne */
-  .js-anim { display: grid; gap: 16px; justify-items: center; padding: clamp(22px, 3vw, 32px); background: var(--white, #fff);
-    border: 1px solid #EFE4C4; border-radius: 20px; box-shadow: 0 30px 60px -30px rgb(140 109 18 / 28%); } /* warm statt grau (30.11.2026) */
+  /* Animationsbühne = .karte (kacheln.css: Radius, Rand, Schatten, Innenabstand) */
+  .js-anim { display: grid; gap: 16px; justify-items: center; }
 
   .js-chat { width: min(320px, 100%); }
   .js-chat__label { display: block; margin-bottom: 6px; font-size: var(--fs-small); font-weight: 700; color: var(--ink-soft); }

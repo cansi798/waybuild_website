@@ -1,0 +1,36 @@
+---
+// Goldenes Häkchen der Danke-Seiten (/danke/, /en/thanks/), 30.11.2026 (hell und edel): Häkchen auf Champagner, das sich zeichnet
+// (clip-path); Ring mit Metallgold-Kante, Schein geht auf. prefers-reduced-motion = fertiges Häkchen. Nur Deko (aria-hidden).
+---
+<span class="gh" aria-hidden="true">
+  <span class="gh__schein"></span>
+  <svg viewBox="0 0 64 64" width="88" height="88" focusable="false">
+    <defs>
+      <linearGradient id="gh-metall" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#B8901C" /><stop offset=".32" stop-color="#EFBF04" /><stop offset=".5" stop-color="#FFE9A0" />
+        <stop offset=".68" stop-color="#D4AF37" /><stop offset="1" stop-color="#9E7A12" />
+      </linearGradient>
+      <linearGradient id="gh-haken" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#9E7A12" /><stop offset=".5" stop-color="#B8901C" /><stop offset="1" stop-color="#8A6A00" />
+      </linearGradient>
+    </defs>
+    <circle class="gh__ring" cx="32" cy="32" r="30" />
+    <path class="gh__haken" d="M19 33.5l8.5 8.5L45.5 23" />
+  </svg>
+</span>
+
+<style>
+  .gh { position: relative; display: inline-grid; place-items: center; width: 88px; height: 88px; }
+  .gh__schein { position: absolute; inset: -40%; border-radius: 50%; background: radial-gradient(closest-side, rgb(239 191 4 / 38%), rgb(239 191 4 / 0)); filter: blur(6px); }
+  .gh svg { position: relative; display: block; width: 88px; height: 88px; filter: drop-shadow(0 14px 22px rgb(140 109 18 / 28%)); }
+  .gh__ring { fill: #FBF6E6; stroke: url(#gh-metall); stroke-width: 1.5; }
+  .gh__haken { fill: none; stroke: url(#gh-haken); stroke-width: 4.5; stroke-linecap: round; stroke-linejoin: round; clip-path: inset(0 0 0 0); }
+  @media (prefers-reduced-motion: no-preference) {
+    .gh svg { animation: gh-ring 700ms cubic-bezier(0.34, 1.56, 0.64, 1) both; }
+    .gh__haken { animation: gh-haken 650ms cubic-bezier(0.65, 0, 0.35, 1) 450ms both; }
+    .gh__schein { animation: gh-schein 1800ms ease-out 700ms both; }
+  }
+  @keyframes gh-ring { from { opacity: 0; transform: scale(0.6); } to { opacity: 1; transform: none; } }
+  @keyframes gh-haken { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+  @keyframes gh-schein { 0% { opacity: 0; transform: scale(0.6); } 40% { opacity: 1; } 100% { opacity: 0.55; transform: scale(1); } }
+</style>

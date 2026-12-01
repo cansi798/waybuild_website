@@ -36,7 +36,7 @@ umfang:
     text: "Beispiele aus Ihrer Arbeit"
   - icon: folder
     text: "Ihre Fotos sinnvoll eingebunden"
-umfangHinweis: "Wir schreiben nur, was stimmt: keine erfundenen Beispiele oder Kundenstimmen."
+umfangHinweis: "Wir schreiben nur, was stimmt: keine erfundenen Kundenprojekte oder Kundenstimmen."
 pakete: [basis]
 paketText: "Die Texte erarbeiten wir schon im Paket Profi-Website gemeinsam mit Ihnen."
 verwandt: [website, suchmaschinen-optimierung, bewertungen]

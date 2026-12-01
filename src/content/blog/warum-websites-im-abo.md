@@ -21,7 +21,7 @@ Damit Sie das ganze Bild haben: Die Mindestlaufzeit beträgt 24 Monate. Danach v
 
 Der eigentliche Grund für das Abo ist die Zeit nach dem Start. Viele Websites sind am Tag der Veröffentlichung aktuell und ein Jahr später nicht mehr. Nicht, weil jemand etwas falsch gemacht hat, sondern weil im Alltag niemand Zeit für Pflege hat.
 
-Im Abo kümmern wir uns darum. Hosting in Deutschland, Updates und Sicherungen sind im Monatspreis enthalten. Kleine Änderungen setzen wir in der Regel innerhalb von 1 Stunde um (werktags 9 bis 17 Uhr). Sie schicken uns einfach eine Nachricht, auch als Sprachnachricht.
+Im Abo kümmern wir uns darum. Hosting in Deutschland, Updates und Sicherungen sind im Monatspreis enthalten. Kleine Änderungen setzen wir in der Regel am selben Werktag um. Sie schicken uns einfach eine Nachricht, auch als Sprachnachricht.
 
 ## Wir haben ein eigenes Interesse daran, dass es läuft
 

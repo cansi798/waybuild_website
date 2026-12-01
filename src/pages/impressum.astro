@@ -1,8 +1,12 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { company, isMissing } from '../config/site';
+import { company, isMissing, phoneTel } from '../config/site';
 import Val from '../components/Val.astro';
 import Hint from '../components/Hint.astro';
+// Abmahn-Check 30.11.2026: § 5 DDG (nicht mehr TMG) und § 18 Abs. 2 MStV. Kein Link zur EU-OS-Plattform
+// (zum 20.07.2025 eingestellt). Anbieter klar mit Rechtsform genannt (vorher „webgold – powered by …“).
+const hatUst = !!company.vatId && !isMissing(company.vatId);
+const hatWid = !!company.wirtschaftsId && !isMissing(company.wirtschaftsId);
 ---
 
 <BaseLayout title="Impressum" description={`Impressum der ${company.legalName}.`} noindex>
@@ -16,31 +20,44 @@ import Hint from '../components/Hint.astro';
       )}
       <h2>Angaben gemäß § 5 DDG</h2>
       <p>
-        {company.name} – powered by {company.legalName}<br />
+        {company.legalName}<br />
         <Val value={company.street} label="Straße & Hausnummer" where="src/config/site.ts → company.street" /><br />
-        <Val value={company.zip} label="PLZ" where="src/config/site.ts → company.zip" /> <Val value={company.city} label="Ort" where="src/config/site.ts → company.city" />
+        <Val value={company.zip} label="PLZ" where="src/config/site.ts → company.zip" /> <Val value={company.city} label="Ort" where="src/config/site.ts → company.city" /><br />
+        Deutschland
+      </p>
+      <p>„{company.name}“ ist ein Angebot der {company.legalName}.</p>
+      <p>
+        Vertreten durch den Geschäftsführer: <Val value={company.managingDirector} label="Name Geschäftsführung" where="src/config/site.ts → company.managingDirector" />
       </p>
       <p>
-        Vertreten durch die Geschäftsführung: <Val value={company.managingDirector} label="Name Geschäftsführung" where="src/config/site.ts → company.managingDirector" /><br />
+        Eintragung im Handelsregister<br />
         Registergericht: <Val value={company.registerCourt} label="Registergericht" where="src/config/site.ts → company.registerCourt" /><br />
         Registernummer: <Val value={company.registerNumber} label="HRB-Nummer" where="src/config/site.ts → company.registerNumber" />
       </p>
       <h2>Kontakt</h2>
       <p>
-        E-Mail: <a href={`mailto:${company.email}`}>{company.email}</a>
-        <br />Telefon: <Val value={company.phone} label="Telefonnummer" where="src/config/site.ts → company.phone" />
+        E-Mail: <a href={`mailto:${company.email}`}>{company.email}</a><br />
+        Telefon: <a href={`tel:${phoneTel()}`}>{company.phone}</a>
       </p>
-      {/* USt-IdNr. nur, sofern vorhanden (§ 5 DDG); derzeit keine (Can, Talk qh87y3sj #5980, 15.11.2026) */}
-      {company.vatId && !isMissing(company.vatId) && (<>
-      <h2>Umsatzsteuer-ID</h2>
-      <p>Umsatzsteuer-Identifikationsnummer gemäß § 27a UStG: <Val value={company.vatId} label="USt-ID" where="src/config/site.ts → company.vatId" /></p>
+      {/* USt-IdNr. bzw. Wirtschafts-ID nur, sofern vorhanden (§ 5 Abs. 1 Nr. 6 DDG); derzeit keine (Can, Talk qh87y3sj #5980, 15.11.2026) */}
+      {(hatUst || hatWid) && (<>
+      <h2>Steuerliche Angaben</h2>
+      <p>
+        {hatUst && <>Umsatzsteuer-Identifikationsnummer gemäß § 27a UStG: {company.vatId}</>}
+        {hatUst && hatWid && <br />}
+        {hatWid && <>Wirtschafts-Identifikationsnummer gemäß § 139c AO: {company.wirtschaftsId}</>}
+      </p>
       </>)}
       <h2>Verantwortlich für den Inhalt nach § 18 Abs. 2 MStV</h2>
-      <p><Val value={company.managingDirector} label="Name Geschäftsführung" where="src/config/site.ts → company.managingDirector" />, Anschrift wie oben</p>
-      <h2>EU-Streitschlichtung</h2>
       <p>
-        Wir sind nicht bereit oder verpflichtet, an Streitbeilegungsverfahren vor einer
-        Verbraucherschlichtungsstelle teilzunehmen.
+        <Val value={company.managingDirector} label="Name Geschäftsführung" where="src/config/site.ts → company.managingDirector" /><br />
+        {company.street}<br />
+        {company.zip} {company.city}
+      </p>
+      <h2>Verbraucherstreitbeilegung</h2>
+      <p>
+        Unser Angebot richtet sich ausschließlich an Unternehmer im Sinne von § 14 BGB. Wir sind weder bereit noch
+        verpflichtet, an Streitbeilegungsverfahren vor einer Verbraucherschlichtungsstelle teilzunehmen.
       </p>
     </div>
   </section>

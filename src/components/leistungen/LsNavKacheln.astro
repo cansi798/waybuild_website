@@ -8,13 +8,13 @@ interface Props { kacheln: NavKachel[] }
 const { kacheln } = Astro.props;
 ---
 
-<ul class="ls-navkacheln">
+<ul class="ls-navkacheln reihe reihe--3">
   {kacheln.map((k) => (
     <li>
-      <a class="ls-navkachel" href={k.href}>
-        <span class="ls-siegel" aria-hidden="true"><Icon name={k.icon} size={24} /></span>
+      <a class="karte ls-navkachel" href={k.href}>
+        <span class="plakette" aria-hidden="true"><Icon name={k.icon} size={22} /></span>
         <span class="ls-navkachel__text">
-          <strong class="ls-navkachel__name">{k.name}</strong>
+          <strong class="karte__titel">{k.name}</strong>
           <span class="ls-navkachel__kurz">{k.kurz}</span>
           {k.etikett && <span class="ls-kachel__etikett">{k.etikett}</span>}
         </span>

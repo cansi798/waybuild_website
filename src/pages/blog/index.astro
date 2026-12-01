@@ -30,17 +30,17 @@ const datum = (d: Date) => d.toLocaleDateString('de-DE', { day: 'numeric', month
         <p class="sn-kenn">Alle Beiträge</p>
         <h2 id="swi-blog-h" class="sn-h2">Neu <mark class="hl">im Blog</mark>.</h2>
       </div>
-      <ul class="swi-raster swi-raster--artikel">
+      <ul class="reihe reihe--3">
         {beitraege.map((b) => (
           <li>
-            <a class="swi-artikel" href={href(`/blog/${b.id}/`)}>
+            <a class="karte swi-artikel" href={href(`/blog/${b.id}/`)}>
               <span class="swi-artikel__meta">
                 <time datetime={b.data.date.toISOString()}>{datum(b.data.date)}</time>
                 {b.data.draft && <span class="swi-entwurf">Entwurf</span>}
               </span>
-              <h3 class="sn-h4">{b.data.title}</h3>
-              <p>{b.data.description}</p>
-              <span class="swi-artikel__mehr">Lesen <Icon name="arrow" size={18} /></span>
+              <h3 class="karte__titel">{b.data.title}</h3>
+              <p class="karte__text">{b.data.description}</p>
+              <span class="swi-artikel__mehr karte__fuss">Lesen <Icon name="arrow" size={18} /></span>
             </a>
           </li>
         ))}

@@ -26,37 +26,34 @@ const WEGE = {
     { strong: 'Wenn es passt', span: 'Feinschliff in Ihrem Tempo' },
   ],
 };
+// Nächster Schritt in der Bestätigungskarte (30.11.2026), je Weg; jeweils ergänzt um „– in der Regel am nächsten Werktag.“
+const NAECHSTER: Record<string, string> = {
+  standard: 'Nächster Schritt: Wir melden uns persönlich',
+  gespraech: 'Nächster Schritt: Wir melden uns für Ihr kostenloses Gespräch',
+  schnell: 'Nächster Schritt: Ihre Website-Vorschau kommt per E-Mail',
+  buchung: 'Nächster Schritt: Vertrag und Auftragsbestätigung kommen per E-Mail',
+};
+import GoldHaken from '../components/formular/GoldHaken.astro';
+import '../styles/formular.css';
 ---
 
 <BaseLayout title="Vielen Dank für Ihre Anfrage" description="Ihre Anfrage ist bei uns angekommen." noindex hideMobileCta ohneKontaktkopf>
-  <section class="section thanks" data-wege={JSON.stringify(WEGE)}>
+  <section class="section thanks" data-wege={JSON.stringify(WEGE)} data-naechster={JSON.stringify(NAECHSTER)}>
     <div class="wrap">
-      {/* 30.11.2026 (hell und edel): goldenes Häkchen auf Champagner, das sich zeichnet (clip-path); Ring mit Metallgold-Kante, Schein
-          geht auf. reduced-motion = fertiges Häkchen. Vorher grüner Kreis mit „✓“. */}
-      <span class="thanks__gold" aria-hidden="true">
-        <span class="thanks__schein"></span>
-        <svg viewBox="0 0 64 64" width="88" height="88" focusable="false">
-          <defs>
-            <linearGradient id="dk-metall" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0" stop-color="#B8901C" /><stop offset=".32" stop-color="#EFBF04" /><stop offset=".5" stop-color="#FFE9A0" />
-              <stop offset=".68" stop-color="#D4AF37" /><stop offset="1" stop-color="#9E7A12" />
-            </linearGradient>
-            <linearGradient id="dk-haken" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0" stop-color="#9E7A12" /><stop offset=".5" stop-color="#B8901C" /><stop offset="1" stop-color="#8A6A00" />
-            </linearGradient>
-          </defs>
-          <circle class="thanks__ring" cx="32" cy="32" r="30" />
-          <path class="thanks__haken" d="M19 33.5l8.5 8.5L45.5 23" />
-        </svg>
-      </span>
-      <h1>Danke<span data-name></span>! Ihre Anfrage <mark class="hl">ist da</mark>.</h1>
-      <p class="lead">Wir melden uns persönlich, in der Regel bis <strong data-deadline>zum nächsten Werktag</strong>.</p>
+      {/* 30.11.2026: Bestätigung in der Optik der Formulare (.fo-danke, src/styles/formular.css) mit goldenem Häkchen (GoldHaken.astro)
+          und dem nächsten Schritt je Weg (?weg=…). Vorher: Häkchen, H1 und „Wir melden uns persönlich, in der Regel bis …“ frei auf der Seite. */}
+      <div class="fo-danke">
+        <GoldHaken />
+        <h1>Danke<span data-name></span>! Ihre Anfrage <mark class="hl">ist da</mark>.</h1>
+        <p class="fo-danke__lead">Ihre Angaben sind bei uns angekommen. Wir melden uns persönlich – per E-Mail oder Telefon.</p>
+        <p class="fo-danke__naechster"><span class="fo-danke__punkt" aria-hidden="true"></span><span><span data-naechster>{NAECHSTER.standard}</span> – in der Regel am nächsten Werktag.<small data-deadline></small></span></p>
+      </div>
 
-      <ol class="next">
-        <li class="is-done"><Icon name="mail" /><strong>Anfrage gesendet</strong><span>Erledigt</span></li>
-        <li><Icon name="chat" /><strong>Wir melden uns</strong><span>per E-Mail oder Telefon</span></li>
-        <li data-schritt="0"><Icon name="calendar" /><strong>Erstgespräch</strong><span>20 Min., kostenlos</span>{/* Jamil #6055 Fr. 15 */}</li>
-        <li data-schritt="1"><Icon name="rocket" /><strong>In der Regel 14 Tage</strong><span>nach Ihren Inhalten online</span></li>
+      <ol class="reihe reihe--4 next">
+        <li class="kachel kachel--mitte is-done"><i class="plakette" aria-hidden="true"><Icon name="mail" /></i><strong>Anfrage gesendet</strong><span>Erledigt</span></li>
+        <li class="kachel kachel--mitte"><i class="plakette" aria-hidden="true"><Icon name="chat" /></i><strong>Wir melden uns</strong><span>per E-Mail oder Telefon</span></li>
+        <li class="kachel kachel--mitte" data-schritt="0"><i class="plakette" aria-hidden="true"><Icon name="calendar" /></i><strong>Erstgespräch</strong><span>20 Min., kostenlos</span>{/* Jamil #6055 Fr. 15 */}</li>
+        <li class="kachel kachel--mitte" data-schritt="1"><i class="plakette" aria-hidden="true"><Icon name="rocket" /></i><strong>In der Regel 14 Tage</strong><span>nach Ihren Inhalten online</span></li>
       </ol>
 
       <div class="prep card">
@@ -78,7 +75,7 @@ const WEGE = {
 
       <div class="bisdahin">
         <h2><mark class="hl">Bis dahin</mark></h2>
-        <p class="bisdahin__links"><a class="btn btn--primary" href={href('/so-kann-es-laufen/')}>{BEISPIEL_LINK}: der Film</a> <a class="btn btn--ghost" href={href('/beispiele/')}>Beispiele ansehen</a></p>
+        <p class="knopfpaar knopfpaar--mitte bisdahin__links"><a class="btn btn--primary" href={href('/so-kann-es-laufen/')}>{BEISPIEL_LINK}: der Film</a> <a class="btn btn--ghost" href={href('/beispiele/')}>Beispiele ansehen</a></p>
       </div>
 
       <p class="back"><a href={href('/')}>Zur Startseite</a> · <a href={href('/ratgeber/')}>Ratgeber lesen</a></p>
@@ -100,33 +97,26 @@ const WEGE = {
     });
   } catch { /* bleibt Standard */ }
   if (name) document.querySelector('[data-name]')!.textContent = `, ${name.slice(0, 30)}`;
-  // Nächsten Werktag berechnen (Sa/So überspringen)
+  // Nächster Schritt je Weg (Bestätigungskarte)
+  try {
+    const n = JSON.parse(document.querySelector<HTMLElement>('[data-naechster]')?.dataset.naechster ?? '{}') as Record<string, string>;
+    const t = n[params.get('weg') ?? ''];
+    if (t) document.querySelector('span[data-naechster]')!.textContent = t;
+  } catch { /* bleibt Standard */ }
+  // Nächsten Werktag berechnen (Sa/So überspringen), als kleine Zeile unter dem nächsten Schritt
   const d = new Date();
   do d.setDate(d.getDate() + 1); while (d.getDay() === 0 || d.getDay() === 6);
-  document.querySelector('[data-deadline]')!.textContent = d.toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' });
+  document.querySelector('[data-deadline]')!.textContent = `Voraussichtlich: ${d.toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' })}`;
 </script>
 
 <style>
   .thanks { text-align: center; }
-  .thanks .lead { margin-inline: auto; }
-  .thanks__gold { position: relative; display: inline-grid; place-items: center; width: 88px; height: 88px; margin-bottom: 20px; }
-  .thanks__schein { position: absolute; inset: -40%; border-radius: 50%; background: radial-gradient(closest-side, rgb(239 191 4 / 38%), rgb(239 191 4 / 0)); filter: blur(6px); }
-  .thanks__gold svg { position: relative; display: block; width: 88px; height: 88px; filter: drop-shadow(0 14px 22px rgb(140 109 18 / 28%)); }
-  .thanks__ring { fill: #FBF6E6; stroke: url(#dk-metall); stroke-width: 1.5; }
-  .thanks__haken { fill: none; stroke: url(#dk-haken); stroke-width: 4.5; stroke-linecap: round; stroke-linejoin: round; clip-path: inset(0 0 0 0); }
-  @media (prefers-reduced-motion: no-preference) {
-    .thanks__gold svg { animation: dk-ring 700ms cubic-bezier(0.34, 1.56, 0.64, 1) both; }
-    .thanks__haken { animation: dk-haken 650ms cubic-bezier(0.65, 0, 0.35, 1) 450ms both; }
-    .thanks__schein { animation: dk-schein 1800ms ease-out 700ms both; }
-  }
-  @keyframes dk-ring { from { opacity: 0; transform: scale(0.6); } to { opacity: 1; transform: none; } }
-  @keyframes dk-haken { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
-  @keyframes dk-schein { 0% { opacity: 0; transform: scale(0.6); } 40% { opacity: 1; } 100% { opacity: 0.55; transform: scale(1); } }
-  .thanks h1 { font-size: clamp(2rem, 5vw, 3.2rem); }
-  .next { list-style: none; padding: 0; margin: 40px auto; display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
-  @media (min-width: 800px) { .next { grid-template-columns: repeat(4, 1fr); } }
-  .next li { display: grid; justify-items: center; gap: 6px; padding: 20px 12px; background: var(--white); border: 1px solid var(--line); border-radius: 16px; color: var(--ink-soft); font-size: 0.9rem; }
-  .next li strong { color: var(--ink); font-size: 1rem; }
+  /* Bestätigungskarte und Häkchen: .fo-danke (src/styles/formular.css) und GoldHaken.astro */
+  /* Schritte = Kacheln in einer Reihe (kacheln.css: Radius, Rand, Schatten, Innenabstand, Plakette, gleich breit).
+     Plakette als <i>, weil das Skript unten je Schritt den ersten <span> beschreibt. */
+  .next { margin: 40px auto; }
+  .next li { gap: 6px; color: var(--ink-soft); font-weight: 500; font-size: var(--fs-small); }
+  .next li strong { color: var(--ink); font-size: var(--fs-body); }
   .next li.is-done { border-color: var(--ok); }
   .next li.is-done :global(.icon) { color: var(--ok); }
   .prep { max-width: 560px; margin: 0 auto; text-align: left; }
@@ -134,7 +124,7 @@ const WEGE = {
   .prep h3 { font-size: 1rem; margin: 14px 0 6px; }
   .bisdahin { margin-top: 36px; }
   .bisdahin h2 { font-size: 1.2rem; }
-  .bisdahin__links { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin: 0; }
+  .bisdahin__links { margin: 0; } /* Knopfpaar aus kacheln.css */
   .prep ul { padding-left: 1.2em; margin: 0 0 12px; }
   .muted { color: var(--ink-soft); font-size: 0.92rem; margin: 0; }
   .back { margin-top: 32px; }

@@ -55,7 +55,7 @@ const BW = T.bauwelt;
     <div class="jm" data-jm style={`--jm-n:${S.length}`}>
       <div class="jm__tabs" role="tablist" aria-label={T.tabsLabel}>
         {S.map((s, i) => (
-          <button class="jm-tab" type="button" role="tab" id={`jm-tab-${i}`} aria-controls={`jm-panel-${i}`}
+          <button class="kachel jm-tab" type="button" role="tab" id={`jm-tab-${i}`} aria-controls={`jm-panel-${i}`}
             aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? undefined : '-1'}>
             <span class="jm-tab__nr" aria-hidden="true">{i + 1}</span>
             <span class="jm-tab__kurz">{s.kurz}</span>

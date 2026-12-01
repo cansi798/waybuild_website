@@ -1,10 +1,16 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { company } from '../config/site';
+import { company, phoneTel } from '../config/site';
 import { IS_PREVIEW } from '../lib/env';
 import Val from '../components/Val.astro';
 import Hint from '../components/Hint.astro';
-// Hinweis: Vorlage – vor dem Livegang unter eigener Domain rechtlich prüfen lassen.
+// Abmahn-Check 30.11.2026 (Art. 13 DSGVO): nur Dienste, die wirklich genutzt werden. Geprüft per grep in src/ und dist/:
+// keine Cookies, kein localStorage, kein Tracking/Analytics, keine externen Schriften/CDNs/Embeds, kein Web3Forms mehr.
+// Genutzt: Hosting ALL-INKL (Logfiles), eigenes Formular-Skript server/anfrage.php (IP nur als Hash), sessionStorage für die
+// Personalisierung auf /beispiele/ und die Übergabe an /kontakt/, WhatsApp nur per Link (wa.me).
+// Speicherdauer des IP-Hashs: anfrage.php löscht die Dateien nach 24 Stunden (Zeile „älter als 24 Stunden“); bei Änderung hier anpassen.
+// Kundenreise-Check (Startseite) am 09.11.2026 entfernt – Abschnitt dazu gestrichen.
+// Ersetzt keine Rechtsberatung: vor dem ersten Vertrag anwaltlich prüfen lassen.
 ---
 
 <BaseLayout title="Datenschutzerklärung" description={`Datenschutzerklärung der ${company.legalName}.`} noindex>
@@ -12,23 +18,29 @@ import Hint from '../components/Hint.astro';
     <div class="wrap prose">
       <h1>Datenschutzerklärung</h1>
       <Hint block label="Rechtliche Prüfung" where="src/pages/datenschutz.astro">
-        Vorlage – vor dem Start prüfen lassen. Bei eigener Domain/eigenem Hoster muss Abschnitt 3 angepasst werden.
+        Stand 30.11.2026, an die tatsächlich genutzten Dienste angepasst. Vor dem ersten Vertrag anwaltlich prüfen lassen;
+        AV-Vertrag mit ALL-INKL im KAS abschließen und die Speicherdauer der Logfiles dort prüfen.
       </Hint>
 
       <h2>1. Verantwortlicher</h2>
       <p>
-        {company.legalName}, <Val value={company.street} label="Straße" where="src/config/site.ts → company.street" />, <Val value={company.zip} label="PLZ" where="src/config/site.ts → company.zip" /> <Val value={company.city} label="Ort" where="src/config/site.ts → company.city" /><br />
-        E-Mail: <a href={`mailto:${company.email}`}>{company.email}</a>
+        Verantwortlich für die Datenverarbeitung auf dieser Website ist:<br />
+        {company.legalName}<br />
+        <Val value={company.street} label="Straße" where="src/config/site.ts → company.street" /><br />
+        <Val value={company.zip} label="PLZ" where="src/config/site.ts → company.zip" /> <Val value={company.city} label="Ort" where="src/config/site.ts → company.city" /><br />
+        vertreten durch den Geschäftsführer <Val value={company.managingDirector} label="Geschäftsführer" where="src/config/site.ts → company.managingDirector" /><br />
+        E-Mail: <a href={`mailto:${company.email}`}>{company.email}</a><br />
+        Telefon: <a href={`tel:${phoneTel()}`}>{company.phone}</a>
       </p>
 
-      <h2>2. Grundsatz: So wenig Daten wie möglich</h2>
+      <h2>2. Das Wichtigste in Kürze</h2>
       <p>
-        Diese Website verwendet keine Cookies, kein Tracking, keine Analyse-Tools und lädt beim Aufruf keine Inhalte von
-        Drittanbietern (auch Schriftarten werden lokal ausgeliefert). Daten an Dritte fließen nur, wenn Sie selbst aktiv
-        werden, etwa beim Klick auf den WhatsApp-Link (siehe Abschnitt 4).
+        Diese Website setzt keine Cookies, nutzt kein Tracking und keine Analyse-Tools und lädt beim Aufruf keine Inhalte
+        von anderen Anbietern. Auch die Schriftarten liegen auf unserem eigenen Server. Daten gehen nur dann an andere
+        Anbieter, wenn Sie selbst aktiv werden, zum Beispiel wenn Sie auf einen WhatsApp-Link tippen (Abschnitt 6).
       </p>
 
-      <h2>3. Hosting</h2>
+      <h2>3. Hosting und Server-Logfiles</h2>
       {IS_PREVIEW ? (
         <p>
           Diese Vorschau wird bei GitHub Pages (GitHub Inc., 88 Colin P. Kelly Jr. St., San Francisco, CA 94107, USA)
@@ -36,67 +48,150 @@ import Hint from '../components/Hint.astro';
           aufgerufene Seite, Browser) in Server-Logfiles. Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO.
         </p>
       ) : (
-        <p>
-          Diese Website wird bei <Val value={company.hoster} label="Name & Anschrift des Hosters" where="src/config/site.ts → company.hoster" /> gehostet.
-          Beim Aufruf der Seite verarbeitet der Hoster technisch notwendige Daten (u. a. IP-Adresse, Zeitpunkt,
-          aufgerufene Seite, Browser) in Server-Logfiles. Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO
-          (berechtigtes Interesse an einer sicheren und stabilen Bereitstellung). Mit dem Hoster besteht ein Vertrag
-          zur Auftragsverarbeitung.
-        </p>
+        <>
+          <p>
+            Diese Website wird bei <Val value={company.hoster} label="Name & Anschrift des Hosters" where="src/config/site.ts → company.hoster" />,
+            Deutschland, gehostet. Die Server stehen in Deutschland. Mit dem Hoster haben wir einen Vertrag zur
+            Auftragsverarbeitung nach Art. 28 DSGVO geschlossen; er verarbeitet die Daten nur nach unserer Weisung.
+          </p>
+          <p>
+            Bei jedem Aufruf einer Seite speichert der Server automatisch Angaben in sogenannten Logfiles: IP-Adresse,
+            Datum und Uhrzeit, aufgerufene Seite bzw. Datei, übertragene Datenmenge, Statuscode, die zuvor besuchte Seite
+            (Referrer) sowie Browser und Betriebssystem. Das ist nötig, damit die Website ausgeliefert werden kann, und
+            dient der Sicherheit und Stabilität (zum Beispiel zur Abwehr von Angriffen). Rechtsgrundlage ist Art. 6
+            Abs. 1 lit. f DSGVO; unser berechtigtes Interesse ist ein sicherer und stabiler Betrieb der Website. Die
+            Logfiles werden nach 7 Tagen automatisch gelöscht. Eine Zusammenführung mit anderen Daten
+            findet nicht statt.
+          </p>
+        </>
       )}
 
-      <h2>4. Kontaktformular und E-Mail</h2>
+      <h2>4. Kontaktformular</h2>
       <p>
-        Wenn Sie uns über das Formular oder per E-Mail kontaktieren, verarbeiten wir Ihre Angaben (Name, E-Mail,
-        ggf. Unternehmen, Telefon, Nachricht) ausschließlich zur Bearbeitung Ihrer Anfrage. Rechtsgrundlage ist
-        Art. 6 Abs. 1 lit. b DSGVO (vorvertragliche Maßnahmen). Die Daten werden gelöscht, sobald sie für die
-        Bearbeitung nicht mehr erforderlich sind und keine gesetzlichen Aufbewahrungspflichten bestehen.
+        Wenn Sie uns über ein Formular auf dieser Website schreiben, verarbeiten wir die Angaben, die Sie dort machen,
+        zum Beispiel Name, E-Mail-Adresse oder Telefonnummer, Unternehmen, Branche, Ort, die Adresse Ihrer bisherigen
+        Website, Ihre Nachricht sowie ein gewähltes Paket. Pflichtfelder sind gekennzeichnet; ohne eine Kontaktmöglichkeit
+        können wir Ihre Anfrage nicht beantworten. Wir nutzen die Angaben nur, um Ihre Anfrage zu bearbeiten, Ihnen eine
+        Vorschau oder ein Angebot zu erstellen und uns bei Ihnen zu melden.
+      </p>
+      <p>
+        Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO, wenn Ihre Anfrage auf einen Vertrag zielt (vorvertragliche
+        Maßnahmen), und im Übrigen Art. 6 Abs. 1 lit. f DSGVO; unser berechtigtes Interesse ist die Beantwortung Ihrer
+        Anfrage. Mit dem Häkchen im Formular bestätigen Sie, dass Sie diese Hinweise gelesen haben.
+      </p>
+      <p>
+        <strong>Versand:</strong> Ihre Angaben werden verschlüsselt (HTTPS) an ein eigenes Skript auf unserem Webserver beim
+        Hoster (Abschnitt 3) übertragen und von dort als E-Mail an unser Postfach geschickt, das ebenfalls beim Hoster
+        liegt. Einen externen Formular-Dienst nutzen wir nicht.
+      </p>
+      <p>
+        <strong>Schutz vor Missbrauch:</strong> Damit niemand das Formular massenhaft nutzen kann, begrenzt der Server die
+        Zahl der Anfragen je Verbindung (höchstens 5 Anfragen in 10 Minuten). Dafür speichert er nicht Ihre IP-Adresse,
+        sondern nur einen daraus berechneten Prüfwert (Hash) zusammen mit den Zeitpunkten der Anfragen. Gezählt werden nur
+        die letzten 10 Minuten; der Prüfwert wird nach 24 Stunden automatisch gelöscht. Rechtsgrundlage ist Art. 6 Abs. 1
+        lit. f DSGVO; unser berechtigtes Interesse ist ein sicheres, funktionierendes Formular. Ein für Menschen
+        unsichtbares Zusatzfeld hält automatische Spam-Programme ab; dabei werden keine weiteren Daten erhoben.
+      </p>
+      <p>
+        <strong>Speicherdauer:</strong> Wir löschen Ihre Anfrage, sobald sie erledigt ist und keine Rückfragen mehr zu
+        erwarten sind. Kommt ein Vertrag zustande, bewahren wir die Unterlagen so lange auf, wie es gesetzliche Pflichten
+        verlangen (in der Regel 6 bis 10 Jahre nach Handels- und Steuerrecht).
       </p>
 
-      <h3>Kundenreise-Check auf der Startseite</h3>
+      <h3>Angaben, die nur in Ihrem Browser bleiben</h3>
       <p>
-        Den Kundenreise-Check auf unserer Startseite wertet Ihr Browser aus; wir erhalten Ihre Antworten dabei nicht.
-        Nur wenn Sie „Mein Ergebnis mit der Anfrage mitschicken“ wählen und danach das Kontaktformular absenden, werden
-        Ihre Check-Antworten (zum Beispiel Betriebsgröße, Ziel und die Einschätzung je Station) als Teil Ihrer Anfrage
-        übermittelt und wie diese verarbeitet (Art. 6 Abs. 1 lit. b DSGVO). Für die Übergabe an die Kontaktseite legt Ihr
-        Browser die Kurzfassung im Sitzungsspeicher (sessionStorage) ab; sie wird beim Schließen des Tabs gelöscht. Auf der
-        Kontaktseite sehen Sie die Angaben vor dem Absenden und können sie mit „Nicht mitsenden“ entfernen.
-        Wählen Sie auf der Website ein Paket, übernimmt die Kontaktseite Ihre Wahl über die Seitenadresse (zum Beispiel
-        „?paket=Online%20wachsen“){/* QA #5952: alter Paketname „Plus“ ersetzt */}. Sie sehen die Wahl vor dem Absenden und können sie ändern; gesendet wird sie nur mit Ihrer Anfrage.
+        Auf einzelnen Seiten können Sie die Darstellung anpassen, zum Beispiel auf der Seite „Beispiele“ Ihre Branche und
+        Ihren Firmennamen eintragen, um ein Beispiel für Ihren Betrieb zu sehen. Diese Angaben legt Ihr Browser nur im
+        Sitzungsspeicher (sessionStorage) ab; sie werden nicht an uns gesendet und beim Schließen des Tabs gelöscht.
+        Liegen dort noch Angaben aus einer früheren Auswahl, zeigt Ihnen die Kontaktseite sie vor dem Absenden an; Sie
+        können sie entfernen, und übertragen werden sie nur zusammen mit Ihrer Anfrage. Wählen Sie auf der Website ein
+        Paket, übernimmt die Kontaktseite Ihre Wahl über die Seitenadresse (zum Beispiel „?paket=…“); auch diese sehen
+        Sie vor dem Absenden und können sie ändern. Die Speicherung im Browser ist für die von Ihnen gewünschte Funktion
+        unbedingt erforderlich (§ 25 Abs. 2 Nr. 2 TDDDG).
       </p>
 
-      <h3>Versand des Formulars</h3>
+      <h2>5. Kontakt per E-Mail und Telefon</h2>
       <p>
-        Ihre Formular-Angaben werden verschlüsselt (HTTPS) an unseren eigenen Webserver bei unserem Hoster (siehe
-        Abschnitt 3) übertragen und von dort als E-Mail an unser Postfach geschickt. Einen externen Formular-Dienst
-        nutzen wir nicht. Zum Schutz vor Spam und Missbrauch speichert der Server für höchstens 24 Stunden einen
-        verschlüsselten Kurzwert (Hash) Ihrer IP-Adresse und den Zeitpunkt der Anfrage; die IP-Adresse selbst wird dafür
-        nicht gespeichert. Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse an einem sicheren
-        Formular).
-      </p>
-      <h3>WhatsApp und Telefon</h3>
-      <p>
-        Auf unserer Website verlinken wir auf WhatsApp. Erst wenn Sie auf den Link klicken, öffnet sich WhatsApp
-        (WhatsApp Ireland Limited, Merrion Road, Dublin 4, Irland) und es werden Daten an diesen Anbieter übertragen.
-        Nutzen Sie WhatsApp für Ihre Anfrage, gelten zusätzlich die Datenschutzbestimmungen von WhatsApp. Alternativ
-        erreichen Sie uns jederzeit per E-Mail oder Telefon.
+        Wenn Sie uns per E-Mail schreiben oder anrufen, verarbeiten wir Ihre Angaben (zum Beispiel Name, E-Mail-Adresse,
+        Telefonnummer und den Inhalt Ihrer Nachricht), um Ihr Anliegen zu bearbeiten. Rechtsgrundlage ist Art. 6 Abs. 1
+        lit. b DSGVO, wenn es um einen Vertrag geht, sonst Art. 6 Abs. 1 lit. f DSGVO (Beantwortung Ihres Anliegens).
+        E-Mails liegen in unserem Postfach beim Hoster (Abschnitt 3). Für die Speicherdauer gilt Abschnitt 4.
       </p>
 
-      <h2>5. Ihre Rechte</h2>
+      <h2>6. WhatsApp</h2>
       <p>
-        Sie haben das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung,
-        Datenübertragbarkeit und Widerspruch (Art. 15–21 DSGVO) sowie das Recht auf Beschwerde bei einer
-        Datenschutz-Aufsichtsbehörde, zum Beispiel beim Unabhängigen Landeszentrum für Datenschutz Schleswig-Holstein
-        (ULD). Eine erteilte Einwilligung können Sie jederzeit mit Wirkung für die Zukunft widerrufen. Schreiben Sie uns
+        Auf unserer Website verlinken wir auf WhatsApp. Beim Aufruf der Website wird nichts an WhatsApp übertragen. Erst
+        wenn Sie auf einen WhatsApp-Link tippen, öffnet sich WhatsApp und es werden Daten an den Anbieter übertragen
+        (WhatsApp Ireland Limited, Merrion Road, Dublin 4, D04 X2K5, Irland). Am Handy öffnet sich vorher ein kleines
+        Fenster, in dem Sie Ihre Nachricht vorbereiten können; diese Angaben bleiben in Ihrem Browser, bis Sie „In
+        WhatsApp öffnen“ tippen, und gehen dann als vorausgefüllte Nachricht an WhatsApp.
+      </p>
+      <p>
+        Wenn Sie uns über WhatsApp schreiben, verarbeiten wir Ihre Telefonnummer, Ihren WhatsApp-Namen und den Inhalt
+        Ihrer Nachrichten, um Ihre Anfrage zu beantworten (Art. 6 Abs. 1 lit. b bzw. lit. f DSGVO). WhatsApp gehört zur
+        Meta-Gruppe; dabei können Daten auch an Meta Platforms, Inc. in den USA übermittelt werden. Für die USA besteht ein
+        Angemessenheitsbeschluss der EU-Kommission (EU-US Data Privacy Framework), unter dem Meta zertifiziert ist. Die
+        Nutzung von WhatsApp ist freiwillig; für die Verarbeitung durch WhatsApp gelten dessen Datenschutzbestimmungen.
+        Sie erreichen uns jederzeit auch ohne WhatsApp per Formular, E-Mail oder Telefon.
+      </p>
+
+      <h2>7. Links zu anderen Websites</h2>
+      <p>
+        In Artikeln verlinken wir teilweise auf Quellen anderer Anbieter. Daten gehen dorthin erst, wenn Sie einen solchen
+        Link anklicken; dann gilt die Datenschutzerklärung des jeweiligen Anbieters.
+      </p>
+
+      <h2>8. Empfänger</h2>
+      <p>
+        Ihre Daten erhält außer uns nur unser Hoster als Auftragsverarbeiter (Abschnitt 3). An WhatsApp gehen Daten nur,
+        wenn Sie WhatsApp selbst nutzen (Abschnitt 6). Darüber hinaus geben wir Daten nur weiter, wenn wir gesetzlich dazu
+        verpflichtet sind.
+      </p>
+
+      <h2>9. Ihre Rechte</h2>
+      <p>
+        Sie haben das Recht auf Auskunft (Art. 15 DSGVO), Berichtigung (Art. 16 DSGVO), Löschung (Art. 17 DSGVO),
+        Einschränkung der Verarbeitung (Art. 18 DSGVO) und Datenübertragbarkeit (Art. 20 DSGVO). Eine erteilte
+        Einwilligung können Sie jederzeit mit Wirkung für die Zukunft widerrufen (Art. 7 Abs. 3 DSGVO). Schreiben Sie uns
         dazu einfach an <a href={`mailto:${company.email}`}>{company.email}</a>.
       </p>
-      <h2>6. Speicherdauer, Verschlüsselung, keine automatisierten Entscheidungen</h2>
+      <div class="widerspruch">
+        <h3>Widerspruchsrecht nach Art. 21 DSGVO</h3>
+        <p>
+          <strong>
+            Soweit wir Ihre Daten auf Grundlage von Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse) verarbeiten,
+            können Sie dieser Verarbeitung jederzeit aus Gründen, die sich aus Ihrer besonderen Situation ergeben,
+            widersprechen. Wir verarbeiten Ihre Daten dann nicht mehr, es sei denn, wir können zwingende schutzwürdige
+            Gründe nachweisen, die Ihre Interessen überwiegen, oder die Verarbeitung dient der Geltendmachung, Ausübung
+            oder Verteidigung von Rechtsansprüchen. Ein formloser Hinweis an {company.email} genügt.
+          </strong>
+        </p>
+      </div>
       <p>
-        Server-Logfiles löscht unser Hoster nach kurzer Zeit automatisch. Anfragen löschen wir, sobald sie erledigt sind,
-        außer wir müssen sie aus gesetzlichen Gründen (zum Beispiel Handels- und Steuerrecht) länger aufbewahren. Diese
-        Website nutzt eine TLS-Verschlüsselung (erkennbar an „https://“). Eine automatisierte Entscheidungsfindung
-        oder ein Profiling findet nicht statt.
+        Sie haben außerdem das Recht, sich bei einer Datenschutz-Aufsichtsbehörde zu beschweren (Art. 77 DSGVO). Für uns
+        zuständig ist das Unabhängige Landeszentrum für Datenschutz Schleswig-Holstein (ULD), Holstenstraße 98,
+        24103 Kiel.
       </p>
+
+      <h2>10. Pflicht zur Angabe, keine automatisierten Entscheidungen</h2>
+      <p>
+        Sie sind nicht verpflichtet, uns Daten zu geben. Ohne Kontaktdaten können wir Ihre Anfrage aber nicht beantworten.
+        Eine automatisierte Entscheidungsfindung einschließlich Profiling (Art. 22 DSGVO) findet nicht statt.
+      </p>
+
+      <h2>11. Verschlüsselung</h2>
+      <p>
+        Diese Website nutzt aus Sicherheitsgründen eine TLS-Verschlüsselung. Sie erkennen sie an „https://“ in der
+        Adresszeile Ihres Browsers.
+      </p>
+
+      <p class="stand">Stand: 30. November 2026</p>
     </div>
   </section>
 </BaseLayout>
+
+<style>
+  .stand { color: var(--ink-soft); font-size: var(--fs-small); margin-top: 2em; }
+  .widerspruch { border: 1px solid var(--line, #E3D6AE); border-left: 4px solid var(--gold, #D4AF37); border-radius: 12px; padding: 1em 1.2em; margin: 1.2em 0; }
+  .widerspruch h3 { margin-top: 0; }
+</style>

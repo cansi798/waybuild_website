@@ -67,7 +67,7 @@ const schema = [
       eligibleCustomerType: 'http://purl.org/goodrelations/v1#Business',
       priceSpecification: {
         '@type': 'UnitPriceSpecification', price: ab, minPrice: ab, priceCurrency: 'EUR', valueAddedTaxIncluded: false,
-        unitCode: 'MON', referenceQuantity: { '@type': 'QuantitativeValue', value: 1, unitCode: 'MON' },
+        unitCode: 'MON', unitText: 'Monat', referenceQuantity: { '@type': 'QuantitativeValue', value: 1, unitCode: 'MON' },
       },
     },
   },
@@ -83,7 +83,7 @@ const schema = [
   breadcrumb={[{ name: 'Branchen', path: '/branchen/' }, { name: b.name, path: pfad }]}>
 
   <PageHeader eyebrow={`Website-Abo für ${b.fuer}`} title={b.h1} unter={b.unter} lead={`Für ${b.beispiele}.`} grafik={b.motiv}>
-    <div class="ls-kopf__knopf ls-kopf__knopf--kurz">{/* Runde 3: mobil Grafik vor den Knöpfen, Lead ausgeblendet (leistung-seite.css) */}
+    <div class="knopfpaar ls-kopf__knopf ls-kopf__knopf--kurz">{/* Runde 3: mobil Grafik vor den Knöpfen, Lead ausgeblendet (leistung-seite.css) */}
       <a class="btn btn--lg" href={href(kontaktPfad)}>{SCHRITT_KNOPF}</a>
       <a class="btn btn--lg btn--ghost ls-wa" href={wa} target="_blank" rel="noopener">
         <Icon name="whatsapp" size={20} /> {SCHRITT_WA}<span class="sr-only"> (öffnet in neuem Tab)</span>
@@ -96,11 +96,11 @@ const schema = [
 
   <LsLoesung kacheln={b.tut.map((t) => ({ icon: t.icon, text: t.titel }))} kenn="Ihre Website" titel="Was Ihre Website ==für Sie tut=="
     weiterTitel="Weitere Branchen" weiter={weiter}>
-    <div class="ls-plus">
-      <span class="ls-siegel" aria-hidden="true"><Icon name="portal" size={22} /></span>
+    <div class="karte ls-plus">
+      <span class="plakette" aria-hidden="true"><Icon name="portal" size={22} /></span>
       <div>
         <p class="ls-plus__kenn">Auf Wunsch dazu: individuelle Web-App</p>
-        <p class="ls-plus__titel">{b.webApp}</p>
+        <p class="karte__titel">{b.webApp}</p>
       </div>
       <a class="sn-link" href={href('/leistungen/software/')}>Mehr zur Web-App <Icon name="arrow" size={18} /></a>
     </div>

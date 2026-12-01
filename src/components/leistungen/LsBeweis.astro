@@ -40,24 +40,25 @@ const {
   karten = STANDARD,
   kenn = 'Beispiele',
   titel = 'Aus ==unserer Arbeit==',
-  fein = '„Vorschau“ heißt: fertig gebaut, noch nicht online. Messwerte: alte Website gegen Vorschau.',
+  // Abmahn-Check Teil B 30.11.2026: Messbedingungen (Datum, Werkzeug, Gerät) direkt bei den Messwerten, wie auf /beispiele/ (REFERENZEN.messung)
+  fein = '„Vorschau“ heißt: fertig gebaut, noch nicht online. Messwerte: alte Website gegen Vorschau, gemessen am 08.11.2026 mit Google Lighthouse in der Handy-Einstellung.',
 } = Astro.props;
 ---
 
 <section class="section sn ls-band ls-beweis" aria-labelledby="ls-beweis-h">
   <div class="wrap">
     <LsKopf id="ls-beweis-h" kenn={kenn} titel={titel} />
-    <ul class="ls-beweise">
+    <ul class="reihe reihe--3">
       {karten.slice(0, 3).map((k) => (
-        <li class="ls-bkarte">
+        <li class="karte ls-bkarte">
           <div class="ls-bkarte__bild">
             <Bild name={k.bild} alt={k.alt} widths={[400, 800]} sizes="(min-width: 1100px) 360px, (min-width: 700px) 30vw, 40vw" class="ls-bkarte__img" />
             {k.etikett && <span class="ls-bkarte__etikett">{k.etikett}</span>}
           </div>
           <div class="ls-bkarte__inhalt">
-            <h3 class="ls-bkarte__name">{k.name}</h3>
+            <h3 class="karte__titel">{k.name}</h3>
             {k.unter && <p class="ls-bkarte__unter">{k.unter}</p>}
-            <p class="ls-bkarte__satz">{k.satz}</p>
+            <p class="karte__text">{k.satz}</p>
           </div>
         </li>
       ))}

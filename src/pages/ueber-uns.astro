@@ -56,8 +56,8 @@ const values: { icon: IconName; title: string; text: string; link?: { label: str
       </div>
       <div class="su-fakten">
         <h3 class="sr-only">{FAKTEN_TITEL}</h3>
-        <ul class="su-fakten__liste">
-          {FAKTEN.map((f) => <li><strong>{f.wert}</strong><span>{f.text}</span></li>)}
+        <ul class="reihe su-fakten__liste">
+          {FAKTEN.map((f) => <li class="kachel kachel--mitte"><strong>{f.wert}</strong><span>{f.text}</span></li>)}
         </ul>
       </div>
       {GRUENDUNG.bestaetigt && (
@@ -77,12 +77,12 @@ const values: { icon: IconName; title: string; text: string; link?: { label: str
         <h2 id="su-team-h" class="sn-h2" set:html={hl(TEAM.titel)}></h2>
         <p class="sn-lead">{TEAM.einleitung}</p>
       </div>
-      <ul class="su-personen">
+      <ul class="reihe reihe--2">
         {TEAM.personen.map((m) => (
-          <li class="su-person">
+          <li class="karte su-person">
             <div class="su-person__foto"><span class="su-person__initialen" aria-hidden="true">{initialen(m.name)}</span></div>
             <div class="su-person__text">
-              <h3 class="sn-h3">{m.name}</h3>
+              <h3 class="karte__titel">{m.name}</h3>
               <p class="su-person__rolle">{m.rolle}</p>
               <p class="su-person__aufgabe">{m.aufgabe}</p>{/* Jamil #6055 Fr. 19 */}
             </div>
@@ -99,12 +99,12 @@ const values: { icon: IconName; title: string; text: string; link?: { label: str
         <p class="sn-kenn">Unsere Werte</p>
         <h2 id="werte-h" class="sn-h2">Wofür wir <mark class="hl">stehen</mark>.</h2>
       </div>
-      <ul class="su-werte__liste">
+      <ul class="reihe reihe--4">
         {values.map((v) => (
-          <li class="su-wert reveal">
-            <span class="su-wert__ico" aria-hidden="true"><Icon name={v.icon} size={26} /></span>
-            <h3 class="su-wert__titel">{v.title}</h3>
-            <p>{v.text}{v.link && <> <a class="su-wert__link" href={href(v.link.path)}>{v.link.label}</a></>}</p>
+          <li class="karte su-wert reveal">
+            <span class="plakette" aria-hidden="true"><Icon name={v.icon} size={22} /></span>
+            <h3 class="karte__titel">{v.title}</h3>
+            <p class="karte__text">{v.text}{v.link && <> <a class="su-wert__link" href={href(v.link.path)}>{v.link.label}</a></>}</p>
           </li>
         ))}
       </ul>

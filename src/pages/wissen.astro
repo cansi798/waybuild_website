@@ -60,12 +60,12 @@ const BEREICHE: { icon: IconName; titel: string; text: string; path: string; all
         <p class="sn-kenn">Drei Bereiche</p>
         <h2 id="swi-h" class="sn-h2">Lesen, <mark class="hl">wenn Sie es brauchen</mark>.</h2>
       </div>
-      <ul class="swi-raster">
+      <ul class="reihe reihe--3">
         {BEREICHE.map((b) => (
-          <li class="swi-karte">
-            <span class="swi-karte__ico" aria-hidden="true"><Icon name={b.icon} size={24} /></span>
-            <h3 class="sn-h3"><a href={href(b.path)}>{b.titel}</a></h3>
-            <p class="swi-karte__text">{b.text}</p>
+          <li class="karte">
+            <span class="plakette" aria-hidden="true"><Icon name={b.icon} size={24} /></span>
+            <h3 class="karte__titel"><a href={href(b.path)}>{b.titel}</a></h3>
+            <p class="karte__text">{b.text}</p>
             {b.eintraege.length > 0 && (
               <ul class="swi-liste">
                 {b.eintraege.map((e) => (
@@ -80,7 +80,7 @@ const BEREICHE: { icon: IconName; titel: string; text: string; path: string; all
                 ))}
               </ul>
             )}
-            <a class="sn-link swi-karte__alle" href={href(b.path)}>{b.alle} <Icon name="arrow" size={18} /></a>
+            <a class="sn-link karte__fuss" href={href(b.path)}>{b.alle} <Icon name="arrow" size={18} /></a>
           </li>
         ))}
       </ul>

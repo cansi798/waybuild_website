@@ -14,7 +14,8 @@ interface Props { thema?: 'besucherreise'; nachHero?: boolean }
 ---
 
 <aside class="sticky-bar" aria-label="Schnellkontakt" data-nach-hero={Astro.props.nachHero ? '' : undefined}>
-  <a class="btn btn--primary btn--sm sticky-bar__btn" href={href(ERSTBERATUNG_PFAD)}>{ANLIEGEN.erstberatung.label}</a>
+  {/* UI-Befund 1 (30.11.2026): in der Leiste kurz „Erstberatung“ (bei 390 px sonst zweizeilig), voller Name als aria-label */}
+  <a class="btn btn--primary btn--sm sticky-bar__btn" href={href(ERSTBERATUNG_PFAD)} aria-label={ANLIEGEN.erstberatung.label}>Erstberatung</a>
   <a class="btn btn--ghost btn--sm sticky-bar__btn sticky-bar__wa" href={whatsappLink()} target="_blank" rel="noopener" aria-label="Per WhatsApp schreiben">
     <Icon name="whatsapp" size={18} /> WhatsApp
   </a>
@@ -23,11 +24,20 @@ interface Props { thema?: 'besucherreise'; nachHero?: boolean }
 <style>
   .sticky-bar {
     position: fixed; inset: auto 0 0 0; z-index: 48;
-    background: rgb(255 255 255 / 97%); border-top: 1px solid var(--line);
+    background: rgb(255 254 251 / 97%); border-top: 1px solid transparent;
+    border-image: linear-gradient(90deg, transparent, #D4AF37 25%, #FFE9A0 50%, #D4AF37 75%, transparent) 1;
     padding: 8px 12px calc(8px + env(safe-area-inset-bottom));
     display: flex; gap: 8px; align-items: center;
     height: calc(var(--stickybar-h) + env(safe-area-inset-bottom));
-    box-shadow: 0 -8px 24px rgb(17 24 39 / 8%);
+    box-shadow: 0 -12px 30px -12px rgb(140 109 18 / 22%);
+  }
+  /* Goldglas wie die Kopfleiste (Can, 30.11.2026): helles, leicht goldgetöntes Glas mit Lichtkante; ohne backdrop-filter deckend */
+  @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .sticky-bar {
+      background: rgb(255 251 238 / 72%);
+      -webkit-backdrop-filter: saturate(170%) blur(12px); backdrop-filter: saturate(170%) blur(12px);
+      box-shadow: 0 -12px 30px -12px rgb(140 109 18 / 22%), inset 0 1px 0 rgb(255 255 255 / 80%);
+    }
   }
   .sticky-bar__btn { flex: 1 1 0; min-width: 0; padding: 9px 10px; font-size: var(--fs-body); line-height: 1.15; text-align: center; white-space: normal; }
   .sticky-bar__wa { flex: 0 0 auto; border-color: var(--line); }
@@ -49,12 +59,19 @@ interface Props { thema?: 'besucherreise'; nachHero?: boolean }
   //    passiver Scroll-Listener die Oberkanten von Knopf und nächstem Abschnitt, und zwar nur, solange der Knopf im Bild ist
   //    (zwei Lageabfragen, kein Schreiben; misst die sichtbare Lage samt Einblenden und Zurücktreten des Heros).
   // Ohne IntersectionObserver: Leiste sofort da.
+  // UI-Befund 1 (30.11.2026): beobachtet wird der SICHTBARE Hero-Hauptknopf – zuerst „Kostenlose Website-Vorschau erhalten“
+  // (.jh-schnell__knopf), sonst der erste sichtbare Hero-Knopf. Vorher fest „.jh .jh-knopfe“: der ist unter 640 px ausgeblendet
+  // (hero-buehne.css), ein ausgeblendetes Element gilt dem IntersectionObserver als „oben vorbei“ → Leiste war sofort da und
+  // verdeckte den Vorschau-Knopf. Bei Größenänderung wird neu gewählt.
   const leiste = document.querySelector<HTMLElement>('.sticky-bar[data-nach-hero]');
-  const knopf = document.querySelector<HTMLElement>('.v-hero .v-knopfe, .jh .jh-knopfe'); // .jh = Hero nach Jamil #6176
-  const hero = knopf?.closest<HTMLElement>('.v-hero, .jh');
+  const kandidaten = [...document.querySelectorAll<HTMLElement>('.jh .jh-schnell__knopf, .jh .jh-knopfe, .v-hero .v-knopfe')]; // .jh = Hero nach Jamil #6176
+  const sichtbar = (el: HTMLElement) => el.getClientRects().length > 0;
+  const waehle = () => kandidaten.find(sichtbar) ?? null;
+  let knopf = waehle();
+  const hero = (knopf ?? kandidaten[0])?.closest<HTMLElement>('.v-hero, .jh');
 
-  if (leiste && (!knopf || !hero || !('IntersectionObserver' in window))) leiste.classList.add('ist-da');
-  else if (leiste && knopf && hero) {
+  if (leiste && (!kandidaten.length || !hero || !('IntersectionObserver' in window))) leiste.classList.add('ist-da');
+  else if (leiste && hero) {
     const kopf = document.getElementById('siteHeader');
     const naechster = hero.nextElementSibling;
     let imBild = true;
@@ -69,11 +86,14 @@ interface Props { thema?: 'besucherreise'; nachHero?: boolean }
     if (formular) new IntersectionObserver(([e]) => { amFormular = e.isIntersecting; zeigen(); }).observe(formular);
 
     const decke = () => {
-      const v = imBild && !!naechster && naechster.getBoundingClientRect().top <= knopf.getBoundingClientRect().top;
+      const v = imBild && !!knopf && !!naechster && naechster.getBoundingClientRect().top <= knopf.getBoundingClientRect().top;
       if (v !== verdeckt) { verdeckt = v; zeigen(); }
     };
     const einrichten = () => {
       beobachter?.disconnect();
+      knopf = waehle();
+      // kein Hero-Knopf sichtbar (z. B. alle ausgeblendet): Leiste wie auf den Unterseiten zeigen
+      if (!knopf) { imBild = false; vorbei = true; verdeckt = false; zeigen(); return; }
       const oben = kopf ? kopf.offsetHeight : 0;
       beobachter = new IntersectionObserver(([e]) => {
         imBild = e.isIntersecting;

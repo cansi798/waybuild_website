@@ -2,7 +2,9 @@
 import { OG_BILD, OG_BILD_ALT, HERO_STIL } from '../config/site'; // Vorschaubild (Jamil #6437)
 import jakartaLatin from '@fontsource-variable/plus-jakarta-sans/files/plus-jakarta-sans-latin-wght-normal.woff2?url'; // Schrift-Preload auch auf Unterseiten gegen CLS (Jamil #6521)
 import '../styles/global.css';
+import '../styles/kacheln.css'; // EIN Kachel-System für alle Seiten (Karte/Kachel/Plakette/Reihe/Knopfpaar, 30.11.2026)
 import '../styles/start-farben.css'; // QA #5952: Farben + Schrift der Startseite auf allen Seiten (Jamil #5955)
+import '../styles/marke-farben.css'; // zweite Markenfarbe Nachtblau („Vertrauen“) + einheitlicher Abschnittsübergang, alle Seiten (30.11.2026)
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import Breadcrumbs from '../components/Breadcrumbs.astro';
@@ -13,7 +15,7 @@ import { launchTodos } from '../config/launch';
 import { href, absolute } from '../lib/paths';
 import { IS_PREVIEW } from '../lib/env';
 // Mehrsprachigkeit (30.11.2026, Can): lang steuert <html lang>, og:locale, hreflang, JSON-LD inLanguage und die Sprache von Kopf-/Fußzeile.
-import { sprache, alternativen, STANDARD, type Sprache } from '../config/i18n';
+import { sprache, alternativen, ohneBase, STANDARD, SPRACHEN, type Sprache } from '../config/i18n';
 import EnStickyBar from '../components/en/EnStickyBar.astro';
 import { UI_EN } from '../config/i18n/en';
 
@@ -35,13 +37,22 @@ interface Props {
   stapel?: boolean;
   /** Footer ohne Kontaktkopf (Kontakt- und Danke-Seite, Jamil #6038, Audit H7/D2) */
   ohneKontaktkopf?: boolean;
+  /** Ratgeber/Blog (SEO 30.11.2026): og:type article, article:published_time/modified_time und meta author.
+   *  Nur echte Daten aus dem Frontmatter; Autor laut Can „Team webgold“ (keine Personennamen). */
+  artikel?: { veroeffentlicht: Date; geaendert?: Date; autor: string };
 }
 
-const { title, description, schema = [], noindex = false, breadcrumb, hideMobileCta = false, thema, lang = 'de' } = Astro.props;
+const { title, description, schema = [], noindex = false, breadcrumb, hideMobileCta = false, thema, lang = 'de', artikel } = Astro.props;
 const en = lang === 'en';
+const pfadOhneBase = ohneBase(Astro.url.pathname);
+// 404-Seite ohne Canonical (sie wird unter jeder fehlenden Adresse ausgeliefert, SEO-Technik 30.11.2026)
+const ist404 = /^\/404(\.html)?\/?$/.test(pfadOhneBase);
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
-// hreflang: nur für Seiten mit Entsprechung in einer anderen Sprache (PFAD_PAARE), x-default = deutsche Fassung
-const sprachFassungen = alternativen(Astro.url.pathname);
+// hreflang: nur für Seiten mit Entsprechung in einer anderen Sprache (PFAD_PAARE), x-default = deutsche Fassung.
+// Nicht auf noindex-Seiten (z. B. /danke/ ↔ /en/thanks/): das Paar bleibt für den Sprachumschalter, hreflang wäre wirkungslos (SEO 30.11.2026).
+const sprachFassungen = noindex || IS_PREVIEW ? [] : alternativen(Astro.url.pathname);
+// Markdown-Fassung der Seite (Markdown-Wissensfläche, Schema <seitenpfad>index.md, Start /index.md): nur indexierbare Seiten
+const markdownAlternative = !noindex && !IS_PREVIEW && !ist404 ? absolute(`${pfadOhneBase}index.md`, Astro.site) : undefined;
 const xDefault = sprachFassungen.find((a) => a.code === STANDARD);
 const ogLocaleAlt = sprachFassungen.filter((a) => a.code !== lang).map((a) => sprache(a.code).locale);
 const siteRoot = absolute('/', Astro.site);
@@ -51,34 +62,40 @@ const fullTitle = title.includes(company.name) ? title : `${title} | ${company.n
 
 const hasAddress = ![company.street, company.zip, company.city].some(isMissing);
 
+// SEO-Technik 30.11.2026: reine Organization statt Organization + ProfessionalService (= LocalBusiness). webgold arbeitet für Kunden in
+// DACH aus der Ferne, ohne Ladengeschäft oder Kundenempfang; die Adresse ist die Geschäftsanschrift aus dem Impressum (PostalAddress,
+// kein Besuchsort). Keine Öffnungszeiten/priceRange: sichtbar steht „Nachrichten rund um die Uhr – Antwort in der Regel am nächsten Werktag“
+// (ERREICHBAR/ANTWORT_ZEIT in config/site.ts).
 const organization = {
   '@context': 'https://schema.org',
-  // Mit vollständiger Adresse zusätzlich lokales Unternehmen → Chance auf lokale Suchergebnisse
-  '@type': hasAddress ? ['Organization', 'ProfessionalService'] : 'Organization',
+  '@type': 'Organization',
   '@id': `${siteRoot}#organization`,
   name: company.name,
   legalName: company.legalName,
   url: siteRoot,
-  logo: absolute('/icon-512.png', Astro.site),
+  logo: { '@type': 'ImageObject', url: absolute('/icon-512.png', Astro.site), width: 512, height: 512 },
   image: ogImage,
   slogan: company.slogan,
   foundingDate: company.foundingYear, // Jamil #6055 Fr. 11
+  // sameAs nur mit echten, öffentlichen Profilen (company.sameAs in config/site.ts), nie erfunden
   ...(company.sameAs.length ? { sameAs: company.sameAs } : {}),
-  ...(hasAddress ? { priceRange: '€€', areaServed: [{ '@type': 'Country', name: 'Deutschland' }, { '@type': 'Country', name: 'Österreich' }, { '@type': 'Country', name: 'Schweiz' }] } : {}),
+  areaServed: [
+    { '@type': 'Country', name: 'Deutschland', identifier: 'DE' },
+    { '@type': 'Country', name: 'Österreich', identifier: 'AT' },
+    { '@type': 'Country', name: 'Schweiz', identifier: 'CH' },
+  ],
   email: company.email,
   // Themen, für die waybuild steht – hilft Suchmaschinen und KI-Suchen bei der Einordnung
-  knowsAbout: ['Website-Abo', 'Web-App', 'Website-Erstellung', 'Webhosting', 'Website-Betreuung', 'Individuelle Software', 'Nextcloud', 'IT-Betreuung', 'Wettbewerbsanalyse'],
+  // Nextcloud seit 30.11.2026 entfernt (Inhaberentscheidung: wird nicht mehr beworben)
+  knowsAbout: ['Website-Abo', 'Web-App', 'Website-Erstellung', 'Webhosting', 'Website-Betreuung', 'Individuelle Software', 'IT-Betreuung', 'Wettbewerbsanalyse'],
   contactPoint: {
     '@type': 'ContactPoint',
     contactType: 'customer service',
     email: company.email,
     ...(!PHONE_IS_PLACEHOLDER ? { telephone: phoneTel() } : {}), // Jamil #6055 Fr. 1
-    availableLanguage: 'German',
-    hoursAvailable: { '@type': 'OpeningHoursSpecification', dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'], opens: '09:00', closes: '17:00' },
+    availableLanguage: ['German', 'English'], // englische Seiten mit eigenem Kontaktformular (/en/contact/)
+    areaServed: ['DE', 'AT', 'CH'],
   },
-  ...(hasAddress
-    ? { openingHoursSpecification: { '@type': 'OpeningHoursSpecification', dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'], opens: '09:00', closes: '17:00' } }
-    : {}),
   // Platzhalter-Nummer nie an Google melden
   ...(!isMissing(company.phone) && !PHONE_IS_PLACEHOLDER ? { telephone: phoneTel() } : {}), // international, wie tel:-Links (Jamil #6055 Fr. 1)
   // Adresse erst ausgeben, wenn sie vollständig ist – nie Platzhalter an Google melden
@@ -100,8 +117,11 @@ const website = {
   '@type': 'WebSite',
   '@id': `${siteRoot}#website`,
   url: siteRoot,
+  // Website-Name für Google (Site-Name-Daten): „webgold“, Alternativname die Domain
   name: company.name,
-  inLanguage: sprache(lang).inLanguage, // 'de-DE' bzw. 'en-GB' (30.11.2026)
+  alternateName: 'webgold.io',
+  // Eine Website, zwei Sprachen: auf allen Seiten gleich (vorher je Seite 'de-DE' bzw. 'en-GB' → widersprüchlicher Knoten #website)
+  inLanguage: SPRACHEN.map((s) => s.inLanguage),
   publisher: { '@id': `${siteRoot}#organization` },
 };
 
@@ -129,7 +149,7 @@ const jsonLd = [organization, website, ...(breadcrumbSchema ? [breadcrumbSchema]
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
-    <link rel="canonical" href={canonical} />
+    {!ist404 && <link rel="canonical" href={canonical} />}
     <meta name="robots" content={IS_PREVIEW ? 'noindex, nofollow' : noindex ? 'noindex, follow' : 'index, follow, max-image-preview:large, max-snippet:-1'} />
     <meta name="theme-color" content="#111827" />
     <link rel="icon" href={href('/favicon.ico')} sizes="any" />
@@ -141,8 +161,12 @@ const jsonLd = [organization, website, ...(breadcrumbSchema ? [breadcrumbSchema]
     {/* Sprachfassungen (30.11.2026): nur bei Seiten mit Entsprechung, x-default = Deutsch */}
     {sprachFassungen.map((a) => <link rel="alternate" hreflang={a.code} href={absolute(a.pfad, Astro.site)} />)}
     {xDefault && <link rel="alternate" hreflang="x-default" href={absolute(xDefault.pfad, Astro.site)} />}
+    {markdownAlternative && <link rel="alternate" type="text/markdown" href={markdownAlternative} />}
 
-    <meta property="og:type" content="website" />
+    <meta property="og:type" content={artikel ? 'article' : 'website'} />
+    {artikel && <meta name="author" content={artikel.autor} />}
+    {artikel && <meta property="article:published_time" content={artikel.veroeffentlicht.toISOString()} />}
+    {artikel?.geaendert && <meta property="article:modified_time" content={artikel.geaendert.toISOString()} />}
     <meta property="og:locale" content={sprache(lang).locale} />
     {ogLocaleAlt.map((l) => <meta property="og:locale:alternate" content={l} />)}
     <meta property="og:site_name" content={company.name} />
@@ -154,10 +178,13 @@ const jsonLd = [organization, website, ...(breadcrumbSchema ? [breadcrumbSchema]
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content={OG_BILD_ALT} />
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImage} />
     <meta name="twitter:image:alt" content={OG_BILD_ALT} />
 
-    {jsonLd.map((obj) => <script type="application/ld+json" set:html={JSON.stringify(obj)} />)}
+    {/* „<“ maskiert: ein Text mit „</script>“ kann den JSON-LD-Block nie vorzeitig beenden */}
+    {jsonLd.map((obj) => <script type="application/ld+json" set:html={JSON.stringify(obj).replace(/</g, '\\u003c')} />)}
     {/* Schrift früh laden, damit der Hero beim Schriftwechsel nicht springt (CLS, 19.11.2026); Seiten setzen das über den Slot „head“ */}
     {thema !== 'besucherreise' && <link rel="preload" href={jakartaLatin} as="font" type="font/woff2" crossorigin />}
     <slot name="head" />

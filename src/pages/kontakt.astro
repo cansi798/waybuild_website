@@ -21,7 +21,8 @@ const interessen = [
   // Jamil #5956–#5958 (15.11.2026): jedes Paket einzeln auswählbar, alle „Auf Anfrage“-Einträge entfernt
   ...ABO_PAKETE.map((p) => ({ value: p.id, label: `${p.name}: ${euro(p.preis)} im Monat netto` })),
   // 30.11.2026 (Can): Einrichtung der Software ergänzt; vorher: `${KOMPLETTPAKET.name} (Website + Web-App): ${komplettPreis()} im Monat netto`
-  { value: 'rundum', label: `${KOMPLETTPAKET.name} (Website + Web-App): ${komplettPreis()} im Monat netto, ${komplettEinrichtung()}` },
+  // Abmahn-Check Teil B 30.11.2026: „(Website + Web-App)“ suggerierte eine enthaltene Website – das Paket ist nur die Web-App
+  { value: 'rundum', label: `${KOMPLETTPAKET.name} (Web-App): ${komplettPreis()} im Monat netto, ${komplettEinrichtung()}` },
 ];
 const websiteSlugs = leistungen.filter((l) => l.saeule === 'websites').map((l) => l.slug);
 // Paketwahl (Jamil #5056): ?paket=Plus (auch „Paket Plus“ oder „Plus (149,99 € / Monat)“) wählt das Paket vor,
@@ -37,12 +38,18 @@ const paketText = (p: (typeof ABO_PAKETE)[number]) => `${p.name} (${euro(p.preis
 
 // Versand über das eigene PHP-Skript auf dem Webspace (server/anfrage.php, Web3Forms entfernt am 30.11.2026).
 // In der Vorschau (GitHub Pages, kein PHP) öffnet sich als Rückfall das E-Mail-Programm. CRM-Anschluss später in anfrage.php.
-// Neues Aussehen im Stil der Startseite (Jamil Talk qh87y3sj #5892, 14.11.2026): Formular funktional unverändert
-// (Felder, name-Attribute, IDs, data-*, Skript), nur der Rahmen und die Optik sind neu. Stil: src/styles/seite-kontakt.css (.sk-).
+// Optik der Felder, Knöpfe, Fehler und des Sende-Status: EIN Formular-Design für alle Formulare (src/styles/formular.css, 30.11.2026);
+// Anordnung und Paketwahl: src/styles/seite-kontakt.css (.sk-). Gemeinsame Prüf-/Sende-Helfer: src/lib/formular-ui.ts.
 import { FORM_ENDPOINT } from '../lib/formular';
 const endpoint = FORM_ENDPOINT;
+import FormDatenschutz from '../components/formular/FormDatenschutz.astro';
+import FormStatus from '../components/formular/FormStatus.astro';
+// „Ich habe noch keine Website“: dieselben Texte wie im Schnellstart der Startseite (eine Quelle)
+import { J_START } from '../config/start-6176';
+const O = J_START.schnell.ohne;
 import '../styles/start-neu.css';
 import '../styles/seite-rhythmus.css';
+import '../styles/formular.css';
 import '../styles/seite-kontakt.css';
 ---
 
@@ -62,7 +69,7 @@ import '../styles/seite-kontakt.css';
     grafik="kontakt"
   >
     <!-- Handy/Tablet: WhatsApp und Telefon sofort erreichbar (am PC stehen sie neben dem Formular) -->
-    <p class="sk-schnell">
+    <p class="sk-schnell knopfpaar">
       <a class="btn sk-schnell__wa" href={whatsappLink()} target="_blank" rel="noopener"><Icon name="whatsapp" size={20} /> WhatsApp<span class="sr-only"> (öffnet in neuem Tab)</span></a>
       <a class="btn btn--ghost" href={`tel:${phoneTel()}`}><Icon name="phone" size={20} /> Anrufen</a>
     </p>
@@ -78,16 +85,20 @@ import '../styles/seite-kontakt.css';
         <!-- Kostenlose Vorschau (Jamil #6061) als eine schlanke Zeile, Text zentral in config/vorschau.ts -->
         <p class="sk-vorschau"><span class="sk-vorschau__ico" aria-hidden="true"><Icon name="eye" size={18} /></span><span><strong>{VORSCHAU.kurz}.</strong> {ZAHLUNGS_ZUSATZ} <small>Pflichtfelder sind mit * markiert.</small></span></p>
       </div>
-      <form class="form card sk-form" id="contact-form" data-kombi={JSON.stringify(kombiDaten)} data-nur-mit-website={KOMPLETTPAKET.nurMitWebsite ? "1" : ""} data-ab={KOMPLETTPAKET.kombiAb ? '1' : ''} data-kombi-gruender={KOMPLETTPAKET.kombiMitGruenderpaket ? '1' : ''} data-komplett-name={KOMPLETTPAKET.name} data-endpoint={endpoint} data-mailto={company.email} data-absenden={BUCHEN.absenden} data-thanks={href('/danke/')} data-website-slugs={websiteSlugs.join(',')} data-anliegen={JSON.stringify(anliegenWerte)} novalidate>
-        <label>Worum geht es?
-          <select name="interesse">
+      {/* 30.11.2026 (Can): einheitliches Formular-Design (.fo, src/styles/formular.css) und KISS-Reihenfolge: Worum geht es → Name →
+          E-Mail oder Telefon → Website bzw. „noch keine Website“ → Nachricht → Datenschutz → Knopf. Feldnamen wie auf der Startseite. */}
+      <form class="form karte sk-form fo" id="contact-form" data-kombi={JSON.stringify(kombiDaten)} data-nur-mit-website={KOMPLETTPAKET.nurMitWebsite ? "1" : ""} data-ab={KOMPLETTPAKET.kombiAb ? '1' : ''} data-kombi-gruender={KOMPLETTPAKET.kombiMitGruenderpaket ? '1' : ''} data-komplett-name={KOMPLETTPAKET.name} data-endpoint={endpoint} data-mailto={company.email} data-absenden={BUCHEN.absenden} data-thanks={href('/danke/')} data-website-slugs={websiteSlugs.join(',')} data-anliegen={JSON.stringify(anliegenWerte)} data-ohne-betreff={O.betreff} novalidate>
+        <div class="fo-feld">
+          <label for="kf-interesse">Worum geht es?</label>
+          <select id="kf-interesse" name="interesse">
             <option value="">Noch unsicher – bitte beraten Sie mich</option>
             {interessen.map((i) => <option value={i.value}>{i.label}</option>)}
           </select>
-        </label>
+        </div>
         <fieldset class="wahl" id="wahl" hidden>
           <legend>Paket <small>(optional, ändern geht auch später)</small></legend>
-          <select name="paket_wahl" aria-label="Paket">
+          <label class="sr-only" for="kf-paket-wahl">Paket</label>
+          <select id="kf-paket-wahl" name="paket_wahl">
             <option value="">Noch offen, bitte beraten Sie mich</option>
             {ABO_PAKETE.map((p) => <option value={p.id} data-name={p.name} data-text={paketText(p)}>{p.name}: {euro(p.preis)} im Monat netto</option>)}
           </select>
@@ -103,28 +114,66 @@ import '../styles/seite-kontakt.css';
           <p class="wahl__summe" aria-live="polite">Extras einmalig: <b id="wahl-summe">0 €</b> netto</p>
           <p class="wahl__hinweis">{BUCHEN.kaufHinweis}</p>
         </fieldset>
-        <div class="row">
-          <label>Name*<input name="name" autocomplete="name" required /></label>
-          <label>E-Mail*<input name="email" type="email" inputmode="email" autocomplete="email" required /></label>
+        <div class="fo-feld">
+          <label for="kf-name">Name<span class="fo-pflicht" aria-hidden="true">*</span></label>
+          <input id="kf-name" name="name" autocomplete="name" required />
         </div>
-        <div class="row">
-          <label><span>Telefon <small>(für Rückruf)</small></span><input name="telefon" type="tel" inputmode="tel" autocomplete="tel" /></label>
-          <label>Unternehmen<input name="firma" autocomplete="organization" /></label>
+        {/* Kontaktweg: E-Mail ODER Telefon genügt (server/anfrage.php verlangt eins von beiden), Prüfung im Skript unten */}
+        <fieldset class="fo-gruppe">
+          <legend>So erreichen wir Sie<span class="fo-pflicht" aria-hidden="true">*</span></legend>
+          <p class="fo-hinweis" id="kf-weg-hinweis">E-Mail oder Telefon – eins genügt.</p>
+          <div class="fo-reihe">
+            <div class="fo-feld">
+              <label for="kf-email">E-Mail</label>
+              <input id="kf-email" name="email" type="email" inputmode="email" autocomplete="email" aria-describedby="kf-weg-hinweis" />
+            </div>
+            <div class="fo-feld">
+              <label for="kf-telefon">Telefon</label>
+              <input id="kf-telefon" name="telefon" type="tel" inputmode="tel" autocomplete="tel" aria-describedby="kf-weg-hinweis" />
+            </div>
+          </div>
+        </fieldset>
+        {/* Website (optional) bzw. „Ich habe noch keine Website“ wie im Schnellstart der Startseite: dann Firma, Branche, Ort, Wunsch.
+            Die Website-Adresse heißt website_url, weil „website“ das Spam-Feld (Honeypot) ist. */}
+        <div class="fo-ohne" data-ohne>
+          <div class="fo-feld" data-ohne-aus>
+            <label for="kf-website-url">Ihre Website <span class="fo-zusatz">(optional)</span></label>
+            <input id="kf-website-url" name="website_url" type="text" inputmode="url" autocomplete="url" placeholder="z. B. www.ihre-firma.de" />
+          </div>
+          <label class="fo-schalter"><input type="checkbox" name="keine_website" value="ja" data-ohne-schalter /><span>{O.schalter}</span></label>
+          <div class="fo-ohne__felder" data-ohne-an hidden>
+            <div class="fo-feld">
+              <label for="kf-firma">{O.firma}<span class="fo-pflicht" aria-hidden="true">*</span></label>
+              <input id="kf-firma" name="firma" type="text" autocomplete="organization" data-ohne-pflicht data-fehler={O.firmaFehler} disabled />
+            </div>
+            <div class="fo-feld">
+              <label for="kf-branche">{O.branche}<span class="fo-pflicht" aria-hidden="true">*</span></label>
+              <input id="kf-branche" name="branche" type="text" placeholder={O.brancheBeispiel} data-ohne-pflicht data-fehler={O.brancheFehler} disabled />
+            </div>
+            <div class="fo-feld">
+              <label for="kf-ort">{O.ort} <span class="fo-zusatz">(optional)</span></label>
+              <input id="kf-ort" name="ort" type="text" autocomplete="address-level2" disabled />
+            </div>
+            <div class="fo-feld">
+              <label for="kf-wunsch">{O.wunsch} <span class="fo-zusatz">(optional)</span></label>
+              <textarea id="kf-wunsch" name="wunsch" rows="2" maxlength="800" placeholder={O.wunschBeispiel} disabled></textarea>
+            </div>
+          </div>
         </div>
-        <label><span>Nachricht <small>(optional)</small></span><textarea name="nachricht" rows="4" placeholder="z. B. Branche, Anzahl Mitarbeiter, bestehende Domain oder Software …"></textarea></label>
-        <input type="hidden" name="branche" value="" />
+        <div class="fo-feld">
+          <label for="kf-nachricht">Nachricht <span class="fo-zusatz">(optional)</span></label>
+          <textarea id="kf-nachricht" name="nachricht" rows="4" placeholder="z. B. Anzahl Mitarbeiter, bestehende Domain oder Software …"></textarea>
+        </div>
         <input type="hidden" name="paket" value="" />
-        <input type="text" name="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true" />
+        <input type="text" name="website" class="fo-hp" tabindex="-1" autocomplete="off" aria-hidden="true" />
         <div class="check-mit" id="check-mit" hidden>
           <p class="check-mit__kopf">Diese Angaben von der Startseite senden wir mit</p>
           <p class="check-mit__text" id="check-mit-text"></p>
           <button type="button" class="btn btn--ghost btn--sm" id="check-mit-weg">Nicht mitsenden</button>
         </div>
-        <label class="check">
-          <input type="checkbox" name="datenschutz" required />
-          <span>Ich habe die <a href={href('/datenschutz/')}>Datenschutzerklärung</a> gelesen und bin mit der Verarbeitung meiner Angaben zur Bearbeitung der Anfrage einverstanden.*</span>
-        </label>
-        <button class="btn btn--primary" type="submit">Kostenlose Erstberatung anfragen</button>
+        <FormDatenschutz />
+        <button class="fo-knopf" type="submit">Kostenlose Erstberatung anfragen</button>
+        <FormStatus />
         <ol class="after" aria-label="So geht es weiter">
           <li><strong>Heute</strong> Anfrage senden</li>
           <li><strong>1 Werktag</strong> In der Regel melden wir uns</li>
@@ -135,20 +184,19 @@ import '../styles/seite-kontakt.css';
             {' '}– in der Vorschau öffnet sich nur das E-Mail-Programm.
           </Hint>
         )}
-        <p class="form__status" role="status" aria-live="polite"></p>
       </form>
       </div>
 
       <!-- div statt aside: lag in einer section (axe landmark-complementary-is-top-level, Loop 22.11.2026) -->
       <div class="side sk-seite">
-        <div class="card side__card sk-karte">
+        <div class="karte sk-karte">
           <h2 id="sk-draht-h" class="sn-h4">Lieber direkt?</h2>
           <ul class="sk-wege">
-            <li><a class="sk-weg" href={`tel:${phoneTel()}`}><Icon name="phone" size={20} /><span><small>Telefon</small>{company.phone}</span></a></li>
-            <li><a class="sk-weg" href={whatsappLink()} target="_blank" rel="noopener"><Icon name="whatsapp" size={20} /><span><small>WhatsApp</small>Nachricht schreiben<span class="sr-only"> (öffnet in neuem Tab)</span></span></a></li>
-            <li><a class="sk-weg" href={`mailto:${company.email}`}><Icon name="mail" size={20} /><span><small>E-Mail</small>{company.email}</span></a></li>
+            <li><a class="kachel sk-weg" href={`tel:${phoneTel()}`}><Icon name="phone" size={20} /><span><small>Telefon</small>{company.phone}</span></a></li>
+            <li><a class="kachel sk-weg" href={whatsappLink()} target="_blank" rel="noopener"><Icon name="whatsapp" size={20} /><span><small>WhatsApp</small>Nachricht schreiben<span class="sr-only"> (öffnet in neuem Tab)</span></span></a></li>
+            <li><a class="kachel sk-weg" href={`mailto:${company.email}`}><Icon name="mail" size={20} /><span><small>E-Mail</small>{company.email}</span></a></li>
           </ul>
-          <p class="muted sk-zeiten">{HOURS}</p>
+          <p class="muted sk-zeiten"><Icon name="clock" size={18} /><span>{HOURS}</span></p>
           <p class="muted sk-adresse">{company.legalName}<br /><Val value={company.street} label="Straße" where="src/config/site.ts → company.street" /><br /><Val value={company.zip} label="PLZ" where="src/config/site.ts → company.zip" /> <Val value={company.city} label="Ort" where="src/config/site.ts → company.city" /></p>
         </div>
         {/* KISS 30.11.2026: drei Versprechen entfernt – Antwortzeit und „kostenlos“ stehen im Seitenkopf und unter dem Formular */}
@@ -158,13 +206,15 @@ import '../styles/seite-kontakt.css';
 </BaseLayout>
 
 <script>
+  import { MAIL, TEL, URL_OK, mitHttps, setzeFehler, pruefeAlle, liveNachpruefen, datenschutzMeldung, sendet, zeigeStatus, zeigeServerfehler, sendeAnfrage, type Feld } from '../lib/formular-ui';
   const form = document.getElementById('contact-form') as HTMLFormElement | null;
   if (form) {
     // Früher verlinkte Tarif-Parameter (?tarif=…) gelten als Website-Anfrage
     const tarif = new URLSearchParams(location.search).get('tarif');
-    // Branche von der Branchen-Landingpage mitnehmen
-    const branche = new URLSearchParams(location.search).get('branche');
-    if (branche) (form.elements.namedItem('branche') as HTMLInputElement).value = branche.slice(0, 40);
+    // Branche von der Branchen-Landingpage (?branche=…): EIN Feld „branche“ (im Block „noch keine Website“). Vorbelegt; ist der Block
+    // aus (Feld deaktiviert, also nicht gesendet), wird die Branche beim Absenden trotzdem mitgeschickt (früher eigenes verstecktes Feld).
+    const branche = (new URLSearchParams(location.search).get('branche') ?? '').trim().slice(0, 40);
+    if (branche) (form.elements.namedItem('branche') as HTMLInputElement).value = branche;
     // Interesse aus ?leistung=… (Detailseiten) vorbelegen, Paket aus ?paket=… mitnehmen
     const params = new URLSearchParams(location.search);
     const interesse = form.elements.namedItem('interesse') as HTMLSelectElement;
@@ -304,36 +354,53 @@ import '../styles/seite-kontakt.css';
     const mitCheck = (nachricht: string) => (checkText ? `${nachricht ? `${nachricht}\n\n` : ''}${checkText}` : nachricht);
 
     const interessText = (d: Record<string, string>) => (!d.interesse && anliegen ? anliegen : null) ?? interesse.querySelector<HTMLOptionElement>(`option[value="${CSS.escape(d.interesse ?? '')}"]`)?.textContent ?? 'Beratung';
-    const status = form.querySelector<HTMLElement>('.form__status')!;
-    // Eigene Fehlermeldungen unter JEDEM fehlenden Pflichtfeld statt nur der Browser-Blase am ersten (Jamil #6038, Audit B4).
-    // Verknüpft per aria-describedby + aria-invalid, verschwindet beim Korrigieren; Fokus auf das erste fehlende Feld.
-    const meldung = (f: HTMLInputElement) => {
-      if (f.type === 'checkbox') return 'Bitte stimmen Sie der Datenschutzerklärung zu.';
-      if (f.validity.valueMissing) return f.name === 'email' ? 'Bitte geben Sie Ihre E-Mail-Adresse an.' : 'Bitte geben Sie Ihren Namen an.';
-      return 'Bitte prüfen Sie die E-Mail-Adresse (zum Beispiel name@firma.de).';
+    // „Ich habe noch keine Website“ (wie Schnellstart der Startseite): Adressfeld weg und deaktiviert (nicht gesendet),
+    // Firma, Branche, Ort, Wunsch erscheinen; Firma und Branche sind dann Pflicht. ?ohne=1 schaltet es vorab ein.
+    const ohneSchalter = form.querySelector<HTMLInputElement>('[data-ohne-schalter]')!;
+    const ohneAus = form.querySelector<HTMLElement>('[data-ohne-aus]')!;
+    const ohneAn = form.querySelector<HTMLElement>('[data-ohne-an]')!;
+    const urlFeld = form.elements.namedItem('website_url') as HTMLInputElement;
+    const ohneSetzen = () => {
+      const an = ohneSchalter.checked;
+      ohneAus.hidden = an; urlFeld.disabled = an; if (an) setzeFehler(urlFeld, '');
+      ohneAn.hidden = !an;
+      ohneAn.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('input, textarea').forEach((f) => {
+        f.disabled = !an;
+        if (f.hasAttribute('data-ohne-pflicht')) { f.required = an; if (!an) setzeFehler(f, ''); }
+      });
     };
-    const pflicht = Array.from(form.querySelectorAll<HTMLInputElement>('input[required]'));
-    const zeigeFehler = (f: HTMLInputElement) => {
-      const id = `fehler-${f.name}`;
-      let el = document.getElementById(id);
-      if (f.validity.valid) { el?.remove(); f.removeAttribute('aria-invalid'); f.removeAttribute('aria-describedby'); return true; }
-      if (!el) {
-        el = document.createElement('span');
-        el.id = id; el.className = 'form__fehler';
-        (f.type === 'checkbox' ? f.closest('label')! : f).insertAdjacentElement('afterend', el);
+    if (params.get('ohne') === '1') ohneSchalter.checked = true;
+    ohneSchalter.addEventListener('change', ohneSetzen);
+    ohneSetzen();
+
+    // Prüfung im Browser (Meldung unter dem Feld, aria-invalid + aria-describedby, Fokus auf das erste fehlerhafte Feld).
+    // Kontaktweg: E-Mail ODER Telefon genügt (server/anfrage.php verlangt eins von beiden und prüft die E-Mail).
+    const feld = (n: string) => form.elements.namedItem(n) as HTMLInputElement;
+    const email = feld('email'), telefon = feld('telefon');
+    const regel = (f: Feld): string => {
+      const v = f.value.trim();
+      switch (f.name) {
+        case 'name': return v ? '' : 'Bitte geben Sie Ihren Namen an.';
+        case 'email':
+          if (!v && !telefon.value.trim()) return 'Bitte geben Sie eine E-Mail-Adresse oder eine Telefonnummer an.';
+          return !v || MAIL.test(v) ? '' : 'Bitte prüfen Sie die E-Mail-Adresse (zum Beispiel name@firma.de).';
+        case 'telefon': return !v || TEL.test(v) ? '' : 'Bitte prüfen Sie die Telefonnummer (zum Beispiel 0171 1234567).';
+        case 'website_url': return !v || URL_OK(v) ? '' : 'Bitte prüfen Sie die Adresse (zum Beispiel www.ihre-firma.de) oder lassen Sie das Feld leer.';
+        case 'firma': case 'branche': return v ? '' : f.dataset.fehler ?? '';
+        case 'datenschutz': return (f as HTMLInputElement).checked ? '' : datenschutzMeldung(form);
+        default: return '';
       }
-      el.textContent = meldung(f);
-      f.setAttribute('aria-invalid', 'true'); f.setAttribute('aria-describedby', id);
-      return false;
     };
-    pflicht.forEach((f) => f.addEventListener(f.type === 'checkbox' ? 'change' : 'input', () => { if (f.hasAttribute('aria-invalid')) zeigeFehler(f); }));
+    const pruefFelder = ['name', 'email', 'telefon', 'website_url', 'firma', 'branche', 'datenschutz'].map(feld);
+    liveNachpruefen(pruefFelder, regel, (f) => (f === email || f === telefon ? [email, telefon] : [f]));
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
-      const fehlend = pflicht.filter((f) => !zeigeFehler(f));
-      if (fehlend.length) { fehlend[0].focus(); return; }
+      if (!pruefeAlle(pruefFelder, regel)) return;
       const data = Object.fromEntries(new FormData(form)) as Record<string, string>;
       if (data.website) return; // Honeypot: Bots füllen das versteckte Feld aus
-      delete data.website;
+      delete data.website; delete data.datenschutz;
+      if (data.website_url) data.website_url = mitHttps(data.website_url);
+      if (!data.branche && branche) data.branche = branche; // Branche aus ?branche= auch ohne den Block „noch keine Website“
       data.nachricht = mitCheck(data.nachricht ?? '');
       // Paketwahl als lesbarer Text: gewähltes Paket vor einem evtl. Anliegen-Text (z. B. vom Check), Einmal-Leistungen als Liste
       delete data.paket_wahl; delete data.einmalig_wahl; delete data.einmalig_alle; delete data.komplett_wahl;
@@ -352,35 +419,33 @@ import '../styles/seite-kontakt.css';
       const a = abo as { summeMonat: number; summeEinmalig: number } | null;
       if (a) { data.abo_monatlich = `${eurF(a.summeMonat)} netto`; data.abo_einmalig = `${eurF(a.summeEinmalig)} netto`; }
 
+      const ohneZusatz = data.keine_website ? ` – ${form.dataset.ohneBetreff ?? 'ohne bestehende Website'}` : '';
+      const betreff = `${buchen ? 'Buchung' : 'Anfrage'}: ${interessText(data)}${data.paket ? ` – ${data.paket}` : ''}${data.branche ? ` (${data.branche})` : ''}${ohneZusatz}`;
+
       const endpoint = form.dataset.endpoint;
       if (!endpoint) {
-        const body = `Name: ${data.name}\nUnternehmen: ${data.firma}\nE-Mail: ${data.email}\nTelefon: ${data.telefon}\nInteresse: ${interessText(data)}${data.anliegen && data.anliegen !== interessText(data) ? `\nAnliegen: ${data.anliegen}` : ''}${data.paket ? `\nPaket: ${data.paket}` : ''}${data.monatlich ? `\nMonatlich: ${data.monatlich}` : ''}${data.einmalig ? `\nEinmalig dazu: ${data.einmalig}` : ''}${data.branche ? `\nBranche: ${data.branche}` : ''}\n\n${data.nachricht}`;
-        location.href = `mailto:${form.dataset.mailto}?subject=${encodeURIComponent(`${buchen ? 'Buchung' : 'Anfrage'}: ${interessText(data)}`)}&body=${encodeURIComponent(body)}`;
-        status.textContent = 'Ihr E-Mail-Programm hat sich geöffnet. Bitte senden Sie die Nachricht dort ab.';
+        // Vorschau ohne PHP: E-Mail-Programm mit allen Angaben
+        const zeilen: [string, string | undefined][] = [
+          ['Name', data.name], ['E-Mail', data.email], ['Telefon', data.telefon], ['Website', data.website_url],
+          ['Noch keine Website', data.keine_website], ['Unternehmen', data.firma], ['Branche', data.branche], ['Ort', data.ort], ['Wunsch', data.wunsch],
+          ['Interesse', interessText(data)], ['Anliegen', data.anliegen && data.anliegen !== interessText(data) ? data.anliegen : ''],
+          ['Paket', data.paket], ['Monatlich', data.monatlich], ['Einmalig dazu', data.einmalig],
+        ];
+        const body = `${zeilen.filter(([, v]) => v).map(([k, v]) => `${k}: ${v}`).join('\n')}\n\n${data.nachricht}`;
+        location.href = `mailto:${form.dataset.mailto}?subject=${encodeURIComponent(betreff)}&body=${encodeURIComponent(body)}`;
+        zeigeStatus(form, 'Ihr E-Mail-Programm hat sich geöffnet. Bitte senden Sie die Nachricht dort ab.');
         return;
       }
-      status.textContent = 'Wird gesendet …';
-      const button = form.querySelector<HTMLButtonElement>('button[type="submit"]')!;
-      button.disabled = true;
+      sendet(form, true);
       try {
-        const res = await fetch(endpoint, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-          body: JSON.stringify({
-            ...data,
-            subject: `${buchen ? 'Buchung' : 'Anfrage'}: ${interessText(data)}${data.paket ? ` – ${data.paket}` : ''}${data.branche ? ` (${data.branche})` : ''}`,
-            from_name: 'webgold Website',
-            replyto: data.email,
-          }),
-        });
-        const json = await res.json().catch(() => ({}));
-        if (!res.ok || json.success === false) throw new Error(String(res.status));
+        await sendeAnfrage(endpoint, { ...data, subject: betreff, from_name: 'webgold Website', replyto: data.email ?? '' });
         // Abschluss der Journey: Danke-Seite mit nächsten Schritten
         try { ueber.forEach(([k]) => sessionStorage.removeItem(k)); } catch { /* egal */ }
-        location.href = `${form.dataset.thanks}?name=${encodeURIComponent(data.name.split(' ')[0])}${buchen ? '&weg=buchung' : ''}`; // Danke je Weg (MKT-013)
-      } catch {
-        button.disabled = false;
-        status.textContent = `Das hat leider nicht geklappt. Bitte schreiben Sie uns direkt an ${form.dataset.mailto}.`;
+        location.href = `${form.dataset.thanks}?name=${encodeURIComponent(data.name.trim().split(' ')[0])}${buchen ? '&weg=buchung' : ''}`; // Danke je Weg (MKT-013)
+      } catch (err) {
+        const code = err instanceof Error ? err.message : '';
+        if (code === '422') { setzeFehler(email, regel(email) || 'Bitte prüfen Sie die E-Mail-Adresse (zum Beispiel name@firma.de).'); zeigeServerfehler(form, 'Bitte prüfen Sie Ihre E-Mail-Adresse oder Telefonnummer und senden Sie erneut – oder erreichen Sie uns direkt:'); email.focus(); return; }
+        zeigeServerfehler(form, code === '429' ? 'Zu viele Anfragen in kurzer Zeit. Bitte versuchen Sie es in ein paar Minuten erneut oder erreichen Sie uns direkt:' : undefined);
       }
     });
   }

@@ -60,7 +60,7 @@ const T = en
     <p class="ns__kenn">{T.kenn}</p>
     <h2 id="ns-h" class="ns__titel" set:html={hl(satz)} />
     <p class="ns__text">{text}</p>
-    <div class="ns__knoepfe">
+    <div class="knopfpaar knopfpaar--mitte ns__knoepfe">
       <a class="btn btn--lg ns__btn" href={href(kontaktHref)}>{T.knopf}</a>
       <a class="btn btn--lg ns__wa" href={whatsappLink(T.waText)} target="_blank" rel="noopener">
         <Icon name="whatsapp" size={20} /> {T.wa}<span class="sr-only">{T.neuerTab}</span>
@@ -127,7 +127,8 @@ const T = en
     padding-bottom: 0.04em;
   }
   .ns__text { margin: 4px 0 0; max-width: 58ch; font-size: var(--fs-lead); line-height: 1.55; color: #475569; text-wrap: pretty; } /* ≥ 6 : 1 */
-  .ns__knoepfe { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 14px; }
+  /* Knöpfe: Knopfpaar aus kacheln.css (beide gleich breit, je höchstens 280 px; am Handy untereinander über die volle Breite) */
+  .ns__knoepfe { margin-top: 14px; }
   /* Hauptknopf: Markengold mit Metall-Lichtkante, Schrift Anthrazit (9,6 : 1) */
   .ns__btn {
     position: relative; overflow: hidden; isolation: isolate;
@@ -146,10 +147,6 @@ const T = en
   .ns__wa :global(.icon) { color: #8A6A00; }
   .ns :focus-visible { outline: 3px solid #8A6A00; outline-offset: 3px; }
   .ns__zeit { margin: 2px 0 0; font-size: var(--fs-small); color: #475569; }
-  @media (max-width: 599px) {
-    .ns__knoepfe { width: 100%; flex-direction: column; align-items: stretch; }
-    .ns__knoepfe .btn { white-space: normal; text-align: center; }
-  }
 
   @media (prefers-reduced-motion: no-preference) {
     .ns__licht { animation: ns-atmen 14s ease-in-out infinite alternate; }

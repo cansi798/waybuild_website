@@ -6,11 +6,13 @@ import { z } from 'astro/zod';
 const ratgeber = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './src/content/ratgeber' }),
   schema: z.object({
-    title: z.string().max(52), // + " | Waybuild" ≤ 60 Zeichen
+    title: z.string().max(50), // + " | webgold" ≤ 60 Zeichen
     description: z.string().min(70).max(160),
     /** Kurzfassung ganz oben – für Eilige (und KI-Suchen) */
     kurz: z.array(z.string()).min(2).max(4),
     datum: z.coerce.date(),
+    /** Optional: Datum der letzten inhaltlichen Überarbeitung (sichtbar als „Stand“, JSON-LD dateModified). Nur setzen, wenn wirklich überarbeitet. */
+    aktualisiert: z.coerce.date().optional(),
     /** Optional: Leistung (slug aus config/leistungen.ts), die statt „Website as a Service“ am Ende empfohlen wird */
     leistung: z.string().optional(),
   }),
@@ -22,9 +24,11 @@ const ratgeber = defineCollection({
 const blog = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './src/content/blog' }),
   schema: z.object({
-    title: z.string().max(52), // + " | Waybuild" ≤ 60 Zeichen
+    title: z.string().max(50), // + " | webgold" ≤ 60 Zeichen
     description: z.string().min(70).max(160),
     date: z.coerce.date(),
+    /** Optional: Datum der letzten inhaltlichen Überarbeitung (sichtbar als „Stand“, JSON-LD dateModified). Nur setzen, wenn wirklich überarbeitet. */
+    aktualisiert: z.coerce.date().optional(),
     draft: z.boolean().optional(),
     tags: z.array(z.string()).optional(),
   }),
@@ -37,7 +41,7 @@ const blog = defineCollection({
 const leistungen = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './src/content/leistungen' }),
   schema: z.object({
-    title: z.string().max(52), // H1 und <title> (+ " | Waybuild")
+    title: z.string().max(50), // H1 und <title> (+ " | webgold")
     menuTitel: z.string().max(30),
     gruppe: z.enum(['gefunden', 'vertrauen', 'anfragen', 'betreuung']),
     station: z.enum(['aufmerksamkeit', 'vertrauen', 'anfrage', 'bearbeitung', 'betreuung']),

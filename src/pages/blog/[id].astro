@@ -4,9 +4,10 @@ import { OG_BILD } from '../../config/site'; // Vorschaubild (Jamil #6437)
 // draft: true → sichtbarer Hinweis „Entwurf – wird noch geprüft“ und noindex, bis Jamil den Text freigibt.
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { getCollection, render, type CollectionEntry } from 'astro:content';
-import { company, WAAS, PAKETE, formatEuro } from '../../config/site';
-import { SEITEN_MAX } from '../../config/pakete-abo';
+import { WAAS, PAKETE, formatEuro } from '../../config/site';
+import { SEITEN_MAX, LAUFZEIT_MONATE } from '../../config/pakete-abo';
 import { href, absolute } from '../../lib/paths';
+import { ARTIKEL_AUTOR, artikelAutor, artikelHerausgeber } from '../../lib/schema';
 import { ERSTBERATUNG_PFAD } from '../../config/startseite';
 import NaechsterSchritt from '../../components/NaechsterSchritt.astro'; // 30.11.2026 Customer Journey (nächster Schritt)
 import { SCHRITT_SATZ } from '../../config/naechster-schritt';
@@ -23,7 +24,9 @@ const { entry, all } = Astro.props as { entry: CollectionEntry<'blog'>; all: Col
 const { Content } = await render(entry);
 const entwurf = entry.data.draft === true;
 const more = all.filter((a) => a.id !== entry.id).sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
-const datum = entry.data.date.toLocaleDateString('de-DE', { day: 'numeric', month: 'long', year: 'numeric' });
+// „Stand“ = letzte Überarbeitung (Frontmatter `aktualisiert`), sonst Veröffentlichung (`date`); keine erfundenen Daten (SEO 30.11.2026)
+const stand = entry.data.aktualisiert ?? entry.data.date;
+const standText = stand.toLocaleDateString('de-DE', { day: 'numeric', month: 'long', year: 'numeric' });
 
 const schema = [
   {
@@ -32,13 +35,14 @@ const schema = [
     headline: entry.data.title,
     description: entry.data.description,
     datePublished: entry.data.date.toISOString(),
-    dateModified: entry.data.date.toISOString(),
+    dateModified: stand.toISOString(),
     inLanguage: 'de-DE',
     mainEntityOfPage: absolute(`/blog/${entry.id}/`, Astro.site),
     image: absolute(OG_BILD, Astro.site),
     ...(entry.data.tags?.length ? { keywords: entry.data.tags.join(', ') } : {}),
-    author: { '@type': 'Organization', name: company.legalName, url: absolute('/', Astro.site) },
-    publisher: { '@id': `${absolute('/', Astro.site)}#organization` },
+    // Autor „Team webgold“ (Can, 30.11.2026), Herausgeber die Organisation webgold
+    author: artikelAutor(Astro.site),
+    publisher: artikelHerausgeber(Astro.site),
   },
 ];
 ---
@@ -48,13 +52,15 @@ const schema = [
   description={entry.data.description}
   schema={schema}
   noindex={entwurf}
+  artikel={{ veroeffentlicht: entry.data.date, geaendert: stand, autor: ARTIKEL_AUTOR }}
   breadcrumb={[{ name: 'Blog', path: '/blog/' }, { name: entry.data.title, path: `/blog/${entry.id}/` }]}
 >
   <article class="section post">
     <div class="wrap post__wrap">
       <header>
-        <span class="eyebrow">Blog · <time datetime={entry.data.date.toISOString()}>{datum}</time></span>
+        <span class="eyebrow">Blog</span>
         <h1>{entry.data.title}</h1>
+        <p class="post__autor">Von {ARTIKEL_AUTOR} · Stand <time datetime={stand.toISOString()}>{standText}</time></p>
         {entwurf && <p class="post__draft" role="note">Entwurf – wird noch geprüft</p>}
       </header>
 
@@ -62,13 +68,14 @@ const schema = [
         <Content />
       </div>
 
-      <aside class="post__cta" aria-labelledby="post-cta-h">
+      <aside class="karte post__cta" aria-labelledby="post-cta-h">
         <div>
           <p class="post__cta-label">Passend zum Thema</p>
-          <h2 id="post-cta-h">{WAAS.name}</h2>
-          <p>{PAKETE.map((p) => `${p.name} ${formatEuro(p.preis)}`).join(' · ')} im Monat netto · Keine Einrichtungskosten · Bis zu {SEITEN_MAX} Seiten</p>
+          <h2 id="post-cta-h" class="karte__titel">{WAAS.name}</h2>
+          {/* Abmahn-Check Teil B 30.11.2026: Mindestlaufzeit beim Monatspreis */}
+          <p>{PAKETE.map((p) => `${p.name} ${formatEuro(p.preis)}`).join(' · ')} im Monat netto · Keine Einrichtungskosten · Bis zu {SEITEN_MAX} Seiten · {LAUFZEIT_MONATE} Monate Mindestlaufzeit</p>
         </div>
-        <div class="post__cta-btns">
+        <div class="knopfpaar">
           <a class="btn btn--primary" href={href(ERSTBERATUNG_PFAD)}>Kostenlose Erstberatung</a>
           <a class="btn btn--ghost" href={href('/preise/')}>Preis & Details</a>
         </div>
@@ -91,16 +98,16 @@ const schema = [
   .post__wrap { max-width: 760px; }
   .post h1 { font-size: clamp(2rem, 5vw, 3rem); }
   .post__draft { display: inline-block; margin: 4px 0 28px; padding: 6px 14px; border-radius: 999px; background: var(--white); border: 1px dashed var(--accent-ink); color: #111827; font-weight: 650; font-size: 0.9rem; }
+  .post__autor { margin: 0 0 20px; color: #475569; font-size: var(--fs-small); }
   .post__body { margin-top: 12px; }
   .post__body :global(h2) { margin-top: 1.8em; }
   .post__body :global(li) { margin-bottom: 0.4em; }
-  .post__cta { margin: 48px 0 32px; padding: clamp(22px, 4vw, 32px); border-radius: 22px; background: #FFFEFB; color: #111827; border: 1px solid #ECE7DA; box-shadow: 0 18px 40px -32px rgb(17 24 39 / 30%); display: grid; gap: 20px; } /* hell wie die Abschluss-Box der Startseite (Jamil #6521) */
-  .post__cta h2 { font-size: 1.5rem; margin: 4px 0 6px; }
-  .post__cta p { margin: 0; color: #4B5563; font-size: 0.92rem; }
-  .post__cta-label { color: #111827 !important; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; font-size: 0.78rem !important; }
-  .post__cta-btns { display: flex; flex-wrap: wrap; gap: 12px; }
+  /* Themen-Box = Karte aus kacheln.css (Radius, Rand, Schatten, Innenabstand), Knöpfe = Knopfpaar */
+  .post__cta { margin: 48px 0 32px; gap: 20px; }
+  .post__cta h2 { margin: 4px 0 6px; }
+  .post__cta p { margin: 0; color: #4B5563; font-size: var(--fs-small); }
+  .post__cta-label { color: #111827 !important; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; }
   .post__cta .btn--ghost { color: #111827; } .post__cta .btn--ghost:hover { background: #FBF3D5; }
-  @media (max-width: 480px) { .post__cta-btns .btn { flex: 1 1 100%; } }
   .post__more p { font-weight: 700; margin-bottom: 8px; }
   .post__more ul { margin: 0; padding-left: 1.2em; }
 </style>

@@ -1,0 +1,105 @@
+{
+  "ledger_version": "1.0.0",
+  "title": "SEO/AEO/GEO webgold.io 30.11.2026",
+  "steps": [
+    {
+      "id": "technik-audit",
+      "path": "technical-audit.md",
+      "title": "Technik-Audit (Indexierung, Canonical, Sitemap, Head, Header)",
+      "status": "completed",
+      "owner": "SEO-Agent Technik",
+      "outcome": "50 indexierbare Seiten = Sitemap, 0 tote Links; behoben: 404-Canonical, Build-Zeit-lastmod, Twitter-Tags, Markdown-Alternate, Artikel-Meta; 301-Empfehlung und Sicherheits-Header gemeldet",
+      "sha256": "e6c8efb7fb6f5be645af0bb0cefe25111a56a8d018ad4f3c88acde645f919bb9"
+    },
+    {
+      "id": "schema",
+      "path": "schema.md",
+      "title": "Strukturierte Daten (Organization, WebSite, Service/Offer, Artikel)",
+      "status": "completed",
+      "owner": "SEO-Agent Technik",
+      "outcome": "Organization statt ProfessionalService, keine erfundenen Öffnungszeiten/priceRange, areaServed DE/AT/CH, WebSite alternateName/inLanguage einheitlich, Autor Team webgold, unitText; 233 JSON-LD-Blöcke parsebar, FAQ sichtbar belegt",
+      "sha256": "174500858957992d974481fc80504fa7abb8ab7209ae814b8059ad51186217c7"
+    },
+    {
+      "id": "hreflang",
+      "path": "hreflang.md",
+      "title": "hreflang DE/EN",
+      "status": "completed",
+      "owner": "SEO-Agent Technik",
+      "outcome": "6 indexierbare Paare reziprok mit x-default=DE aus PFAD_PAARE; hreflang auf noindex-Paar danke/thanks entfernt; 0 Probleme (vorher 6)",
+      "sha256": "9ae557a51f491ae3cdce3ecf9d9c860a87aebe06146e378376035af4d44e44d7"
+    },
+    {
+      "id": "bilder-agenten-lokal",
+      "path": "images-agentic-local.md",
+      "title": "Bilder, Formular-Agententauglichkeit, Google-Unternehmensprofil",
+      "status": "provisional",
+      "owner": "SEO-Agent Technik",
+      "outcome": "Bilder: alt/width/height/AVIF+WebP ok, LCP auf /beispiele/ offen; Formulare: 5 Hürden gemeldet; Unternehmensprofil nur bei echten Vor-Ort-Terminen (Servicegebiet ohne Adresse), Profilzugang blockiert",
+      "sha256": "9fa6e506e15caf901cb9dfbc6756d056a3b43732187a89b829423bea117aa19b"
+    },
+    {
+      "id": "content-page-audit",
+      "path": "content-page-audit.md",
+      "title": "Content-/Seiten-Audit Title, Description, H1",
+      "status": "completed",
+      "owner": "SEO-Agent Recherche/Inhalt",
+      "outcome": "13 Seiten in der Quelle verbessert (Start, Website, Betreuung, SEO, Google-Profil, Auftritt, Bewertungen, Auswertung, Software, Preise, Fragen, Beispiele, Ratgeber mieten/kaufen); npm run check 0 Fehler; gerenderte Prüfung nach Build offen.",
+      "sha256": "b4e80e68afad30a5bd190d306b70cb5614c76bd3d6255ae1d5664a09174c0d1f"
+    },
+    {
+      "id": "research-keywords",
+      "path": "research-keywords.md",
+      "title": "Keyword- und Query-Recherche DE/AT/CH + EN, DACH & Städte, Google Ads",
+      "status": "completed",
+      "owner": "SEO-Agent Recherche/Inhalt",
+      "outcome": "Query-Familien L1-L7, N1-N26, E1-E5 je einer kanonischen Seite zugeordnet; 7 Kannibalisierungsfälle bewertet; Lücken G1-G8; Massen-Stadtseiten abgelehnt (Doorway-Risiko), Länderseiten AT/CH nur nach Steuer-/Rechnungsklärung; Ads-Plan ohne Budgets. Kein Suchvolumen verfügbar",
+      "sha256": "10ed4fa620d1c67821b2997611e44a21a9a75e0cba0598d2e63275c037e2aeaa"
+    },
+    {
+      "id": "aeo-geo-provisional",
+      "path": "aeo-geo-provisional.md",
+      "title": "AEO-Antwortreife und GEO-Entitätskonsistenz (provisional)",
+      "status": "provisional",
+      "owner": "SEO-Agent Recherche/Inhalt",
+      "outcome": "4 fehlende Kernantworten als FAQ ergänzt (Für wen, Ablauf, Domain nach AGB § 10, Abo vs. Kauf); Software-Einrichtung im Service-Text behoben; USt AT/CH offen; kein Research Pack, keine Engine-Beobachtungen",
+      "sha256": "6d64ab22859d2949b86984ff4437f450b6599d6ba401572fc34e12e319e23cdc"
+    },
+    {
+      "id": "markdown-inventory",
+      "path": "markdown-inventory.md",
+      "title": "Markdown-Inventar aller URLs",
+      "status": "completed",
+      "owner": "SEO-Agent Markdown",
+      "outcome": "80 gebaute Seiten-URLs: 50 indexierbare (44 de, 6 en) mit .md veröffentlicht, 30 noindex/Weiterleitung mit Grund ausgeschlossen; deckungsgleich mit XML-Sitemap",
+      "sha256": "232933d652c514c5aeb708c6bf1358bdd148c65d7d6122f8b62a9ba5d6892425"
+    },
+    {
+      "id": "site-architecture",
+      "path": "architecture.md",
+      "title": "Interner Link-Graph und Seitenarchitektur",
+      "status": "completed",
+      "owner": "SEO-Agent Markdown",
+      "outcome": "Alle 50 Seiten in max. 2 Klicks erreichbar; /wissen/ war verwaist und ist per Footer-Link angebunden; 6 Empfehlungen",
+      "sha256": "04f256b1b53c447b931defd1e5fb8a2e8d62acc24cfb6d419e567ff3cf906566"
+    },
+    {
+      "id": "xml-sitemap-audit",
+      "path": "xml-sitemap-audit.md",
+      "title": "XML-Sitemap-Abgleich und Ausschlussliste",
+      "status": "completed",
+      "owner": "SEO-Agent Markdown",
+      "outcome": "50 URLs = 50 indexierbare Seiten inkl. EN, keine Weiterleitung/noindex enthalten; Hinweis-Kommentar ergänzt, lastmod inzwischen vom Technik-Agenten auf echte Daten umgestellt",
+      "sha256": "5ef5ce53bea390b94acc0d6c77421012993db5e55bc5f53d283e2ef6ffadc803"
+    },
+    {
+      "id": "markdown-delivery",
+      "path": "markdown-delivery.md",
+      "title": "Markdown-Auslieferung, llms.txt, Hinweis-Kommentare, Review",
+      "status": "completed",
+      "owner": "SEO-Agent Markdown",
+      "outcome": "Export im Postbuild, Schema Seitenpfad plus index.md, sitemap.md und 7 Themenkarten, llms.txt neu (Validator PASS), robots- und XML-Kommentare, .htaccess-Block mit Canonical-Link-Header und Content-Negotiation; lokal geprüft, live offen",
+      "sha256": "1efe387418003bcfc625583fd6cee592367c53e418a59fbd5a9e9d9ffca438bb"
+    }
+  ]
+}

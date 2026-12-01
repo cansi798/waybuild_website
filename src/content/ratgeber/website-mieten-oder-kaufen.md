@@ -21,9 +21,9 @@ Laut Marktübersichten kostet eine gekaufte Website für kleine Betriebe **etwa 
 | Kosten | Kaufen | Mieten (z. B. webgold, Website-Abo) |
 |---|---|---|
 | Start | 1.500–3.000 € | bei webgold: 0 € Einrichtung |
-| Laufend | Hosting, Wartung, Änderungen extra | fester Monatspreis, alles inklusive |
+| Laufend | Hosting, Wartung, Änderungen extra | fester Monatspreis, Hosting, Wartung und Änderungen im fairen Rahmen inklusive |
 | Technik-Aufwand | bei Ihnen | beim Anbieter |
-| Planbarkeit | schwankend | fester Betrag, voll absetzbar |
+| Planbarkeit | schwankend | fester Monatsbetrag (steuerlich in der Regel Betriebsausgabe – Details klärt Ihre Steuerberatung) |
 
 *Alle Preise netto.*
 
@@ -43,5 +43,5 @@ Laut Marktübersichten kostet eine gekaufte Website für kleine Betriebe **etwa 
 
 1. **Laufzeit und Bindung:** Wie lange läuft der Vertrag, und kommen Sie danach ohne Hürden heraus? Bei webgold sind es 24 Monate Mindestlaufzeit, danach verlängert sich das Abo um jeweils 12 Monate, wenn Sie nicht 3 Monate vor Ablauf kündigen.
 2. **E-Mail:** Oft sind nur 2–5 Postfächer enthalten. Prüfen Sie, ob das für Ihr Team reicht.
-3. **Eigentum:** Gehören Ihnen Domain, Website und Code?
+3. **Eigentum:** Gehören Ihnen Domain, Website und Code? Bei webgold wird die Domain auf Ihren Namen registriert, und Ihre Inhalte gehören Ihnen. Die Rechte am Programmcode bleiben bei uns; eine Übernahme des Codes kann gegen gesonderte Vergütung vereinbart werden (AGB § 10).
 4. **Technik:** Steckt ein Baukasten- oder WordPress-Template dahinter, oder wird die Seite wirklich individuell gebaut?

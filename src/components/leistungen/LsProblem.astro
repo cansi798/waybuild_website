@@ -17,12 +17,12 @@ const { karten, kenn = 'Ausgangslage', titel = 'Kennen Sie ==das==?' } = Astro.p
 <section class="section sn ls-band ls-problem" aria-labelledby="ls-problem-h">
   <div class="wrap">
     <LsKopf id="ls-problem-h" kenn={kenn} titel={titel} />
-    <ul class="ls-probleme">
+    <ul class="ls-probleme reihe reihe--3">
       {karten.slice(0, 3).map((k) => (
-        <li class:list={['ls-pkarte', { 'ls-pkarte--wende': k.wende }]}>
-          <span class="ls-siegel ls-siegel--still" aria-hidden="true"><Icon name={k.icon} size={22} /></span>
-          <h3 class="ls-pkarte__titel">{k.titel}</h3>
-          {k.text && <p class="ls-pkarte__text">{k.text}</p>}
+        <li class:list={['karte ls-pkarte', { 'ls-pkarte--wende': k.wende }]}>
+          <span class="plakette plakette--still" aria-hidden="true"><Icon name={k.icon} size={22} /></span>
+          <h3 class="karte__titel ls-pkarte__titel">{k.titel}</h3>
+          {k.text && <p class="karte__text ls-pkarte__text">{k.text}</p>}
           {k.wende && (
             <>
               <span class="ls-pkarte__kante" aria-hidden="true"></span>

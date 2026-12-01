@@ -22,7 +22,7 @@ export const FILM_ETIKETT = 'Beispielhafte Darstellung';
 export const FILM_WEBSITE = {
   name: 'Ich brauche eine Website',
   szenen: [
-    { titel: 'Gefunden', vorlage: '{kundin} sucht „{suche}“. {firmaSatz} steht ganz oben.' },
+    { titel: 'Gefunden', vorlage: '{kundin} sucht „{suche}“. {firmaSatz} taucht in den Ergebnissen auf.' },
     { titel: 'Die Website öffnet sich', vorlage: 'Die Website von {firma} öffnet sich: modern, schnell und klar am Handy.' },
     { titel: 'Überzeugt', vorlage: 'Leistungen, echte Referenzen und ehrliche Bewertungen: {kundin} sieht sofort, was der Betrieb kann.' },
     { titel: 'Ein Tipp genügt', vorlage: 'Ein Tipp auf „Anfrage“ oder WhatsApp, und die Nachricht ist unterwegs.' },

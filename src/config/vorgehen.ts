@@ -29,7 +29,7 @@ export const VORGEHEN = {
       text: 'Kostenlos und unverbindlich. Wir empfehlen das passende Paket.', anker: 'erstberatung' },
     { phase: 1, wann: 'Danach', titel: 'Entwurf und Freigabe', text: 'Wir erarbeiten die Inhalte mit Ihnen und setzen um. Sie geben frei.' },
     { phase: 1, wann: 'Bei Websites in der Regel 14 Tage nach Ihren Inhalten', titel: 'Online', text: 'Ihre Lösung ist eingerichtet und läuft, bei Websites inklusive E-Mail-Postfächern.' },
-    { phase: 2, wann: 'Laufend', titel: 'Betreuung', text: 'Kleine Änderungen in der Regel innerhalb von 1 Stunde (werktags 9 bis 17 Uhr).' },
+    { phase: 2, wann: 'Laufend', titel: 'Betreuung', text: 'Kleine Änderungen in der Regel am selben Werktag.' },
   ] as { phase: number; wann: string; titel: string; text: string; anker?: string }[],
 };
 

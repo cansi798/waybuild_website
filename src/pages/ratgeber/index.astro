@@ -16,20 +16,20 @@ const artikel = (await getCollection('ratgeber')).sort((a, b) => b.data.datum.ge
 
 <BaseLayout
   title="Ratgeber: Website, Kosten & Technik"
-  description="Ratgeber für Unternehmen: was eine Website kostet, mieten oder kaufen, individuelle Software, Nextcloud statt Microsoft 365 und IT-Wartungsverträge."
+  description="Ratgeber für Unternehmen: was eine Website kostet, mieten oder kaufen, individuelle Software, Cloud-Lösungen im Vergleich und IT-Wartungsverträge."
   breadcrumb={[{ name: 'Ratgeber', path: '/ratgeber/' }]}
 >
   <PageHeader eyebrow="Ratgeber" title="Kurz ==erklärt==." lead="Das Wichtigste zu Websites, Software, Cloud und IT, in wenigen Minuten gelesen." />
   <section class="section sn swi swi--papier" aria-label="Alle Ratgeber">
     <div class="wrap">
-      <ul class="swi-raster swi-raster--artikel">
+      <ul class="reihe reihe--3">
         {artikel.map((a, i) => (
           <li>
-            <a class="swi-artikel" href={href(`/ratgeber/${a.id}/`)}>
-              <span class="swi-karte__nr" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
-              <h2 class="sn-h4">{a.data.title}</h2>
-              <p>{a.data.kurz[0]}</p>
-              <span class="swi-artikel__mehr">Lesen <Icon name="arrow" size={18} /></span>
+            <a class="karte swi-artikel" href={href(`/ratgeber/${a.id}/`)}>
+              <span class="swi-nr" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+              <h2 class="karte__titel">{a.data.title}</h2>
+              <p class="karte__text">{a.data.kurz[0]}</p>
+              <span class="swi-artikel__mehr karte__fuss">Lesen <Icon name="arrow" size={18} /></span>
             </a>
           </li>
         ))}

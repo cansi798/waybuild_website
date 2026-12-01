@@ -38,11 +38,12 @@
 :root .jh--buehne.jh--buehne .jh-btn { background: #EFBF04; border-color: #D4AF37; color: #111827;
   box-shadow: inset 0 1px 0 rgb(255 233 160 / 95%), inset 0 -1px 0 rgb(158 122 18 / 45%), 0 16px 32px -16px rgb(140 109 18 / 55%); }
 :root .jh--buehne.jh--buehne .jh-btn:focus-visible { outline: 3px solid #111827; outline-offset: 3px; }
-/* Schnellstart auf hell: weißes Feld mit Goldrand (#A8851A ≈ 3,5 : 1 als Feldgrenze), Fokus dunkelgold */
-:root .jh--buehne.jh--buehne .jh-schnell__url { border-color: #A8851A; box-shadow: 0 14px 30px -20px rgb(140 109 18 / 35%); }
-:root .jh--buehne.jh--buehne .jh-schnell__url:focus-visible { outline: 3px solid #8A6A00; outline-offset: 2px; border-color: #8A6A00; }
-:root .jh--buehne.jh--buehne .jh-schnell__knopf { box-shadow: inset 0 1px 0 rgb(255 233 160 / 95%), 0 0 0 1px #D4AF37; }
-:root .jh--buehne.jh--buehne .jh-schnell__knopf:focus-visible { outline: 3px solid #111827; outline-offset: 2px; }
+/* UI-Befund 3 (30.11.2026): „Kostenlose Beratung“ sekundär – helle Umriss-Variante mit Goldrand, damit die Vorschau die einzige goldene
+   Hauptaktion bleibt (vorher ebenfalls Markengold, gleich stark wie der Vorschau-Knopf) */
+:root .jh--buehne.jh--buehne .jh-btn--rand { background: #FFFEFB; border-color: #D4AF37; color: #111827; box-shadow: none; }
+:root .jh--buehne.jh--buehne .jh-btn--rand:hover { background: #FBF3D5; border-color: #B8901C; color: #111827; }
+:root .jh--buehne.jh--buehne .jh-knopfe { margin-top: 0; }
+/* Schnellstart-Feld und -Knopf: einheitliches Formular-Design (src/styles/formular.css, 30.11.2026) */
 :root .jh--buehne.jh--buehne .jh-schnell__mehr { color: #111827; } /* aufgeklappte Felder: weiße Karte, Schrift dunkel */
 
 /* Link „Noch keine Website? …“ unter dem Schnellstart (30.11.2026) */
@@ -55,7 +56,7 @@
 /* Kopfzeile über der Bühne (Nachbesserung 30.11.2026): deckend Elfenbein statt halbtransparent – kein Grauschleier, kein Goldlicht
    des Hero-Knopfs, das beim Scrollen durchscheint. Gilt nur, wenn die Bühne auf der Seite ist (diese Datei lädt nur die Startseite).
    Vorher: rgb(254 252 247 / 80%) mit Weichzeichner (start-farben.css / Header.astro). Header.astro bleibt unverändert. */
-:root:has(.jh--buehne) .hdr.hdr::before { background: #FFFEFB; -webkit-backdrop-filter: none; backdrop-filter: none; }
+:root:has(.jh--buehne) .hdr.hdr:not(.is-scrolled)::before { background: #FFFEFB; -webkit-backdrop-filter: none; backdrop-filter: none; }
 
 /* Desktop ab 1100 px (Nachbesserung 30.11.2026): zweispaltig – Text links (linksbündig), Bühne rechts, beides im ersten Bildschirm.
    Darunter bleibt es einspaltig und mittig. Die H1 passt sich der Spaltenbreite an (zwei Zeilen bleiben):
@@ -192,14 +193,21 @@
    die Karten überlappen das Fenster nur an den Rändern. vorher: 240–320 px breit, Titel --fs-body (dreizeilig), mitten über dem Fenster. */
 .jhb__karten { list-style: none; margin: 0; padding: 0; }
 .jhb-karte__innen { position: relative; overflow: hidden; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 10px;
-  padding: 9px 11px; border-radius: 14px; color: #111827; border: 1px solid transparent;
-  background: linear-gradient(#FFFFFF, #FFFFFF) padding-box, var(--jhb-metall) border-box;
-  box-shadow: var(--jhb-schatten), 0 12px 28px -14px rgb(140 109 18 / 30%); }
+  padding: 9px 11px; border-radius: 14px; color: #111827;
+  /* Glas („Liquid Glass“ fürs Web, Kundenzusatz 30.11.2026): helles, leicht goldgetöntes Glas mit Lichtkante oben, feinem Goldrand und
+     warmem Schatten. Ohne backdrop-filter deckend Elfenbein (unten @supports). vorher: deckend Weiß mit Metallgold-Rahmen (border-box-Verlauf) */
+  border: 1px solid rgb(212 175 55 / 55%); background: #FFFEFB;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 80%), var(--jhb-schatten), 0 12px 28px -14px rgb(140 109 18 / 30%); }
+@supports ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+  .jhb-karte__innen { background: linear-gradient(135deg, rgb(255 254 251 / 66%), rgb(251 246 230 / 58%));
+    -webkit-backdrop-filter: blur(14px) saturate(160%); backdrop-filter: blur(14px) saturate(160%); }
+  @media (max-width: 639px) { .jhb-karte__innen { -webkit-backdrop-filter: blur(10px) saturate(160%); backdrop-filter: blur(10px) saturate(160%); } }
+}
 .jhb-karte__innen::after { content: ''; position: absolute; inset: -20% auto -20% 0; width: 45%; pointer-events: none;
   background: linear-gradient(100deg, rgb(255 233 160 / 0) 0%, rgb(255 240 190 / 80%) 50%, rgb(255 233 160 / 0) 100%);
   transform: translateX(-130%) skewX(-14deg); opacity: 0; }
-.jhb-karte__ico { position: relative; width: 32px; height: 32px; display: grid; place-items: center; border-radius: 10px; background: #FBF6E6; color: #8A6A00;
-  box-shadow: inset 0 0 0 1px rgb(212 175 55 / 55%); }
+.jhb-karte__ico { position: relative; width: 32px; height: 32px; display: grid; place-items: center; border-radius: 10px; background: #FBF6E6; color: #1B2B4B;
+  box-shadow: inset 0 0 0 1px rgb(212 175 55 / 55%); } /* Icon Nachtblau in Champagner-Plakette mit Goldrand (marke-farben.css); vorher Goldschrift #8A6A00 */
 .jhb-karte__ico > svg { width: 18px; height: 18px; }
 .jhb-karte__haken { position: absolute; z-index: 1; right: -4px; bottom: -4px; width: 16px; height: 16px; display: grid; place-items: center; border-radius: 50%;
   background: var(--jhb-metall); color: #111827; box-shadow: 0 0 0 2px #FFFFFF, 0 3px 8px -2px rgb(140 109 18 / 55%); }
@@ -266,7 +274,9 @@
   .jhb-knopf { animation: jhb-knopf-ein 500ms cubic-bezier(0.34, 1.56, 0.64, 1) 1600ms both, jhb-druck 420ms ease 2350ms; }
   .jhb-knopf__ring { animation: jhb-ring 800ms ease-out 2380ms both; }
   .jhb-kachel { animation: jhb-kachel 520ms var(--e) both; animation-delay: calc(1700ms + var(--k) * 100ms); }
-  .jhb-karte { animation: jhb-karte 950ms cubic-bezier(0.2, 1.1, 0.35, 1) both; animation-delay: calc(var(--t-karte) + var(--n) * var(--t-abstand)); }
+  /* Glas „materialisiert“ (Kundenzusatz 30.11.2026): Unschärfe 8 px → 0, scale .96 → 1 und Deckkraft zugleich, 450 ms, ease-out.
+     vorher: 950 ms aus dem Fenster heraus (--von: Versatz + scale .6) mit Überschwingen */
+  .jhb-karte { animation: jhb-karte 450ms cubic-bezier(0.22, 1, 0.36, 1) both; animation-delay: calc(var(--t-karte) + var(--n) * var(--t-abstand)); }
   .jhb-karte__haken { animation: jhb-haken 420ms cubic-bezier(0.34, 1.56, 0.64, 1) both; animation-delay: calc(var(--t-karte) + var(--n) * var(--t-abstand) + 450ms); }
   .jhb-karte__haken svg { animation: jhb-haken-strich 380ms ease-out both; animation-delay: calc(var(--t-karte) + var(--n) * var(--t-abstand) + 560ms); }
   .jhb-karte__innen::after { animation: jhb-glanz 900ms cubic-bezier(0.45, 0, 0.25, 1) both; animation-delay: calc(var(--t-karte) + var(--n) * var(--t-abstand) + 600ms); }
@@ -281,7 +291,7 @@
   .jhb--wechsel .jhb__seite.ist-aktiv::after { animation: jhb-glanz-neu 1000ms cubic-bezier(0.45, 0, 0.25, 1) 600ms both; }
   .jhb--wechsel .jhb__seite.ist-aktiv .jhb-knopf { animation: jhb-druck-neu 420ms ease 700ms; }
   .jhb--wechsel .jhb__seite.ist-aktiv .jhb-knopf__ring { animation: jhb-ring-neu 800ms ease-out 730ms both; }
-  .jhb--wechsel .jhb__karten.ist-aktiv .jhb-karte { animation: jhb-karte-neu 900ms cubic-bezier(0.2, 1.1, 0.35, 1) both; animation-delay: calc(900ms + var(--n) * 650ms); }
+  .jhb--wechsel .jhb__karten.ist-aktiv .jhb-karte { animation: jhb-karte-neu 450ms cubic-bezier(0.22, 1, 0.36, 1) both; animation-delay: calc(900ms + var(--n) * 650ms); }
   .jhb--wechsel .jhb__karten.ist-aktiv .jhb-karte__haken { animation: jhb-haken-neu 420ms cubic-bezier(0.34, 1.56, 0.64, 1) both; animation-delay: calc(1350ms + var(--n) * 650ms); }
   .jhb--wechsel .jhb__karten.ist-aktiv .jhb-karte__haken svg { animation: jhb-haken-strich-neu 380ms ease-out both; animation-delay: calc(1460ms + var(--n) * 650ms); }
   .jhb--wechsel .jhb__karten.ist-aktiv .jhb-karte__innen::after { animation: jhb-glanz-neu 900ms cubic-bezier(0.45, 0, 0.25, 1) both; animation-delay: calc(1500ms + var(--n) * 650ms); }
@@ -289,11 +299,27 @@
   .jhb--wechsel .jhb__karten:not(.ist-aktiv) .jhb-karte__innen::after { animation: none; }
 
   /* Scroll-getrieben: Fenster richtet sich beim Scrollen auf (nur wo unterstützt; sonst bleibt die leichte Neigung stehen) */
+  /* + Übergabe an die Goldene Schwelle (30.11.2026, J6Schwelle.astro): beim Herausscrollen hebt sich das Fenster leicht und wächst minimal
+     (eigene Eigenschaften translate/scale – kein Konflikt mit transform von Aufrichten und Aufsteigen); die drei Glaskarten gleiten versetzt
+     nach unten Richtung Schwelle und „dematerialisieren“ (Unschärfe, scale .96, Deckkraft) – auf .jhb-karte__innen, während das
+     Materialisieren auf .jhb-karte liegt: je Eigenschaft genau EINE Animationsquelle. Zeitleiste --jhb-raus = view() der Bühne.
+     Handy: Wege und Unschärfe kleiner. Ohne Unterstützung bleibt alles stehen (die Schwelle spielt dann per IntersectionObserver). */
   @supports (animation-timeline: view()) {
-    .jhb__kipp { animation: jhb-aufrichten linear both; animation-timeline: view(); animation-range: cover 8% cover 48%; }
+    .jhb__buehne { view-timeline: --jhb-raus block; --heben: -26px; --heben-s: 1.025; --fallen: 120px; --fallen-n: 26px; --fallen-blur: 8px; }
+    .jhb__kipp { animation: jhb-aufrichten linear both, jhb-heben linear both; animation-timeline: view(), --jhb-raus;
+      animation-range: cover 8% cover 48%, contain 60% exit 70%; }
     /* zweispaltig liegt die Bühne beim Laden schon weiter oben im Bild → späterer Bereich, damit sie sich beim Scrollen sichtbar aufrichtet */
-    @media (min-width: 1100px) { .jhb__kipp { animation-range: cover 30% cover 75%; } }
+    @media (min-width: 1100px) { .jhb__kipp { animation-range: cover 30% cover 75%, contain 60% exit 70%; } }
+    .jhb-karte__innen { animation: jhb-schweben 7s ease-in-out infinite alternate, jhb-uebergabe linear both;
+      animation-delay: calc(5.6s + var(--n) * 0.8s), 0s; animation-timeline: auto, --jhb-raus;
+      animation-range: normal, contain calc(62% + var(--n) * 7%) exit calc(45% + var(--n) * 12%); }
+    @media (max-width: 639px) { .jhb__buehne { --heben: -10px; --heben-s: 1.01; --fallen: 44px; --fallen-n: 10px; --fallen-blur: 6px; } }
   }
+}
+@keyframes jhb-heben { from { translate: 0 0; scale: 1; } to { translate: 0 var(--heben); scale: var(--heben-s); } }
+@keyframes jhb-uebergabe {
+  from { translate: 0 0; scale: 1; opacity: 1; filter: none; }
+  to { translate: 0 calc(var(--fallen) + var(--n) * var(--fallen-n)); scale: 0.96; opacity: 0; filter: blur(var(--fallen-blur)); }
 }
 @keyframes jhb-licht { from { opacity: 0; transform: scale(0.6); } to { opacity: 1; transform: none; } }
 @keyframes jhb-aufsteigen { from { opacity: 0; transform: translateY(90px) scale(0.92); } 40% { opacity: 1; } to { opacity: 1; transform: none; } }
@@ -307,8 +333,9 @@
 @keyframes jhb-ring { 0% { opacity: 0.9; transform: scale(1); } 100% { opacity: 0; transform: scale(1.6, 2.1); } }
 @keyframes jhb-ring-neu { 0% { opacity: 0.9; transform: scale(1); } 100% { opacity: 0; transform: scale(1.6, 2.1); } }
 @keyframes jhb-kachel { from { opacity: 0; transform: translateY(40%); } to { opacity: 1; transform: none; } }
-@keyframes jhb-karte { 0% { opacity: 0; transform: var(--von, scale(0.7)); filter: blur(6px); } 45% { opacity: 1; filter: blur(0); } 100% { opacity: 1; transform: none; filter: none; } }
-@keyframes jhb-karte-neu { 0% { opacity: 0; transform: var(--von, scale(0.7)); filter: blur(6px); } 45% { opacity: 1; filter: blur(0); } 100% { opacity: 1; transform: none; filter: none; } }
+/* Endzustand filter: none (nicht blur(0)) – sonst bliebe .jhb-karte „Backdrop Root“ und das Glas darin sähe nichts mehr dahinter */
+@keyframes jhb-karte { from { opacity: 0; transform: scale(0.96); filter: blur(8px); } to { opacity: 1; transform: none; filter: none; } }
+@keyframes jhb-karte-neu { from { opacity: 0; transform: scale(0.96); filter: blur(8px); } to { opacity: 1; transform: none; filter: none; } }
 @keyframes jhb-haken { from { opacity: 0; transform: scale(0.2); } to { opacity: 1; transform: none; } }
 @keyframes jhb-haken-neu { from { opacity: 0; transform: scale(0.2); } to { opacity: 1; transform: none; } }
 @keyframes jhb-haken-strich { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }

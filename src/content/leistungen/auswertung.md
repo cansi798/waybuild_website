@@ -1,5 +1,5 @@
 ---
-title: "Sehen, was Ihre Website bringt"
+title: "Monatsbericht: sehen, was Ihre Website bringt" # SEO 30.11.2026 (vorher ohne „Monatsbericht:“)
 menuTitel: "Monatsbericht" # Jamil #6055 Fr. 33 (sprechender Name, Gruppen bleiben)
 gruppe: betreuung
 station: betreuung

@@ -1,0 +1,102 @@
+---
+// „Darum webgold“ (Can, 30.11.2026: „Schmück das Angebot mehr aus, mehr Argumente, mehr USP, klarer“): sechs Vorteile als
+// Kachelraster (Plakette + kurzer Titel + eine Zeile Nutzen), darunter optional „Im Abo statt einmal kaufen“ als zwei Spalten.
+// Texte DE/EN aus src/config/vorteile.ts (nur bestätigte Fakten, Preis aus pakete-abo.ts). Kacheln/Plaketten aus src/styles/kacheln.css,
+// Abschnitt/Überschrift aus global.css (.section, .section-head, .eyebrow, .lead) – braucht kein seitenspezifisches CSS.
+// Raster: .reihe--3 → Handy 1 Spalte, ab 640 px 2, ab 960 px 3. Keine Animation (für Unterseiten gedacht), daher nichts für reduced-motion nötig.
+// Hintergrund: keiner gesetzt, der Hell/Creme-Wechsel von .section (global.css) greift automatisch.
+// Einbau (noch offen): /preise/ direkt nach <SnAngebot>, Startseite vor <J6Preise />, /en/pricing/ nach der Paket-Sektion (lang="en").
+import Icon from '../Icon.astro';
+import { hl } from '../../lib/hl';
+import { vorteileTexte } from '../../config/vorteile';
+
+interface Props {
+  lang?: 'de' | 'en';
+  /** Gegenüberstellung „Im Abo statt einmal kaufen“ zeigen */
+  vergleich?: boolean;
+  /** Sprungmarke des Abschnitts; bei mehrfacher Nutzung auf einer Seite eindeutig wählen */
+  id?: string;
+}
+const { lang = 'de', vergleich = true, id = 'darum-webgold' } = Astro.props;
+const T = vorteileTexte(lang);
+const V = T.vergleich;
+const hid = `${id}-h`;
+const vid = `${id}-vergleich-h`;
+---
+
+<section class="section av" id={id} aria-labelledby={hid}>
+  <div class="wrap">
+    <div class="section-head center av__kopf">
+      <p class="eyebrow">{T.kenn}</p>
+      <h2 id={hid} set:html={hl(T.titel)} />
+      <p class="lead">{T.lead}</p>
+    </div>
+
+    <ul class="reihe reihe--3 av__raster">
+      {T.liste.map((v) => (
+        <li class="kachel av__kachel">
+          <span class="plakette" aria-hidden="true"><Icon name={v.icon} size={22} /></span>
+          <span class="av__inhalt">
+            <strong class="kachel__titel">{v.titel}</strong>
+            <span class="kachel__text">{v.text}</span>
+          </span>
+        </li>
+      ))}
+    </ul>
+    <p class="av__fein">{T.fein}</p>
+
+    {vergleich && (
+      <div class="av__vgl" role="group" aria-labelledby={vid}>
+        <h3 id={vid} class="av__vgl-titel" set:html={hl(V.titel)} />
+        <div class="av__vgl-paar">
+          <div class="karte av__seite av__seite--einmal">
+            <p class="av__seite-titel">{V.einmal.titel}</p>
+            <ul class="av__zeilen">
+              {V.einmal.zeilen.map((z) => (
+                <li><span class="plakette plakette--still" aria-hidden="true"><Icon name={z.icon} size={22} /></span><span>{z.text}</span></li>
+              ))}
+            </ul>
+          </div>
+          <span class="av__statt" aria-hidden="true"><Icon name="arrow" size={22} /></span>
+          <div class="karte karte--hervor av__seite av__seite--abo">
+            <p class="av__seite-titel">{V.abo.titel}</p>
+            <ul class="av__zeilen">
+              {V.abo.zeilen.map((z) => (
+                <li><span class="plakette" aria-hidden="true"><Icon name={z.icon} size={22} /></span><span>{z.text}</span></li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      </div>
+    )}
+  </div>
+</section>
+
+<style>
+  /* Farben: Schrift Anthrazit #111827 / --ink-soft, Gold als Schrift nur #8A6A00 (kacheln.css-Konvention). */
+  .av__kopf { margin-bottom: clamp(24px, 4vw, 44px); }
+  .av__kopf h2 { margin: 6px 0 10px; text-wrap: balance; }
+  .av__kopf .lead { margin-block: 0; }
+
+  .av__kachel { align-items: flex-start; }
+  .av__inhalt { display: grid; gap: 4px; min-width: 0; padding-top: 2px; }
+  .av__inhalt .kachel__text { font-size: var(--fs-body); line-height: 1.5; }
+
+  .av__fein { margin: 14px 0 0; text-align: center; font-size: var(--fs-small); line-height: 1.5; color: var(--ink-soft); }
+
+  /* „Im Abo statt einmal kaufen“: zwei Spalten mit Pfeil dazwischen, am Handy untereinander (Pfeil zeigt dann nach unten) */
+  .av__vgl { margin-top: clamp(36px, 6vw, 64px); }
+  .av__vgl-titel { margin: 0 0 clamp(16px, 2.4vw, 24px); text-align: center; font-family: var(--font-head); font-size: var(--fs-h3); color: #111827; }
+  .av__vgl-paar { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; align-items: stretch; max-width: 880px; margin-inline: auto; }
+  .av__statt { display: grid; place-items: center; color: #8A6A00; transform: rotate(90deg); }
+  @media (min-width: 720px) {
+    .av__vgl-paar { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 16px; }
+    .av__statt { transform: none; }
+  }
+  .av__seite-titel { margin: 0; font-family: var(--font-head); font-weight: 700; font-size: var(--fs-body); color: #111827; }
+  .av__seite--einmal .av__seite-titel { color: var(--ink-soft); }
+  .av__zeilen { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+  .av__zeilen li { display: flex; align-items: center; gap: 12px; min-width: 0; font-size: var(--fs-body); line-height: 1.45; overflow-wrap: break-word; }
+  .av__seite--einmal .av__zeilen li { color: var(--ink-soft); }
+  .av__seite--abo .av__zeilen li { color: #111827; font-weight: 600; }
+</style>

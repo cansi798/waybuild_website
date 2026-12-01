@@ -28,14 +28,6 @@ const unterschiede: { icon: IconName; title: string; text: string; link?: { labe
   { icon: 'user', title: 'Ein Ansprechpartner', text: 'Kennt Ihr Unternehmen, mit Vertretung bei Urlaub oder Krankheit.' }, // Jamil #6055 Fr. 29
 ];
 
-const eigenbetrieb: { icon: IconName; t: string }[] = [
-  { icon: 'lock', t: 'Zwei-Faktor-Anmeldung' },
-  { icon: 'chat', t: 'Videokonferenzen auf eigenem Server' },
-  { icon: 'pen', t: 'Dokumente gemeinsam im Browser bearbeiten' },
-  { icon: 'folder', t: 'Dokumentenarchiv mit Texterkennung' },
-  { icon: 'database', t: 'Automatische Backups' },
-];
-
 const passt = [
   'Sie führen ein kleines oder mittleres Unternehmen, egal aus welcher Branche.',
   'Sie möchten planbare Kosten statt hoher Einmalinvestitionen.',
@@ -59,7 +51,7 @@ const passtNicht = [
     lead={POSITIONIERUNG}
     grafik="warum-wir"
   >
-    <p class="sw2-ph-cta"><a class="btn btn--primary" href={href(ERSTBERATUNG_PFAD)}>Kostenlose Erstberatung</a> <a class="btn btn--ghost" href={href('/preise/')}>Preis ansehen</a></p>
+    <p class="knopfpaar sw2-ph-cta"><a class="btn btn--primary" href={href(ERSTBERATUNG_PFAD)}>Kostenlose Erstberatung</a> <a class="btn btn--ghost" href={href('/preise/')}>Preis ansehen</a></p>
   </PageHeader>
 
   <!-- 1 · Was uns unterscheidet: sechs Kacheln mit Symbol -->
@@ -69,13 +61,13 @@ const passtNicht = [
         <p class="sn-kenn">Was uns unterscheidet</p>
         <h2 id="unterschied-h" class="sn-h2">Sechs Gründe <mark class="hl">für webgold</mark>.</h2>
       </div>
-      <ul class="sw2-kacheln">
+      <ul class="reihe reihe--3">
         {unterschiede.map((u) => (
-          <li class="sw2-kachel reveal">
-            <span class="sw2-ico" aria-hidden="true"><Icon name={u.icon} size={24} /></span>
-            <h3 class="sn-h4">{u.title}</h3>
-            <p>{u.text}</p>
-            {u.link && <a class="sn-link" href={href(u.link.path)}>{u.link.label} <Icon name="arrow" size={18} /></a>}
+          <li class="karte reveal">
+            <span class="plakette" aria-hidden="true"><Icon name={u.icon} size={22} /></span>
+            <h3 class="karte__titel">{u.title}</h3>
+            <p class="karte__text">{u.text}</p>
+            {u.link && <a class="sn-link karte__fuss sw2-link" href={href(u.link.path)}>{u.link.label} <Icon name="arrow" size={18} /></a>}
           </li>
         ))}
       </ul>
@@ -85,20 +77,6 @@ const passtNicht = [
   <!-- 2 · Vergleich: gleiche Tabelle wie auf der Startseite (Anker #vergleich) -->
   <SnVergleich />
 
-  <!-- 3 · Eigene IT: Symbol-Chips -->
-  <section class="section sn sw2-eigen" aria-labelledby="eigen-h">
-    <div class="wrap sw2-eigen__innen">
-      <div class="sn-kopf">
-        <p class="sn-kenn">Wir nutzen, was wir anbieten</p>
-        <h2 id="eigen-h" class="sn-h2">Unsere <mark class="hl">eigene IT</mark> läuft auf derselben Technik.</h2>
-        <p class="sn-lead">Eine abgesicherte Nextcloud im Eigenbetrieb.</p>
-      </div>
-      <ul class="sw2-chips">
-        {eigenbetrieb.map((e) => <li><span class="sw2-ico sw2-ico--klein" aria-hidden="true"><Icon name={e.icon} size={20} /></span><span>{e.t}</span></li>)}
-      </ul>
-    </div>
-  </section>
-
   <!-- 4 · Für wen wir (nicht) passen -->
   <section class="section sn sw2-fuerwen" aria-labelledby="fuerwen-h">
     <div class="wrap">
@@ -106,15 +84,15 @@ const passtNicht = [
         <p class="sn-kenn">Ehrlich gesagt</p>
         <h2 id="fuerwen-h" class="sn-h2">Für wen wir <mark class="hl">(nicht)</mark> passen.</h2>
       </div>
-      <div class="sw2-fit">
-        <div class="sw2-fit__karte sw2-fit__karte--ja">
-          <h3 class="sn-h4">Wir passen zu Ihnen, wenn …</h3>
+      <div class="reihe reihe--2">
+        <div class="karte">
+          <h3 class="karte__titel">Wir passen zu Ihnen, wenn …</h3>
           <ul class="sw2-liste">
             {passt.map((p) => <li><span class="sw2-zeichen sw2-zeichen--ja" aria-hidden="true"><Icon name="check" size={16} /></span><span>{p}</span></li>)}
           </ul>
         </div>
-        <div class="sw2-fit__karte sw2-fit__karte--nein">
-          <h3 class="sn-h4">Wir passen nicht, wenn …</h3>
+        <div class="karte sw2-fit__karte--nein">
+          <h3 class="karte__titel">Wir passen nicht, wenn …</h3>
           <ul class="sw2-liste">
             {passtNicht.map((p) => <li><span class="sw2-zeichen sw2-zeichen--nein" aria-hidden="true"><Icon name="close" size={16} /></span><span>{p}</span></li>)}
           </ul>

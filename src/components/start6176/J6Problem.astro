@@ -42,17 +42,17 @@ import { ALT_ZEIGEN } from '../../config/start-6176'; // doppelte Anker vermeide
           <h2 id="jp-h" class="sn-h2 sn-h2--klein"><Fragment set:html={hl(N.titel)} /></h2>
         </div>
         {/* KISS 30.11.2026: je Paar EINE Karte – das Problem als kleine durchgestrichene Zeile, darunter die Lösung + ein kurzer Satz */}
-        <ul class="jp-paare">
+        <ul class="reihe reihe--4 jp-paare">
           {N.karten.map((k, i) => {
             const l = W.loesungen[i];
             return (
-              <li class="jp-paar">
+              <li class="karte jp-paar">
                 <p class="jp-paar__problem">
                   <span class="jp-paar__ico" aria-hidden="true"><ProblemIcon icon={k.icon} size={20} /></span>
                   <span><span class="sr-only">{W.weg.problem}: </span><s class="jp-paar__alt">{k.titel}</s></span>
                 </p>
-                <h3 class="jp-paar__titel">{l.titel}</h3>
-                <p class="jp-paar__satz">{l.kurz}</p>
+                <h3 class="karte__titel jp-paar__titel">{l.titel}</h3>
+                <p class="karte__text jp-paar__satz">{l.kurz}</p>
               </li>
             );
           })}

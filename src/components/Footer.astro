@@ -1,139 +1,143 @@
 ---
-import { company } from '../config/site';
+import { company, phoneTel, whatsappLink } from '../config/site';
 import { href } from '../lib/paths';
 import Logo from './Logo.astro';
-import { HERO_STIL } from '../config/site';
-import { GRUPPEN } from '../config/leistungen-neu';
+import Icon from './Icon.astro';
 import FooterKontakt from './FooterKontakt.astro';
-import { BEISPIEL_LINK } from '../config/beispiel';
 import type { Sprache } from '../config/i18n';
 import { FOOTER_EN } from '../config/i18n/en';
 
-// thema 'besucherreise' (neue Startseite): ohne Kontaktkopf (der Abschluss der Seite ist der CTA).
-// Seit 14.11.2026 (#5892) auch ausgeblendet auf jeder Seite mit dem neuen Abschluss SnAbschluss (#kontakt-start), per CSS :has(),
-// damit dort nicht zwei Abschlüsse hintereinander stehen.
-// Logo C (Negativ) auf allen Seiten, auch auf der Startseite (Jamil, Talk qh87y3sj #5226/#5227 „überall“).
-// ohneKontaktkopf: Kontakt- und Danke-Seite ohne den Block „Kostenlose Erstberatung … anrufen / WhatsApp“ (Jamil #6038, Audit H7/D2):
-// dort steht der Kontakt schon im Inhalt bzw. die Anfrage ist bereits gesendet.
-// lang (30.11.2026): 'en' = englische Spalten (config/i18n/en.ts), ohne deutschen Kontaktkopf (EN-Seiten enden mit eigenem nächsten
-// Schritt); Rechtstexte verlinken die deutschen Fassungen mit Hinweis „The German version is legally binding.“ Deutsch unverändert.
+// Fußzeile (Can, 30.11.2026: „Footer wirkt etwas chaotisch, mehr Struktur“): klares Raster statt vieler Spalten.
+// Oben: Markenspalte (Logo, Leitsatz, direkte Kontaktwege) + drei kurze Link-Spalten. Unten: © links, Rechtliches rechts.
+// Hell und edel (Elfenbein → Champagner, Metallgold-Haarlinie oben), Links ohne Unterstreichung, Gold beim Überfahren.
+// ohneKontaktkopf: Kontakt- und Danke-Seite ohne den Block „Kostenlose Erstberatung …“ (dort steht der Kontakt schon im Inhalt).
+// ohneKontaktkopf blendet außerdem die Kontaktliste unter dem Logo aus (UI-Befund 8: auf /kontakt/, /en/contact/, /danke/, /en/thanks/
+// stehen die Kontaktwege schon zweimal im Inhalt); Logo und Leitsatz bleiben.
+// lang 'en': englische Spalten (config/i18n/en.ts); Rechtstexte verlinken die deutschen Fassungen.
 interface Props { thema?: 'besucherreise'; ohneKontaktkopf?: boolean; lang?: Sprache }
 const en = Astro.props.lang === 'en';
-const reise = Astro.props.thema === 'besucherreise' || !!Astro.props.ohneKontaktkopf || en;
-
+const ohneKopf = Astro.props.thema === 'besucherreise' || !!Astro.props.ohneKontaktkopf || en;
+const ohneKontaktwege = !!Astro.props.ohneKontaktkopf;
 const year = new Date().getFullYear();
+
+type L = { label: string; path: string; hreflang?: string };
+const spalten: { titel: string; links: L[] }[] = en
+  ? [
+      { titel: FOOTER_EN.leistungen, links: FOOTER_EN.links.leistungen },
+      { titel: FOOTER_EN.unternehmen, links: FOOTER_EN.links.unternehmen.map((l) => ({ ...l, hreflang: l.path === '/' ? 'de' : undefined })) },
+    ]
+  : [
+      { titel: 'Leistungen', links: [
+        { label: 'Website', path: '/leistungen/website/' },
+        { label: 'Individuelle Software', path: '/leistungen/software/' },
+        { label: 'Branchen', path: '/branchen/' },
+        { label: 'Preise', path: '/preise/' },
+        { label: 'Alle Leistungen', path: '/leistungen/' },
+      ] },
+      { titel: 'Unternehmen', links: [
+        { label: 'Über uns', path: '/ueber-uns/' },
+        { label: 'Warum webgold', path: '/warum-wir/' },
+        { label: 'Beispiele', path: '/beispiele/' },
+        { label: 'So kann es laufen', path: '/so-kann-es-laufen/' },
+        { label: 'Kontakt', path: '/kontakt/' },
+      ] },
+      { titel: 'Wissen', links: [
+        { label: 'Wissen im Überblick', path: '/wissen/' }, // /wissen/ war ohne eingehenden Link (Link-Graph 30.11.2026; laut nav.ts über den Footer erreichbar)
+        { label: 'Ratgeber', path: '/ratgeber/' },
+        { label: 'Häufige Fragen', path: '/fragen/' },
+        { label: 'Blog', path: '/blog/' },
+        { label: 'English', path: '/en/', hreflang: 'en' },
+      ] },
+    ];
+const recht: L[] = en
+  ? FOOTER_EN.links.recht.map((l) => ({ ...l, hreflang: 'de' }))
+  : [
+      { label: 'Impressum', path: '/impressum/' },
+      { label: 'Datenschutz', path: '/datenschutz/' },
+      { label: 'AGB', path: '/agb/' },
+    ];
+const wa = en ? whatsappLink('Hello webgold, I would like a free preview.') : whatsappLink();
 ---
 
-<footer class="footer section--dark">
-  {!reise && <div class="footer__kontaktkopf"><FooterKontakt /></div>}
-  <div class:list={['wrap footer__grid', { 'footer__grid--ohne-kopf': reise }]}>
-    <div>
-      <Logo variante={HERO_STIL === 'weiss' ? 'positiv' : 'aufgold'} />
-      <p class="footer__claim">{en ? FOOTER_EN.claim : company.slogan}</p>
+<footer class="fu">
+  {!ohneKopf && <div class="fu__kontaktkopf"><FooterKontakt /></div>}
+  <div class="wrap fu__raster">
+    <div class="fu__marke">
+      <a href={href(en ? '/en/' : '/')} class="fu__logo" aria-label={en ? 'webgold home page' : 'webgold Startseite'}><Logo variante="positiv" /></a>
+      <p class="fu__claim">{en ? FOOTER_EN.claim : company.slogan}</p>
+      {!ohneKontaktwege && (
+        <ul class="fu__kontakt">
+          <li><a href={`tel:${phoneTel()}`}><Icon name="phone" size={18} /><span>{company.phone}</span></a></li>
+          <li><a href={`mailto:${company.email}`}><Icon name="mail" size={18} /><span>{company.email}</span></a></li>
+          <li><a href={wa} target="_blank" rel="noopener"><Icon name="whatsapp" size={18} /><span>WhatsApp</span><span class="sr-only">{en ? ' (opens in a new tab)' : ' (öffnet in neuem Tab)'}</span></a></li>
+        </ul>
+      )}
     </div>
-    {en ? (
-      <>
-        <nav aria-label="Footer">
-          <h2 class="footer__h">{FOOTER_EN.leistungen}</h2>
-          <ul>{FOOTER_EN.links.leistungen.map((l) => <li><a href={href(l.path)}>{l.label}</a></li>)}</ul>
-        </nav>
-        <div>
-          <h2 class="footer__h">{FOOTER_EN.unternehmen}</h2>
-          <ul>{FOOTER_EN.links.unternehmen.map((l) => <li><a href={href(l.path)} hreflang={l.path === '/' ? 'de' : undefined}>{l.label}</a></li>)}</ul>
+    <nav class="fu__links" aria-label={en ? 'Footer' : 'Fußzeile'}>
+      {spalten.map((s) => (
+        <div class="fu__spalte">
+          <h2 class="fu__h">{s.titel}</h2>
+          <ul>{s.links.map((l) => <li><a href={href(l.path)} hreflang={l.hreflang}>{l.label}</a></li>)}</ul>
         </div>
-        <div>
-          <h2 class="footer__h">{FOOTER_EN.recht}</h2>
-          <ul>{FOOTER_EN.links.recht.map((l) => <li><a href={href(l.path)} hreflang="de">{l.label}</a></li>)}</ul>
-          <p class="footer__recht">{FOOTER_EN.rechtHinweis}</p>
-        </div>
-      </>
-    ) : (
-    <>
-    <nav aria-label="Footer">
-      <h2 class="footer__h">Leistungen</h2>
-      <ul>
-        {/* Neue Leistungen in vier Gruppen, Altbestand nicht mehr verlinkt (Jamil, Talk qh87y3sj #5274/#5276) */}
-        {GRUPPEN.map((g) => <li><a href={href(`/leistungen/#${g.id}`)}>{g.titel}</a></li>)}
-        <li><a href={href('/leistungen/')}>Alle Leistungen im Überblick</a></li>
-        <li><a href={href('/branchen/')}>Branchen</a></li>{/* 30.11.2026 Can: Branchenseiten */}
-        <li><a href={href('/preise/')}>Preise</a></li>
-      </ul>
+      ))}
     </nav>
-    <div>
-      <h2 class="footer__h">Unternehmen</h2>
-      <ul>
-        <li><a href={href('/ueber-uns/')}>Über uns</a></li>
-        <li><a href={href('/beispiele/')}>Beispiele</a></li>
-        {/* Animiertes Beispiel (Jamil, Talk qh87y3sj #5678/#5680, 13.11.2026): nur hier und im Teaser der Startseite verlinkt, nicht im Menü */}
-        <li><a href={href('/so-kann-es-laufen/')}>{BEISPIEL_LINK}</a></li>
-        <li><a href={href('/warum-wir/')}>Warum webgold</a></li>
-        <li><a href={href('/kontakt/')}>Kontakt</a></li>
-      </ul>
-    </div>
-    <div>
-      <h2 class="footer__h">Wissen</h2>
-      <ul>
-        <li><a href={href('/ratgeber/')}>Ratgeber</a></li>
-        <li><a href={href('/fragen/')}>Häufige Fragen</a></li>
-        <li><a href={href('/blog/')}>Blog</a></li>
-        <li><a href={href('/wissen/')}>Alles im Überblick</a></li>
-      </ul>
-    </div>
-    <div>
-      <h2 class="footer__h">Rechtliches</h2>
-      <ul>
-        <li><a href={href('/impressum/')}>Impressum</a></li>
-        <li><a href={href('/datenschutz/')}>Datenschutz</a></li>
-        <li><a href={href('/agb/')}>AGB</a></li>
-      </ul>
-    </div>
-    </>
-    )}
   </div>
-  <div class="wrap footer__bottom">
-    {en
-      ? <small>{FOOTER_EN.unten(year, company.name, company.legalName)}</small>
-      : <small>© {year} {company.name} ist ein Angebot der {company.legalName}. Alle Preise netto zzgl. gesetzl. USt.</small>}{/* Jamil #6055 Fr. 22 (vorher „– powered by …“); Impressum unverändert */}
+  <div class="wrap fu__unten">
+    <small class="fu__copy">
+      {en ? FOOTER_EN.unten(year, company.name, company.legalName) : `© ${year} ${company.name} ist ein Angebot der ${company.legalName}. Alle Preise netto zzgl. gesetzl. USt. Angebot nur für Unternehmer (§ 14 BGB), nicht für Verbraucher.`}
+    </small>
+    <ul class="fu__recht" aria-label={en ? 'Legal' : 'Rechtliches'}>
+      {recht.map((l) => <li><a href={href(l.path)} hreflang={l.hreflang}>{l.label}</a></li>)}
+    </ul>
+    {en && <small class="fu__hinweis">{FOOTER_EN.rechtHinweis}</small>}
   </div>
 </footer>
 
 <style>
-  :global(body:has(#kontakt-start)) .footer__kontaktkopf { display: none; }
-  /* Fußzeile dunkles Logo-Türkis #EFBF04 auf der ganzen Website (Jamil, Talk qh87y3sj #5072, 08.11.2026):
-   * Überschriften, Links und Text Weiß (6,36 : 1) bzw. #F1F5F9 (5,7 : 1, auch Kleintext), Hover unterstrichen,
-   * Linien Weiß 22 %, Fokusrahmen Weiß. Gilt auch für den Kontaktkopf (FooterKontakt) der übrigen Seiten. */
-  /* Seit Jamil #6442 (20.11.2026): Fußzeile in Gold mit Slate-Schrift (#0F172A auf #EFBF04 ≈ 8,5 : 1), Links unterstrichen */
-  .footer { padding-block: 0 calc(28px + env(safe-area-inset-bottom)); background: linear-gradient(160deg, #EFBF04 0%, #FFDE21 100%); color: #0F172A; }
-  .footer :global(:focus-visible) { outline: 3px solid #0F172A; outline-offset: 3px; }
-  .footer__grid { padding-top: clamp(32px, 5vw, 48px); border-top: 1px solid rgb(15 23 42 / 22%); }
-  .footer__grid--ohne-kopf { border-top: 0; padding-top: clamp(44px, 6vw, 64px); }
-  @media (max-width: 599px) {
-    .footer__grid { gap: 20px 16px; }
-    .footer ul { display: flex; flex-wrap: wrap; gap: 0 16px; }
-    .footer__h { margin-bottom: 4px; }
+  :global(body:has(#kontakt-start)) .fu__kontaktkopf { display: none; }
+  .fu {
+    position: relative; color: #111827;
+    background: linear-gradient(180deg, #FFFEFB 0%, #FBF6E6 100%);
+    padding-bottom: calc(24px + env(safe-area-inset-bottom));
   }
-  @media (max-width: 599px) { .footer li a { padding: 6px 0; font-size: var(--fs-body); } .footer__claim { margin-top: 10px; } .footer__bottom { margin-top: 28px; } }
-  /* Logo auf dunklem Grund: Negativ-Fassung von Entwurf C („way“ #A8EAE4 4,71 : 1, „build“ Weiß 6,36 : 1),
-   * keine weiße Kachel mehr (die war nur für das alte PNG nötig; Jamil, Talk qh87y3sj #5226/#5227) */
-  .footer__grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 28px 20px; }
-  .footer__grid > :first-child { grid-column: 1 / -1; }
-  /* Spalte „Branchen“ entfernt (Jamil, Talk qh87y3sj #5261); Logo oben über die ganze Breite.
-   * Spalte „Wissen“ (Ratgeber, Häufige Fragen, Blog, Übersicht; Jamil, Talk qh87y3sj #5264) an der Stelle der
-   * früheren Spalte „Branchen“: vier Link-Blöcke, schmal 2 × 2, ab 900 px vier Spalten nebeneinander. */
-  @media (min-width: 720px) { .footer__grid { gap: 36px; } }
-  @media (min-width: 900px) { .footer__grid { grid-template-columns: repeat(4, 1fr); } }
-  .footer__claim { color: #1E293B; margin-top: 16px; max-width: 32ch; }
-  .footer__recht { margin: 10px 0 0; font-size: var(--fs-small); color: inherit; } /* EN: Hinweis zu den deutschen Rechtstexten */
-  .footer__h { font-family: var(--font-body); font-size: var(--fs-small); letter-spacing: 0.12em; text-transform: uppercase; color: #1E293B; margin-bottom: 12px; }
-  .footer ul { list-style: none; margin: 0; padding: 0; }
-  .footer li a { display: inline-block; padding: 6px 0; color: #0F172A; text-decoration: underline; text-decoration-color: rgb(15 23 42 / 35%); text-underline-offset: 4px; }
-  .footer li a:hover { color: #0F172A; text-decoration-color: #0F172A; }
-  .footer__bottom { margin-top: 48px; padding-top: 20px; border-top: 1px solid rgb(15 23 42 / 22%); color: #1E293B; }
-  /* Variante „weiss“ (Jamil #6509): Fußzeile hell im Goldstich-Ton, feine Linie oben, Schrift/Links Anthrazit, Gold beim Überfahren */
-  :global(html[data-hero-stil='weiss']) .footer { background: #FFFFFF; color: #111827; border-top: 1px solid #F1ECE0; } /* weiß, weil die Abschluss-Box davor Goldstich hat (#6515) */
-  :global(html[data-hero-stil='weiss']) .footer :global(:focus-visible) { outline-color: #EFBF04; }
-  :global(html[data-hero-stil='weiss']) .footer__claim, :global(html[data-hero-stil='weiss']) .footer__h, :global(html[data-hero-stil='weiss']) .footer__bottom { color: #4B5563; }
-  :global(html[data-hero-stil='weiss']) .footer li a { color: #111827; text-decoration-color: rgb(17 24 39 / 25%); }
-  :global(html[data-hero-stil='weiss']) .footer li a:hover { color: #111827; text-decoration-color: #EFBF04; }
-  :global(html[data-hero-stil='weiss']) .footer__grid, :global(html[data-hero-stil='weiss']) .footer__bottom { border-color: #F1ECE0; }
+  /* Metallgold-Haarlinie oben */
+  .fu::before {
+    content: ''; position: absolute; inset: 0 0 auto; height: 1px;
+    background: linear-gradient(90deg, transparent, #B8901C 20%, #EFBF04 40%, #FFE9A0 50%, #D4AF37 60%, #9E7A12 80%, transparent);
+  }
+  .fu :global(:focus-visible) { outline: 3px solid #D4AF37; outline-offset: 3px; border-radius: 4px; }
+
+  .fu__raster { display: grid; gap: 36px; padding-top: clamp(44px, 6vw, 72px); }
+  @media (min-width: 900px) { .fu__raster { grid-template-columns: minmax(260px, 1.2fr) 2fr; gap: 48px; } }
+
+  .fu__logo { display: inline-block; }
+  .fu__claim { margin: 14px 0 0; max-width: 34ch; color: #475569; font-size: var(--fs-small); line-height: 1.6; }
+  .fu__kontakt { list-style: none; margin: 20px 0 0; padding: 0; display: grid; gap: 4px; }
+  /* Tippflächen mind. 44 px (UI-Befund 7, Token --tipp aus kacheln.css) */
+  .fu__kontakt a { display: inline-flex; align-items: center; gap: 10px; padding: 0; min-height: var(--tipp, 44px); color: #111827; text-decoration: none; font-weight: 600; }
+  .fu__kontakt a :global(svg) { color: #8A6A00; flex: none; }
+  .fu__kontakt a:hover span:first-of-type { text-decoration: underline; text-decoration-color: #D4AF37; text-underline-offset: 4px; }
+
+  .fu__links { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 20px; }
+  @media (min-width: 600px) { .fu__links { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  .fu__h {
+    margin: 0 0 12px; font-family: var(--font-body); font-size: var(--fs-small); font-weight: 800; letter-spacing: 0; color: #111827;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .fu__h::before { content: ''; width: 14px; height: 2px; border-radius: 2px; background: linear-gradient(90deg, #B8901C, #EFBF04); }
+  .fu__spalte ul, .fu__recht { list-style: none; margin: 0; padding: 0; }
+  .fu__spalte li a { display: inline-flex; align-items: center; min-height: var(--tipp, 44px); color: #374151; text-decoration: none; font-size: var(--fs-small); }
+  .fu__spalte li a:hover, .fu__recht a:hover { color: #111827; text-decoration: underline; text-decoration-color: #D4AF37; text-underline-offset: 4px; }
+
+  .fu__unten {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 24px;
+    margin-top: clamp(36px, 5vw, 56px); padding-top: 18px; border-top: 1px solid #EDE3C4; color: #6B7280;
+  }
+  .fu__copy { font-size: var(--fs-small); }
+  .fu__recht { display: flex; gap: 4px 20px; flex-wrap: wrap; }
+  .fu__recht a { display: inline-flex; align-items: center; min-height: var(--tipp, 44px); color: #475569; text-decoration: none; font-size: var(--fs-small); }
+  .fu__hinweis { flex-basis: 100%; font-size: var(--fs-small); }
+  @media (max-width: 599px) {
+    .fu__unten { flex-direction: column-reverse; align-items: flex-start; }
+  }
 </style>

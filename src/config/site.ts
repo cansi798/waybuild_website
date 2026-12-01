@@ -1,5 +1,6 @@
 // Zentrale Inhalte der Website. Alles mit "TODO" sind Platzhalter, bis die echten Firmendaten vorliegen.
 import { ABO_PAKETE, KOMPLETTPAKET, EINMALIG_DAZU, LAUFZEIT_MONATE, VERLAENGERUNG_MONATE, KUENDIGUNGSFRIST_MONATE, LAUFZEIT_SATZ, MWST_SATZ, SEITEN_MAX, WARUM_24, paketById, einmalSumme, komplettZeile, kombiPreise, kombiZeile, type AboPaket } from './pakete-abo';
+import { START_ABLAUF_KURZ } from './start-ablauf'; // FAQ „Wie läuft die Zusammenarbeit ab?“ (SEO/AEO 30.11.2026); start-ablauf.ts importiert nichts → kein Kreis
 
 /**
  * Gelbe "Fehlt: …"-Hinweise auf der Website anzeigen (nur Vorschau).
@@ -26,6 +27,9 @@ export const company = {
   registerCourt: 'Amtsgericht Kiel', // Handelsregister-Auszug vom 15.11.2026 (Can, Talk qh87y3sj #5978)
   registerNumber: 'HRB 29883 KI', // Handelsregister-Auszug vom 15.11.2026 (Can, Talk qh87y3sj #5978)
   vatId: '', // keine USt-IdNr. vorhanden → Zeile im Impressum ausgeblendet (Can #5980); sobald vorhanden hier eintragen
+  /** Wirtschafts-Identifikationsnummer (§ 139c AO, „DE…-00001“), Pflichtangabe im Impressum nach § 5 Abs. 1 Nr. 6 DDG, sobald zugeteilt.
+   *  Abmahn-Check 30.11.2026: noch keine bekannt → leer lassen, nichts erfinden. */
+  wirtschaftsId: '',
   /** Server-Hoster für die Datenschutzerklärung, z. B. 'IONOS SE, Elgendorfer Str. 57, 56410 Montabaur' */
   hoster: 'ALL-INKL.COM – Neue Medien Münnich, Inhaber René Münnich, Hauptstraße 68, 02742 Friedersdorf', // Webspace ALL-INKL (Can #5980)
   /** Links zu Google-Unternehmensprofil, LinkedIn, Instagram … – stärkt die Marke bei Google (JSON-LD sameAs). */
@@ -53,8 +57,12 @@ export const phoneTel = () => '+49' + company.phone.replace(/\s/g, '').replace(/
 export const WA_VORLAGE = ['Hallo webgold, ich hätte gern eine kostenlose Vorschau.', 'Firma und Branche: ', 'Website (oder „noch keine“): ', 'Ort: '].join(String.fromCharCode(10));
 export const whatsappLink = (text = WA_VORLAGE) =>
   `https://wa.me/${phoneTel().replace('+', '')}?text=${encodeURIComponent(text)}`;
-/** Erreichbarkeit (Footer-Kopf, Kontakt, Menü, llms.txt). 9 bis 17 Uhr: Jamil, Talk qh87y3sj #5322 (Q4). */
-export const HOURS = 'Montag bis Freitag, 9 bis 17 Uhr';
+/** Erreichbarkeit (Footer-Kopf, Kontakt, Menü, llms.txt). Can, 30.11.2026: keine Uhrzeiten, sondern „24 Stunden erreichbar“ als Vorteil –
+ *  aber ehrlich: Nachrichten kommen jederzeit an, beantwortet wird in der Regel am nächsten Werktag (kein Sofort-Versprechen, UWG).
+ *  Vorher: 'Montag bis Freitag, 9 bis 17 Uhr' (Jamil #5322). Bearbeitungszeiten regelt AGB § 7 (werktags, ohne Uhrzeit). */
+export const ERREICHBAR = 'Nachrichten rund um die Uhr'; // nicht „erreichbar“ neben der Telefonnummer (Abmahnprüfung B, Can 30.11.2026)
+export const ANTWORT_ZEIT = 'Antwort in der Regel am nächsten Werktag';
+export const HOURS = `${ERREICHBAR} – ${ANTWORT_ZEIT}`;
 
 /** Referenzprojekte – leer lassen, bis echte Kundenprojekte (mit Freigabe) vorliegen. */
 // Beispiel: { name: 'Tischlerei Muster', branche: 'Handwerk', url: 'https://…', text: 'Neue Website, 3× mehr Anfragen', bild: 'referenzen/projekt-1' }
@@ -129,7 +137,7 @@ export const IN_ALLEN = [
   'Suchmaschinen-Optimierung beim Erstellen',
   'Aufbereitung für KI-Assistenten',
   'Technische Einbindung von Impressum und Datenschutzerklärung (keine Rechtsberatung)', // RDG-Check 30.11.2026
-  'Hosting in Deutschland, DSGVO-orientiert',
+  'Hosting in Deutschland, datenschutzfreundlich eingerichtet', // Abmahn-Check Teil B 30.11.2026 (vorher „DSGVO-orientiert“: unbestimmte Rechtskonformitäts-Aussage)
   'SSL, Domain, Updates und Backups',
   'Änderungen per Nachricht, im fairen Rahmen',
   `${LAUFZEIT_MONATE} Monate Mindestlaufzeit`,
@@ -152,7 +160,8 @@ export const formatEuro = (n: number) =>
 export const preisKurz = () => `ab ${formatEuro(preisAb())} / Monat`;
 export const preiseAlle = () => PAKETE.map((p) => `${p.name}: ${formatEuro(p.preis)} / Monat`).join(' · ') + ' (netto, zzgl. MwSt.)';
 /** Hinweis unter den Paketpreisen. */
-export const PREIS_HINWEIS = 'Alle Preise netto zzgl. gesetzlicher MwSt.; das Angebot richtet sich an Unternehmen und Selbstständige.';
+// Abmahn-Check 30.11.2026: B2B-Abgrenzung ausdrücklich (§ 14 BGB, keine Verbraucher)
+export const PREIS_HINWEIS = 'Alle Preise netto zzgl. gesetzlicher MwSt. Das Angebot richtet sich ausschließlich an Unternehmer im Sinne von § 14 BGB (Unternehmen und Selbstständige), nicht an Verbraucher.';
 
 /** Das Angebot in einem Satz. */
 export const OFFER = 'Website, Hosting, Domain, SSL, Wartung, Backups und Betreuung sind im festen Monatspreis enthalten.';
@@ -189,7 +198,9 @@ export const BERATUNG_THEMEN = ['Zielgruppen', 'Positionierung', 'Customer Journ
 export const faqs = [
   {
     q: 'Was kostet eine Website bei webgold?', // „drei Pakete“: Jamil #6011, Audit #5953 P1 (vorher „zwei feste Monatspakete“)
-    a: `Es gibt drei Pakete mit festem Monatspreis (seit Jamil #6400): ${PAKETE.map((p) => `${p.name} für ${formatEuro(p.preis)} netto im Monat (${formatEuro(brutto(p.preis))} inkl. MwSt.)`).join(', ')} und ${KOMPLETTPAKET.name} ab ${formatEuro(KOMPLETTPAKET.preis)} netto im Monat, kombinierbar oder einzeln. Keine Einrichtungsgebühr, die erste Vorschau ist kostenlos und unverbindlich. Wer möchte, bucht einmalig dazu: ${einmaligZeile()}. Alle Preise netto zzgl. gesetzlicher MwSt.`,
+    // Abmahn-Check Teil B 30.11.2026: interne Notiz „(seit Jamil #6400)“ war sichtbar; „Keine Einrichtungsgebühr“ galt pauschal, obwohl
+    // die Software eine Einrichtung hat; Laufzeit fehlte; Brutto als „19 % deutsche USt.“ (Kunden auch in AT/CH)
+    a: `Es gibt drei Pakete mit festem Monatspreis: ${PAKETE.map((p) => `${p.name} für ${formatEuro(p.preis)} netto im Monat (${formatEuro(brutto(p.preis))} inkl. 19 % deutscher USt.)`).join(', ')} und ${KOMPLETTPAKET.name} ab ${formatEuro(KOMPLETTPAKET.preis)} netto im Monat zzgl. einmaliger Einrichtung ab ${formatEuro(KOMPLETTPAKET.einrichtung)} netto, kombinierbar oder einzeln. Die Website-Pakete haben keine Einrichtungsgebühr. Mindestlaufzeit ${LAUFZEIT_MONATE} Monate, danach Verlängerung um je ${VERLAENGERUNG_MONATE} Monate, wenn nicht ${KUENDIGUNGSFRIST_MONATE} Monate vor Ablauf gekündigt wird. Die erste Vorschau ist kostenlos und unverbindlich. Wer möchte, bucht einmalig dazu: ${einmaligZeile()}. Alle Preise netto zzgl. gesetzlicher MwSt.`,
   },
   {
     q: 'Was ist der Unterschied zwischen den Paketen?',
@@ -213,11 +224,11 @@ export const faqs = [
   },
   {
     q: 'Gibt es Einrichtungskosten?',
-    a: `Für die Website-Pakete nicht. Bei der ${KOMPLETTPAKET.name} fällt einmalig eine Einrichtung ab ${formatEuro(KOMPLETTPAKET.einrichtung)} netto an; den genauen Betrag nennen wir Ihnen vorher im Angebot.`, // Can 30.11.2026
+    a: `Für die Website-Pakete nicht. Beim Paket „${KOMPLETTPAKET.name}“ fällt einmalig eine Einrichtung ab ${formatEuro(KOMPLETTPAKET.einrichtung)} netto an; den genauen Betrag nennen wir Ihnen vorher im Angebot.`, // Can 30.11.2026
   },
   {
     q: 'Was kann ich einmalig dazubuchen?',
-    a: `${EINMALIG_DAZU.liste.map((e) => `${e.name} für ${formatEuro(e.preis)}`).join(', ')}, oder alle vier zusammen als Gesamtpaket für ${formatEuro(EINMALIG_DAZU.gesamt.preis)} statt ${formatEuro(einmalSumme())}. Das sind einmalige Festpreise netto zzgl. MwSt., ohne monatliche Kosten.`,
+    a: `${EINMALIG_DAZU.liste.map((e) => `${e.name} für ${formatEuro(e.preis)}`).join(', ')}, oder alle vier zusammen als Gesamtpaket für ${formatEuro(EINMALIG_DAZU.gesamt.preis)} statt einzeln zusammen ${formatEuro(einmalSumme())}. Das sind einmalige Festpreise netto zzgl. MwSt., ohne monatliche Kosten.`,
   },
   {
     q: 'Wie viele Seiten bekommt meine Website?', // Jamil #6055 Fr. 30: 15-Seiten-Grenze
@@ -240,8 +251,8 @@ export const faqs = [
     a: 'Ja. Wir übernehmen die Verwaltung Ihrer bestehenden Domain, in der Regel ohne Ausfall.', // „in der Regel“ (Jamil #6038, Audit W4)
   },
   {
-    q: 'Bietet webgold auch Software, Cloud und IT an?',
-    a: 'Unser Angebot startet mit dem Website-Abo. Daraus entwickeln wir Schritt für Schritt eine digitale Unternehmensplattform. Individuelle Software, Nextcloud und IT-Betreuung setzen wir schon heute auf Anfrage als eigenes Projekt um.',
+    q: 'Bietet webgold auch Software und IT an?',
+    a: 'Ja. Neben dem Website-Abo entwickeln wir individuelle Software als Web-App zum festen Monatspreis, einzeln oder kombiniert mit der Website (Preise siehe Preisseite). IT-Betreuung setzen wir auf Anfrage als eigenes Projekt um.',
   },
   // Fehlende Einwände (Jamil #6038, Audit F3): nur mit Aussagen, die schon in pakete-abo.ts bzw. den FAQ oben stehen
   {
@@ -281,11 +292,30 @@ export const faqs = [
   },
   {
     q: 'Was passiert bei Problemen oder Ausfällen?', // Jamil #5933
-    a: `Sie melden sich bei Ihrem festen Ansprechpartner, mit Vertretung bei Urlaub oder Krankheit, ${HOURS}. Sie landen weder in einem Callcenter noch in einem Ticketsystem. Wartung, Sicherheitsupdates und Backups sind im Monatspreis enthalten.`, // Jamil #6055 Fr. 29 (Vertretung)
+    a: `Sie melden sich bei Ihrem festen Ansprechpartner, mit Vertretung bei Urlaub oder Krankheit – rund um die Uhr per Formular, WhatsApp oder E-Mail; bearbeitet wird werktags, in der Regel ab dem nächsten Werktag. Sie landen weder in einem Callcenter noch in einem Ticketsystem. Wartung, Sicherheitsupdates und Backups sind im Monatspreis enthalten.`, // Jamil #6055 Fr. 29 (Vertretung)
   },
   {
     q: 'Ich habe wenig Zeit. Schaffe ich das neben dem Tagesgeschäft?', // Jamil #5933
     a: 'Ja, der Aufwand für Sie bleibt überschaubar. Das Erstgespräch dauert rund 20 Minuten. Auf Wunsch erarbeiten wir die Inhalte gemeinsam mit Ihnen, und Änderungen schicken Sie einfach per Nachricht.', // Jamil #6055 Fr. 15 (20 Minuten)
+  },
+  // SEO/AEO 30.11.2026 (Recherche/Inhalt): Kernfragen, die bisher keine eigene direkte Antwort hatten. Nur belegte Aussagen:
+  // Zielgruppe (J_HERO.hinweis, BRANCHEN_SEITE.fehltText, PREIS_HINWEIS), Domain/Inhalte/Code (AGB § 10, seit 30.11.2026),
+  // Abo vs. Kauf (OFFER, IN_ALLEN, Ratgeber „Website mieten oder kaufen?“), Ablauf (START_ABLAUF_KURZ, 14 Tage aus den FAQ oben).
+  {
+    q: 'Für wen ist das Angebot von webgold?',
+    a: 'Für kleine Unternehmen, Selbstständige und den Mittelstand aus allen Branchen in Deutschland, Österreich und der Schweiz. Das Angebot richtet sich ausschließlich an Unternehmer im Sinne von § 14 BGB, nicht an Verbraucher.',
+  },
+  {
+    q: 'Gehört mir die Domain?',
+    a: 'Ja. Die Domain wird auf Ihren Namen registriert oder bleibt auf Ihren Namen registriert. Bei Vertragsende geben wir sie frei und stellen Ihnen die Daten für den Umzug bereit, zum Beispiel den Auth-Code. Ihre Inhalte (Texte, Bilder, Logo, Daten und E-Mails) gehören ebenfalls Ihnen. Die Rechte am Programmcode und an unseren Vorlagen bleiben bei uns; eine Übernahme des Codes kann gegen gesonderte Vergütung vereinbart werden (AGB § 10).',
+  },
+  {
+    q: 'Was ist der Unterschied zwischen Website-Abo und Website-Kauf?',
+    a: `Beim Kauf bezahlen Sie die Erstellung einmal und kümmern sich danach selbst um Hosting, Updates und Änderungen oder bezahlen sie jeweils extra. Im Website-Abo zahlen Sie einen festen Monatspreis: ${OFFER} Bei webgold gibt es für die Website-Pakete keine Einrichtungskosten, die Mindestlaufzeit beträgt ${LAUFZEIT_MONATE} Monate. Mehr dazu im Ratgeber „Website mieten oder kaufen?“.`,
+  },
+  {
+    q: 'Wie läuft die Zusammenarbeit ab?',
+    a: `In fünf Schritten: ${START_ABLAUF_KURZ.schritte.map((s, i) => `${i + 1}. ${s.titel} (${s.zeit.replace(/^Dauer: /, '').replace(/^./, (c) => c.toLowerCase())})`).join(', ')}. Ihre Website ist in der Regel innerhalb von 14 Tagen online, nachdem Ihre Inhalte vorliegen.`,
   },
 ];
 

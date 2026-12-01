@@ -1,17 +1,26 @@
 ---
 // Gemeinsame Felder des Schnellstart-Formulars (E-Mail, Rückweg, Telefon, Honeypot, Datenschutz). Genutzt vom großen Formular (J6Start)
 // und vom Hero-Formular (J6Hero, Jamil #6927); die Absende-Logik liegt einmal im Skript von J6Start.
+// 30.11.2026: einheitliches Formular-Design (.fo, src/styles/formular.css). `id` = Präfix für eindeutige Feld-IDs (Label for=…),
+// weil die Felder zweimal auf der Startseite stehen.
 import { J_START as T } from '../../config/start-6176';
-import { href } from '../../lib/paths';
+import FormDatenschutz from '../formular/FormDatenschutz.astro';
+interface Props { id: string }
+const { id } = Astro.props;
 const S = T.schnell;
-const ds = href('/datenschutz/');
 ---
-<label class="js7-feld"><span>{S.email}* <small>{S.emailZusatz}</small></span><input name="email" type="email" inputmode="email" autocomplete="email" required /></label>
-        <fieldset class="js7-chips" data-rueckweg>
-          <legend>{S.rueckweg.legende}</legend>
-          {S.rueckweg.optionen.map((o, n) => <label class="js7-chip"><input type="radio" name="informiert_per" value={o} checked={n === 0} /><span>{o}</span></label>)}
-        </fieldset>
-        <label class="js7-feld"><span>{S.telefon}<em data-tel-pflicht hidden>*</em> <small data-tel-opt>{S.optional}</small></span><input name="telefon" type="tel" inputmode="tel" autocomplete="tel" data-art="telefon" data-fehler={S.telefonFehler} data-pruefen={S.telefonPruefen} /></label>
-        <input type="text" name="website" class="js7-hp" tabindex="-1" autocomplete="off" aria-hidden="true" />
-        <input type="hidden" name="paket" value="" />
-        <label class="js7-check"><input type="checkbox" name="datenschutz" required /><span>Ich habe die <a href={ds}>Datenschutzerklärung</a> gelesen und bin mit der Verarbeitung meiner Angaben zur Bearbeitung der Anfrage einverstanden.*</span></label>
+<div class="fo-feld">
+  <label for={`${id}-email`}>{S.email}<span class="fo-pflicht" aria-hidden="true">*</span> <span class="fo-zusatz">{S.emailZusatz}</span></label>
+  <input id={`${id}-email`} name="email" type="email" inputmode="email" autocomplete="email" required />
+</div>
+<fieldset class="fo-chips" data-rueckweg>
+  <legend>{S.rueckweg.legende}</legend>
+  {S.rueckweg.optionen.map((o, n) => <label class="fo-chip"><input type="radio" name="informiert_per" value={o} checked={n === 0} /><span>{o}</span></label>)}
+</fieldset>
+<div class="fo-feld">
+  <label for={`${id}-telefon`}>{S.telefon}<span class="fo-pflicht" aria-hidden="true" data-tel-pflicht hidden>*</span> <span class="fo-zusatz" data-tel-opt>{S.optional}</span></label>
+  <input id={`${id}-telefon`} name="telefon" type="tel" inputmode="tel" autocomplete="tel" data-art="telefon" data-fehler={S.telefonFehler} data-pruefen={S.telefonPruefen} />
+</div>
+<input type="text" name="website" class="fo-hp" tabindex="-1" autocomplete="off" aria-hidden="true" />
+<input type="hidden" name="paket" value="" />
+<FormDatenschutz />

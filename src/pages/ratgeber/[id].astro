@@ -4,7 +4,8 @@ import { OG_BILD } from '../../config/site'; // Vorschaubild (Jamil #6437)
 // Website-Artikel (ohne `leistung`) zeigen darunter den PreisBlock (Pakete aus pakete-abo.ts).
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { getCollection, render, type CollectionEntry } from 'astro:content';
-import { company, WAAS, PAKETE, formatEuro } from '../../config/site';
+import { WAAS, PAKETE, formatEuro } from '../../config/site';
+import { ARTIKEL_AUTOR, artikelAutor, artikelHerausgeber } from '../../lib/schema';
 import { SEITEN_MAX } from '../../config/pakete-abo';
 import PreisBlock from '../../components/PreisBlock.astro';
 import { leistungBySlug, leistungAb } from '../../config/leistungen';
@@ -27,7 +28,9 @@ const { Content } = await render(entry);
 const leistung = entry.data.leistung ? leistungBySlug(entry.data.leistung) : undefined;
 const leistungPreis = leistung ? leistungAb(leistung) : '';
 const more = all.filter((a) => a.id !== entry.id);
-const datum = entry.data.datum.toLocaleDateString('de-DE', { day: 'numeric', month: 'long', year: 'numeric' });
+// „Stand“ = letzte Überarbeitung (Frontmatter `aktualisiert`), sonst Veröffentlichung (`datum`); keine erfundenen Daten (SEO 30.11.2026)
+const stand = entry.data.aktualisiert ?? entry.data.datum;
+const standText = stand.toLocaleDateString('de-DE', { day: 'numeric', month: 'long', year: 'numeric' });
 
 const schema = [
   {
@@ -36,12 +39,13 @@ const schema = [
     headline: entry.data.title,
     description: entry.data.description,
     datePublished: entry.data.datum.toISOString(),
-    dateModified: entry.data.datum.toISOString(),
+    dateModified: stand.toISOString(),
     inLanguage: 'de-DE',
     mainEntityOfPage: absolute(`/ratgeber/${entry.id}/`, Astro.site),
     image: absolute(OG_BILD, Astro.site),
-    author: { '@type': 'Organization', name: company.legalName, url: absolute('/', Astro.site) },
-    publisher: { '@id': `${absolute('/', Astro.site)}#organization` },
+    // Autor „Team webgold“ (Can, 30.11.2026), Herausgeber die Organisation webgold
+    author: artikelAutor(Astro.site),
+    publisher: artikelHerausgeber(Astro.site),
   },
 ];
 ---
@@ -50,16 +54,18 @@ const schema = [
   title={entry.data.title}
   description={entry.data.description}
   schema={schema}
+  artikel={{ veroeffentlicht: entry.data.datum, geaendert: stand, autor: ARTIKEL_AUTOR }}
   breadcrumb={[{ name: 'Ratgeber', path: '/ratgeber/' }, { name: entry.data.title, path: `/ratgeber/${entry.id}/` }]}
 >
   <article class="section art">
     <div class="wrap art__wrap">
       <header>
-        <span class="eyebrow">Ratgeber · <time datetime={entry.data.datum.toISOString()}>{datum}</time></span>
+        <span class="eyebrow">Ratgeber</span>
         <h1>{entry.data.title}</h1>
+        <p class="art__autor">Von {ARTIKEL_AUTOR} · Stand <time datetime={stand.toISOString()}>{standText}</time></p>
       </header>
 
-      <aside class="tldr" aria-label="Kurzfassung">
+      <aside class="karte tldr" aria-label="Kurzfassung">
         <p class="tldr__h">Das Wichtigste in Kürze</p>
         <ul>{entry.data.kurz.map((k) => <li>{k}</li>)}</ul>
       </aside>
@@ -69,26 +75,26 @@ const schema = [
       </div>
 
       {leistung ? (
-        <aside class="art__cta" aria-labelledby="art-cta-h">
+        <aside class="karte art__cta" aria-labelledby="art-cta-h">
           <div>
             <p class="art__cta-label">Passend zum Thema</p>
-            <h2 id="art-cta-h">{leistung.title}</h2>
+            <h2 id="art-cta-h" class="karte__titel">{leistung.title}</h2>
             <p>{leistungPreis ? `${leistungPreis} · netto · ` : ''}{leistung.teaser}</p>
           </div>
-          <div class="art__cta-btns">
+          <div class="knopfpaar">
             <a class="btn btn--primary" href={href(ERSTBERATUNG_PFAD)}>Kostenlose Erstberatung</a>
             {/* Alte Leistungsseiten sind seit 09.11.2026 unverlinkt (noindex); stattdessen die neue Übersicht (Jamil #5274/#5276) */}
             <a class="btn btn--ghost" href={href('/leistungen/')}>Alle Leistungen</a>
           </div>
         </aside>
       ) : (
-        <aside class="art__cta" aria-labelledby="art-cta-h">
+        <aside class="karte art__cta" aria-labelledby="art-cta-h">
           <div>
             <p class="art__cta-label">Passend zum Thema</p>
-            <h2 id="art-cta-h">{WAAS.name}</h2>
+            <h2 id="art-cta-h" class="karte__titel">{WAAS.name}</h2>
             <p>{PAKETE.map((p) => `${p.name} ${formatEuro(p.preis)}`).join(' · ')} im Monat netto · Keine Einrichtungskosten · Bis zu {SEITEN_MAX} Seiten</p>
           </div>
-          <div class="art__cta-btns">
+          <div class="knopfpaar">
             <a class="btn btn--primary" href={href(ERSTBERATUNG_PFAD)}>Kostenlose Erstberatung</a>
             <a class="btn btn--ghost" href={href('/preise/')}>Preis & Details</a>
           </div>
@@ -111,8 +117,10 @@ const schema = [
 <style>
   .art__wrap { max-width: 760px; }
   .art h1 { font-size: clamp(2rem, 5vw, 3rem); }
-  .tldr { margin: 24px 0 36px; padding: 22px 24px; border-radius: 16px; background: var(--white); border: 1px solid var(--line); border-left: 4px solid var(--accent); }
-  .tldr__h { font-weight: 700; margin: 0 0 8px; }
+  .art__autor { margin: 0; color: #475569; font-size: var(--fs-small); }
+  /* Kurzfassung und Themen-Box = Karte aus kacheln.css (Radius, Rand, Schatten, Innenabstand), Knöpfe = Knopfpaar */
+  .tldr { margin: 24px 0 36px; gap: 8px; }
+  .tldr__h { font-weight: 700; margin: 0; }
   .tldr ul { margin: 0; padding-left: 1.2em; display: grid; gap: 6px; }
   .art__body :global(h2) { margin-top: 1.8em; }
   /* Tabellen stecken in .tabelle (src/lib/markdown-tabellen.mjs): scrollbar am Handy, per Tab erreichbar, sichtbarer Fokus */
@@ -123,13 +131,11 @@ const schema = [
   .art__body :global(thead th) { background: var(--paper-2); font-size: 0.85rem; }
   .art__body :global(li) { margin-bottom: 0.4em; }
   @media (max-width: 560px) { .art__body :global(table) { min-width: 520px; } }
-  .art__cta { margin: 48px 0 32px; padding: clamp(22px, 4vw, 32px); border-radius: 22px; background: #FFFEFB; color: #111827; border: 1px solid #ECE7DA; box-shadow: 0 18px 40px -32px rgb(17 24 39 / 30%); display: grid; gap: 20px; } /* hell wie die Abschluss-Box der Startseite (Jamil #6521) */
-  .art__cta h2 { font-size: 1.5rem; margin: 4px 0 6px; }
-  .art__cta p { margin: 0; color: #4B5563; font-size: 0.92rem; }
-  .art__cta-label { color: #111827 !important; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; font-size: 0.78rem !important; }
-  .art__cta-btns { display: flex; flex-wrap: wrap; gap: 12px; }
+  .art__cta { margin: 48px 0 32px; gap: 20px; }
+  .art__cta h2 { margin: 4px 0 6px; }
+  .art__cta p { margin: 0; color: #4B5563; font-size: var(--fs-small); }
+  .art__cta-label { color: #111827 !important; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; }
   .art__cta .btn--ghost { color: #111827; } .art__cta .btn--ghost:hover { background: #FBF3D5; }
-  @media (max-width: 480px) { .art__cta-btns .btn { flex: 1 1 100%; } }
   .art__more p { font-weight: 700; margin-bottom: 8px; }
   .art__more ul { margin: 0; padding-left: 1.2em; }
 </style>

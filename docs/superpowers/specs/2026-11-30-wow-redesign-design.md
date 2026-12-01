@@ -74,3 +74,26 @@ Gestaltung „veredelt“:
 - Bühnen (Hero, Seitenkopf, Abschluss) = Champagner-Verlauf mit goldenem Licht oben rechts, feinem Linienraster in Gold (sehr zart).
 - Knöpfe: Markengold mit Metall-Lichtkante; Schrift darauf Anthrazit.
 - Motion: „Veredelung“ – Dinge werden beim Erscheinen mit einer Goldkante/einem Glanz „vergoldet“ (Glanz wischt einmal darüber).
+
+## Vertrauen: Nachtblau (Can, 30.11.2026: „Übergänge vom Hero mehr WOW, noch etwas andere passende Farbelemente – Vertrauen, Professionalität, Qualität“)
+Zweite Markenfarbe neben Gold. Bedeutung: **Gold = Website, Qualität, Veredelung · Nachtblau = Software, Verlässlichkeit, Professionalität.**
+Sparsam, keine dunklen Flächen. Tokens in `src/styles/marke-farben.css` (global über BaseLayout):
+- Nachtblau `#1B2B4B` (`--nachtblau`) – Text, Icons, Linien · Nachtblau weich `#3A4D73` (`--nachtblau-weich`) – Nebenakzente
+- Rauchblau `#EEF2F8` / `#E3EAF4` (`--rauchblau`, `--rauchblau-tief`) – Flächen · Blau-Haarlinie `rgb(27 43 75 / 14%)` (`--blau-linie`)
+- Akzentlinie Software `--akzent-blau-gold` (Nachtblau → Gold)
+
+Einsatz: Kennzeilen bleiben Gold `#8A6A00`, H2 Anthrazit, Marker Metallgold. Icons in Plaketten Nachtblau (Plakette Champagner mit
+Goldrand), Zahlen/Schrittnummern und Häkchen in „Enthalten“-Listen Nachtblau mit kleinem Goldakzent, Vertrauens-Signale Nachtblau.
+Software/Web-App-Bereiche (Web-App-Karte, „+ Web-App“-Baustein, /leistungen/software/, Software-Paketkarten DE/EN): Rauchblau-Verlauf
+statt Champagner, Akzentlinie Nachtblau → Gold. Kontrast Nachtblau auf Elfenbein/Rauchblau ≈ 12–13 : 1.
+
+Übergänge – eine Formensprache überall:
+- **Goldene Schwelle** (Hero → erster Abschnitt, Startseite DE + /en/, `J6Schwelle.astro` + `styles/schwelle.css`): Der Hero endet mit
+  einer geschwungenen Elfenbein-Kante, darauf zeichnet sich beim Scrollen eine Metallgold-Haarlinie mit Nachtblau-Begleitlinie aus der
+  Mitte (stroke-dashoffset), in der Mitte ein Siegel (Gold-Rosette, Nachtblau-Kern) mit einmaligem Glanz; darunter die Vertrauensleiste
+  (Hosting in Deutschland · Datenschutz von Anfang an mitgedacht · Fester Ansprechpartner · Rund um die Uhr erreichbar / Antwort in der
+  Regel am nächsten Werktag). Die Bühne hebt sich beim Herausscrollen leicht, die Glaskarten gleiten versetzt Richtung Schwelle und
+  dematerialisieren (hero-buehne.css). Scroll-getrieben, sonst einmal per IntersectionObserver; reduzierte Bewegung/ohne JS = Endzustand.
+- **Alle weiteren Grenzen** (Startseite Block „C“, Unterseiten seite-rhythmus.css, EN en.css, Seitenkopf-Unterkante, Abschluss, „Nächster
+  Schritt“): dieselbe geschwungene Linie + Siegel, ruhiger (`--grenze-bild`), öffnet sich beim Hereinscrollen aus der Mitte.
+- Benachrichtigungskarten der Bühne als helles, goldgetöntes Glas (backdrop-filter, Rückfall deckend Elfenbein), erscheinen „materialisiert“.

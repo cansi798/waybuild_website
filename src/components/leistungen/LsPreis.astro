@@ -24,7 +24,7 @@ const { satz, betrag, einheit, zusatz, knopf, link, fein, kenn = 'Preis', titel 
 
 <section class="section sn ls-band ls-preisband" id="preis" aria-labelledby="ls-preis-h">
   <div class="wrap">
-    <div class="ls-preis">
+    <div class="karte karte--hervor ls-preis">
       <div class="ls-preis__text">
         <LsKopf id="ls-preis-h" kenn={kenn} titel={titel} eng />
         <p class="ls-preis__satz">{satz}</p>
@@ -32,7 +32,7 @@ const { satz, betrag, einheit, zusatz, knopf, link, fein, kenn = 'Preis', titel 
       <div class="ls-preis__zahl">
         <p class="ls-preis__betrag"><b>{betrag}</b> <span>{einheit}</span></p>
         {zusatz && <p class="ls-preis__zusatz">{zusatz}</p>}
-        <div class="ls-preis__knoepfe">
+        <div class="knopfpaar ls-preis__knoepfe">
           <a class="btn btn--lg ls-btn" href={knopf.href}>{knopf.text}</a>
           {link && <a class="sn-link" href={link.href}>{link.text} <Icon name="arrow" size={18} /></a>}
         </div>

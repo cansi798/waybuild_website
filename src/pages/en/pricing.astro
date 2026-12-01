@@ -5,6 +5,7 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import PageHeader from '../../components/PageHeader.astro';
 import EnPakete from '../../components/en/EnPakete.astro';
+import AngebotVorteile from '../../components/angebot/AngebotVorteile.astro';
 import NaechsterSchritt from '../../components/NaechsterSchritt.astro';
 import Icon from '../../components/Icon.astro';
 import { hl } from '../../lib/hl';
@@ -38,16 +39,19 @@ const extras = extrasEn();
     </div>
   </section>
 
+  <!-- Why webgold: 6 advantages + subscription vs. buying (30.11.2026) -->
+  <AngebotVorteile lang="en" />
+
   <section class="section sn en" aria-labelledby="en-gleich-h">
     <div class="wrap">
       <div class="sn-kopf">
         <h2 id="en-gleich-h" class="sn-h2 sn-h2--klein" set:html={hl(P.gleichTitel)} />
       </div>
-      <ul class="en-karten en-karten--4">
+      <ul class="reihe reihe--4">
         {P.gleich.map((g) => (
-          <li class="en-karte reveal">
-            <span class="en-siegel" aria-hidden="true"><Icon name="check" size={22} /></span>
-            <p><strong>{g}</strong></p>
+          <li class="kachel reveal">
+            <span class="plakette" aria-hidden="true"><Icon name="check" size={22} /></span>
+            <strong class="kachel__titel">{g}</strong>
           </li>
         ))}
       </ul>
@@ -60,17 +64,17 @@ const extras = extrasEn();
         <h2 id="en-extras-h" class="sn-h2 sn-h2--klein">{P.extrasTitel}</h2>
         <p class="sn-lead">{P.extrasText}</p>
       </div>
-      <ul class="en-karten en-karten--3">
+      <ul class="reihe reihe--3">
         {extras.map((e) => (
-          <li class="en-karte reveal">
-            <h3>{e.name}</h3>
+          <li class="karte reveal">
+            <h3 class="karte__titel">{e.name}</h3>
             <p><strong class="en-preis">{eur(e.preis)}</strong> one-off, net</p>
-            <p>{e.text}</p>
+            <p class="karte__text">{e.text}</p>
           </li>
         ))}
       </ul>
-      <div class="en-fehlt">
-        <span class="en-siegel" aria-hidden="true"><Icon name="frage" size={22} /></span>
+      <div class="karte en-fehlt">
+        <span class="plakette" aria-hidden="true"><Icon name="frage" size={22} /></span>
         <div>
           <h3 class="sn-h4">{P.nichtTitel}</h3>
           <p>{P.nicht.join(' · ')}</p>

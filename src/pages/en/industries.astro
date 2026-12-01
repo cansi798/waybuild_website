@@ -8,7 +8,7 @@ import NaechsterSchritt from '../../components/NaechsterSchritt.astro';
 import Icon from '../../components/Icon.astro';
 import { href } from '../../lib/paths';
 import { ohneHl } from '../../lib/hl';
-import { aboPreisAb } from '../../config/pakete-abo';
+import { aboPreisAb, LAUFZEIT_MONATE } from '../../config/pakete-abo';
 import { BRANCHEN_EN as B, SCHRITT_EN, eur } from '../../config/i18n/en';
 import { enSeite } from '../../config/i18n/schema-en';
 import '../../styles/start-neu.css';
@@ -26,24 +26,24 @@ const schema = [{
     grafikLabel="Graphic: six industry symbols such as tools, practice, law firm, cutlery, scissors and a gear light up in gold one after another">
     <div class="en-weiter en-weiter--links">
       <a class="btn btn--lg" href={href('/en/contact/')}>{SCHRITT_EN.knopf}</a>
-      <a class="sn-link" href={href('/en/pricing/')}>from {eur(aboPreisAb())} net a month</a>
+      <a class="sn-link" href={href('/en/pricing/')}>from {eur(aboPreisAb())} net a month, {LAUFZEIT_MONATE}-month minimum term</a>{/* Abmahn-Check Teil B: Laufzeit beim Preis */}
     </div>
   </PageHeader>
 
   <section class="section sn en" aria-labelledby="en-branchen-h">
     <div class="wrap">
       <h2 id="en-branchen-h" class="sr-only">{B.listeTitel}</h2>
-      <ul class="en-branchen">
+      <ul class="reihe reihe--3">
         {B.liste.map((b) => (
-          <li class="en-branche reveal">
-            <span class="en-siegel" aria-hidden="true"><Icon name={b.icon} size={24} /></span>
-            <div class="en-branche__text"><strong>{b.name}</strong><p>{b.kurz}</p></div>
+          <li class="kachel reveal">
+            <span class="plakette" aria-hidden="true"><Icon name={b.icon} size={22} /></span>
+            <div class="en-branche__text"><strong class="kachel__titel">{b.name}</strong><p class="kachel__text">{b.kurz}</p></div>
           </li>
         ))}
       </ul>
 
-      <div class="en-fehlt">
-        <span class="en-siegel" aria-hidden="true"><Icon name="frage" size={22} /></span>
+      <div class="karte en-fehlt">
+        <span class="plakette" aria-hidden="true"><Icon name="frage" size={22} /></span>
         <div>
           <h3 class="sn-h4">{B.fehlt}</h3>
           <p>{B.fehltText}</p>

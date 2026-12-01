@@ -1,6 +1,7 @@
 ---
 // Paketkarten „Angebot“ (Neudesign 13.11.2026, Jamil Talk qh87y3sj #5810; KISS-Runde 2, 30.11.2026). Alle Preise, Namen und Leistungen
-// aus pakete-abo.ts, nichts fest im Text. Regeln: Basis „Enthalten:“ ohne Haken, Plus „Alles aus Basis, plus:“ mit Haken (#5669);
+// aus pakete-abo.ts, nichts fest im Text. Regeln: Basis „Enthalten:“, Plus „Alles aus Basis, plus:“, alle Listen mit demselben Häkchen
+// (UI-Befund 5, 30.11.2026; vorher Basis mit Goldpunkten, #5669);
 // dritte Karte = Individuelle Software mit eigenem Monatspreis und einmaliger Einrichtung (Jamil #6400; Can 30.11.2026).
 // „Paket anfragen“ öffnet das gemeinsame Buchungsfenster (pakete/BuchenDialog.astro, data-buchen), ohne JS geht es zum Kontaktformular
 // mit Vorauswahl. Genutzt auf /preise/ (Kopf, Vorschau-Zeile, drei Karten, Netto-Hinweis). `kompakt` (Startseite, derzeit über
@@ -42,33 +43,34 @@ const { kompakt = false, titel = T.titel, kenn = T.kennzeile, lead = T.lead } = 
 
     <div class="sn-pakete">
       {ABO_PAKETE.map((p) => (
-        <article class:list={['sn-paket', { 'sn-paket--tipp': p.empfohlen }]} id={`pk-${p.id}`} aria-labelledby={`sn-pk-${p.id}`}>
+        <article class:list={['karte sn-paket', { 'karte--hervor': p.empfohlen }]} id={`pk-${p.id}`} aria-labelledby={`sn-pk-${p.id}`}>
+          {/* UI-Befund 5 (30.11.2026): Kennzeile klein ÜBER dem Titel (vorher eigene Zeile darunter), daneben höchstens eine Plakette */}
           <div class="sn-paket__kopf">
-            <h3 id={`sn-pk-${p.id}`} class="sn-paket__name">{p.name}</h3>
+            <p class="sn-paket__kurz">{p.kurz}</p>
             {p.empfohlen && <span class="sn-paket__tipp">Empfehlung</span>}
           </div>
-          <p class="sn-paket__kurz">{p.kurz}</p>
+          <h3 id={`sn-pk-${p.id}`} class="karte__titel">{p.name}</h3>
           <p class="sn-paket__preis"><b>{euro(p.preis)}</b><span>netto im Monat</span></p>
           <p class="sn-paket__brutto">{euro(bruttoVon(p.preis))} inkl. 19 % MwSt.</p>
           <p class="sn-paket__jahr">Einrichtung: 0 €</p>{/* 30.11.2026 (Can): Einrichtung statt Jahrespreis; Jahrespreis steht im Vergleich */}
           <p class="sn-paket__fuer">{p.fuer}</p>
           <p class="sn-paket__listenkopf">{p.baut ? `Alles aus ${paketById(p.baut).name}, plus:` : 'Enthalten:'}</p>
-          <ul class:list={['sn-paket__liste', { 'sn-paket__liste--haken': !!p.baut }]}>
-            {p.leistungen.map((l) => <li>{p.baut ? <Icon name="check" size={18} /> : <span class="sn-punkt" aria-hidden="true"></span>}<span>{l.text}</span></li>)}
+          <ul class="sn-paket__liste sn-paket__liste--haken">{/* überall dasselbe Häkchen (UI-Befund 5a; vorher Basis mit Goldpunkten) */}
+            {p.leistungen.map((l) => <li><Icon name="check" size={18} /><span>{l.text}</span></li>)}
           </ul>
-          <div class="sn-paket__fuss">
+          <div class="karte__fuss sn-paket__fuss">
             <a class="btn btn--lg sn-btn sn-paket__btn" href={kontaktPaket(p.name)} data-buchen={p.id}>{BUCHEN.knopf}<span class="sr-only">: Paket {p.name}</span></a>
             <p class="sn-paket__laufzeit">{LAUFZEIT_HINWEIS}</p>
           </div>
         </article>
       ))}
       {/* Dritte Karte (Jamil #5922/#5923, #6400): Individuelle Software, einzeln oder kombinierbar, mit einmaliger Einrichtung (Can 30.11.2026) */}
-      <article class="sn-paket sn-paket--komplett" id="komplettpaket" aria-labelledby="sn-pk-komplett">
+      <article class="karte sn-paket sn-paket--komplett" id="komplettpaket" aria-labelledby="sn-pk-komplett">
         <div class="sn-paket__kopf">
-          <h3 id="sn-pk-komplett" class="sn-paket__name">{K.name}</h3>
+          <p class="sn-paket__kurz">Erweiterung / Maßarbeit</p>
           <span class="sn-paket__tipp sn-paket__tipp--gold">{K.label}</span>
         </div>
-        <p class="sn-paket__kurz">Erweiterung / Maßarbeit</p>
+        <h3 id="sn-pk-komplett" class="karte__titel">{K.name}</h3>
         <p class="sn-paket__preis"><b>{euroAb(K.preis, K.ab)}</b><span>netto im Monat</span></p>
         <p class="sn-paket__brutto">{euroAb(bruttoVon(K.preis), K.ab)} inkl. 19 % MwSt.</p>
         <p class="sn-paket__jahr sna-einrichtung">{komplettEinrichtung()}</p>
@@ -77,7 +79,7 @@ const { kompakt = false, titel = T.titel, kenn = T.kennzeile, lead = T.lead } = 
         <ul class="sn-paket__liste sn-paket__liste--haken">
           {K.software.map((t) => <li><Icon name="check" size={18} /><span>{t}</span></li>)}
         </ul>
-        <div class="sn-paket__fuss">
+        <div class="karte__fuss sn-paket__fuss">
           <a class="btn btn--lg sn-btn sn-paket__btn" href={kontaktSoftware}>Software-Idee besprechen<span class="sr-only">: {K.name}</span></a>
           <p class="sn-paket__laufzeit">{LAUFZEIT_HINWEIS}</p>
         </div>
@@ -87,7 +89,7 @@ const { kompakt = false, titel = T.titel, kenn = T.kennzeile, lead = T.lead } = 
     <slot />{/* /preise/: aufklappbarer Vergleich und „Nicht enthalten“ direkt unter den Karten */}
 
     {kompakt && (
-      <div class="sn-wahlhilfe">
+      <div class="karte sn-wahlhilfe">
         <h3 class="sn-h4 sn-wahlhilfe__titel">{T.wahlhilfe.titel}</h3>
         <ul class="sn-wahlhilfe__liste">
           {T.wahlhilfe.zeilen.map((z) => <li><span>{z.wenn}</span> <Icon name="arrow" size={16} /> <a href={z.id === 'komplett' ? '#komplettpaket' : `#pk-${z.id}`}>{z.id === 'komplett' ? K.name : paketById(z.id).name}</a></li>)}

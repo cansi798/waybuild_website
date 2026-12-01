@@ -29,6 +29,7 @@ const monat = (preis: number, minPreis = false) => ({
   priceCurrency: 'EUR',
   valueAddedTaxIncluded: false,
   unitCode: 'MON',
+  unitText: 'month',
   referenceQuantity: { '@type': 'QuantitativeValue', value: 1, unitCode: 'MON' },
 });
 

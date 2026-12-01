@@ -1,7 +1,7 @@
 /* KONTAKT (/kontakt/) im Stil der neuen Startseite (Jamil Talk qh87y3sj #5892, 14.11.2026).
- * Das Formular ist funktional unverändert (Felder, name-Attribute, IDs, data-*, Skript in kontakt.astro); hier steht nur die Optik.
+ * Hier steht nur die Anordnung; Feld-/Knopf-/Fehler-Optik einheitlich in src/styles/formular.css (30.11.2026). Skript in kontakt.astro.
  * Alles hängt an .sk (Abschnitt), damit nichts auf andere Seiten wirkt. Farben/Tokens aus start-neu.css (.sn).
- * Ruhig: Papier-Hintergrund, Formular als weiße Karte (runde Ecken, weicher Schatten), daneben Kontaktwege in Hauch.
+ * Formular und Kontaktwege als Karten (.karte), die Wege selbst als Kacheln (.kachel) aus dem Kachel-System (kacheln.css).
  * WebKit: Spalten minmax(0, 1fr) und min-width: 0; lange Adressen/E-Mails dürfen umbrechen. */
 
 /* Abstand: einheitlicher Abschnittsrhythmus aus .section (global.css), 30.11.2026 */
@@ -19,44 +19,16 @@
 .sk-kopf .sn-kenn { margin-bottom: 0 !important; }
 .sk-kopf__text { color: var(--ink-soft); line-height: 1.7; }
 
-/* ── Formular (gleiche Klassen wie vorher, neue Optik) ── */
-.sk .sk-form { display: grid; gap: 20px; padding: clamp(22px, 4vw, 44px); border: 0; border-radius: 28px;
-  background: var(--white); box-shadow: var(--sn-schatten); --paper: var(--creme); } /* Felder darin creme */
-.sk .row { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; }
-@media (min-width: 640px) { .sk .row { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-.sk .row > * { min-width: 0; }
-.sk label { display: grid; grid-template-columns: minmax(0, 1fr); /* QA #5952: Auswahlfeld sprengte in WebKit 320 px (334 px Seitenbreite) */ gap: 8px; min-width: 0; font-weight: 600; font-size: 0.95rem; color: var(--ink); }
-.sk label small, .sk legend small { font-weight: 400; color: var(--ink-soft); }
-.sk input, .sk select, .sk textarea {
-  font: inherit; font-weight: 400; color: var(--ink); width: 100%; max-width: 100%;
-  padding: 13px 16px; min-height: 52px; border: 1.5px solid var(--sn-linie); border-radius: 14px; background: var(--paper);
-  transition: border-color 0.25s ease, background-color 0.25s ease, box-shadow 0.25s ease;
-}
-.sk textarea { line-height: 1.6; resize: vertical; }
-.sk input:hover, .sk select:hover, .sk textarea:hover { border-color: #c9c0b0; }
-.sk input:focus, .sk select:focus, .sk textarea:focus { outline: none; border-color: var(--sn-tinte); background: var(--white);
-  box-shadow: 0 0 0 3px rgb(140 109 18 / 18%); }
-.sk input:focus-visible, .sk select:focus-visible, .sk textarea:focus-visible { outline: 2px solid #8A6A00; outline-offset: 1px; }
-/* Handy: Auswahltexte („Worum geht es?“) passen bei 390 px ganz ins Feld (Jamil #5215) */
-@media (max-width: 480px) {
-  .sk .sk-form { padding-left: 16px; padding-right: 16px; border-radius: 22px; }
-  .sk select { padding-left: 12px; padding-right: 8px; }
-}
-.sk select { contain: paint; } /* QA #5952: lange Option („Noch unsicher – …“) machte die Seite in WebKit 320 px 334 px breit */
-
-/* Datenschutz-Haken */
-.sk .check { display: flex; gap: 12px; align-items: flex-start; font-weight: 400; font-size: 0.92rem; line-height: 1.6; color: var(--ink-soft); }
-.sk .check input { width: 20px; min-height: 20px; height: 20px; margin-top: 3px; padding: 0; flex: none; accent-color: var(--sn-tinte); box-shadow: none; }
-.sk .check a { color: #111827; font-weight: 600; text-underline-offset: 3px; }
-/* Spam-Schutz (Honeypot): bleibt unsichtbar */
-.sk .hp { position: absolute; left: -9999px; }
+/* ── Formular: nur die Anordnung. Felder, Knopf, Datenschutz-Zeile, Fehler und Sende-Status kommen einheitlich aus
+   src/styles/formular.css (.fo, 30.11.2026) – hier keine eigenen Feldstile mehr. ── */
+.sk .sk-form { display: grid; gap: 20px; } /* Karte aus kacheln.css */
+.sk legend small { font-weight: 400; color: var(--ink-soft); }
 
 /* Paket- und Extras-Wahl */
-.sk .wahl { display: grid; gap: 12px; margin: 0; padding: 18px 20px 20px; border: 0; border-radius: 20px; background: var(--sn-hauch); min-width: 0; }
+.sk .wahl { display: grid; gap: 12px; margin: 0; padding: var(--kachel-innen); border: var(--k-rand); border-radius: var(--kachel-radius); background: var(--sn-hauch); min-width: 0; }
 .sk .wahl[hidden] { display: none; }
 .sk .wahl legend { float: left; width: 100%; padding: 0; margin-bottom: 4px; font-family: var(--font-head); font-weight: 650; font-size: 1rem; color: var(--ink); }
 .sk .wahl legend + * { clear: both; }
-.sk .wahl select { background: var(--white); }
 .sk .wahl__kopf { margin-top: 6px; font-weight: 600; font-size: 0.95rem; color: var(--ink); }
 .sk .wahl__kopf small { font-weight: 400; color: var(--ink-soft); }
 .sk .wahl__dazu { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px 18px; }
@@ -64,8 +36,8 @@
 .sk .wahl__opt { display: flex; gap: 10px; align-items: center; min-width: 0; min-height: 44px; font-weight: 400; overflow-wrap: break-word; }
 .sk .wahl__opt input { width: 20px; min-height: 20px; height: 20px; padding: 0; flex: none; accent-color: var(--sn-tinte); box-shadow: none; }
 .sk .wahl__opt b { font-weight: 650; white-space: nowrap; }
-.sk .wahl__opt--alle { grid-column: 1 / -1; padding: 10px 14px; border: 1.5px solid var(--sn-tinte); border-radius: 14px; background: var(--white); font-weight: 650; color: #111827; }
-.sk .wahl__opt--komplett { padding: 10px 14px; border: 1px solid var(--sn-linie-t); border-radius: 14px; background: var(--white); }
+.sk .wahl__opt--alle { grid-column: 1 / -1; padding: 10px 14px; border: 1.5px solid var(--sn-tinte); border-radius: var(--kachel-radius); background: var(--white); font-weight: 650; color: #111827; }
+.sk .wahl__opt--komplett { padding: 10px 14px; border: var(--k-rand); border-radius: var(--kachel-radius); background: var(--white); }
 .sk .wahl__opt--komplett small { display: block; font-size: 0.85rem; line-height: 1.5; color: var(--ink-soft); }
 .sk .wahl__summe { font-size: 0.95rem; }
 .sk .wahl__summe small { display: block; font-size: 0.85rem; color: var(--ink-soft); }
@@ -74,19 +46,11 @@
 .sk .wahl__hinweis { padding: 12px 14px; border-left: 3px solid var(--sn-tinte); border-radius: 0 12px 12px 0; background: var(--white); font-size: 0.9rem; line-height: 1.6; }
 
 /* Mitgesendete Angaben (älterer Stand der Startseite) */
-.sk .check-mit { display: grid; gap: 8px; padding: 16px 18px; border-radius: 16px; border: 1.5px dashed var(--sn-linie); background: var(--paper); }
+.sk .check-mit { display: grid; gap: 8px; padding: var(--kachel-innen); border-radius: var(--kachel-radius); border: 1.5px dashed var(--sn-linie); background: var(--paper); }
 .sk .check-mit[hidden] { display: none; }
 .sk .check-mit__kopf { font-weight: 650; font-size: 0.95rem; }
 .sk .check-mit__text { white-space: pre-line; font-size: 0.9rem; line-height: 1.55; color: var(--ink-soft); }
 .sk .check-mit .btn { justify-self: start; }
-
-/* Absenden: gleicher Knopf wie auf der Startseite */
-.sk .sk-form button[type="submit"] { justify-self: stretch; min-height: 56px; background: #EFBF04; color: #111827; border-color: transparent; /* Gold mit dunkler Schrift wie Startseite (Jamil #6521) */
-  box-shadow: 0 16px 32px -18px rgb(140 109 18 / 60%); transition: transform 0.4s var(--sn-kurve), background-color 0.3s ease; }
-.sk .sk-form button[type="submit"]:hover { background: #EFBF04; transform: translateY(-2px); }
-.sk .sk-form button[type="submit"]:focus-visible { outline: 3px solid #8A6A00; outline-offset: 3px; }
-.sk .sk-form button[type="submit"]:disabled { opacity: 0.7; transform: none; cursor: progress; }
-@media (min-width: 640px) { .sk .sk-form button[type="submit"] { justify-self: start; } }
 
 /* So geht es weiter: drei ruhige Punkte auf einer feinen Linie */
 .sk .after { list-style: none; margin: 4px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; font-size: 0.84rem; line-height: 1.45; color: var(--ink-soft); }
@@ -94,33 +58,23 @@
 .sk .after li::before { content: ''; position: absolute; top: -5px; left: 0; width: 9px; height: 9px; border-radius: 50%; background: var(--sn-linie); }
 .sk .after li:first-child::before { background: var(--sn-tuerkis); }
 .sk .after strong { display: block; font-family: var(--font-head); color: var(--ink); font-size: 0.95rem; }
-.sk .form__status { font-weight: 600; color: #111827; }
-.sk .form__status:empty { display: none; }
 
 /* ── Kontaktwege (ruhige Karte) ── */
 .sk-seite { display: grid; gap: 24px; }
 @media (min-width: 960px) { .sk-seite { position: sticky; top: 112px; } }
-.sk .sk-karte { display: grid; gap: 14px; padding: clamp(22px, 3vw, 32px); border: 1px solid #ECE7DA; border-radius: 24px; background: #FFFEFB; box-shadow: 0 18px 40px -32px rgb(17 24 39 / 30%); } /* hell mit feinem Rand (Jamil #6521) */
+.sk .sk-karte { display: grid; gap: 14px; } /* Karte aus kacheln.css */
 .sk-karte__text { color: var(--ink-soft); line-height: 1.6; }
 .sk-wege { list-style: none; margin: 4px 0; padding: 0; display: grid; gap: 8px; }
-.sk-weg { display: flex; align-items: center; gap: 14px; min-height: 56px; padding: 10px 16px; border-radius: 16px; background: var(--white);
-  color: var(--ink); text-decoration: none; min-width: 0; transition: transform 0.35s var(--sn-kurve), box-shadow 0.35s var(--sn-kurve); }
+.sk-weg { min-height: 56px; } /* Kachel aus kacheln.css (Heben beim Überfahren dort) */
 .sk-weg svg { flex: none; color: #111827; }
 .sk-weg > span { display: grid; min-width: 0; font-weight: 600; overflow-wrap: anywhere; }
-.sk-weg small { font-weight: 500; font-size: 0.8rem; color: var(--ink-soft); }
-.sk-weg:hover { transform: translateY(-2px); box-shadow: var(--sn-schatten); }
+.sk-weg small { font-weight: 500; font-size: var(--fs-small); color: var(--ink-soft); }
 .sk-weg:hover > span { color: #111827; }
-.sk .sk-weg:focus-visible { outline: 3px solid #8A6A00; outline-offset: 2px; border-radius: 16px; }
 .sk .muted { color: var(--ink-soft); font-size: 0.93rem; line-height: 1.6; overflow-wrap: break-word; }
+/* Erreichbarkeit als kleine Zeile mit Uhr-Symbol (keine Uhrzeiten, Kundenwunsch 30.11.2026) */
+.sk .sk-zeiten { display: flex; align-items: flex-start; gap: 8px; }
+.sk .sk-zeiten svg { flex: none; margin-top: 3px; color: #8A6A00; }
 .sk-adresse { padding-top: 14px; border-top: 1px solid var(--sn-linie-t); }
-
-@media (prefers-reduced-motion: reduce) {
-  .sk-weg, .sk .sk-form button[type="submit"], .sk input, .sk select, .sk textarea { transition: none; }
-  .sk-weg:hover, .sk .sk-form button[type="submit"]:hover { transform: none; }
-}
-/* Fehlermeldung unter dem Feld (Jamil #6038, Audit B4): #b42318 auf Weiß 6,3 : 1 */
-.sk .form__fehler { display: block; margin-top: 6px; font-size: 0.88rem; font-weight: 600; color: #b42318; }
-.sk input[aria-invalid='true'] { border-color: #b42318; }
 
 /* Kostenlose Vorschau über dem Formular (Jamil #6061) als eine schlanke Zeile (KISS-Runde 2, 30.11.2026) */
 .sk-vorschau { display: flex; align-items: flex-start; gap: 12px; margin: 2px 0 0; font-size: var(--fs-small); line-height: 1.55; color: #475569; }
@@ -144,8 +98,8 @@
 html main > .section.sk { padding-top: clamp(20px, 3vw, 40px); }
 
 /* WhatsApp und Anrufen im Kopf (nur Handy/Tablet; am PC stehen die Wege neben dem Formular) */
-.sk-schnell { display: flex; flex-wrap: wrap; gap: 10px; margin: 16px 0 0; }
-.sk-schnell .btn { flex: 1 1 140px; min-height: 48px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+.sk-schnell { margin: 16px 0 0; } /* Knopfpaar aus kacheln.css: beide gleich breit, am Handy untereinander */
+.sk-schnell .btn { min-height: 48px; gap: 8px; }
 .sk-kopfband section.ph .sk-schnell__wa { background: #FFFFFF; color: #111827; border-color: #25D366; box-shadow: inset 0 0 0 1px #25D366; }
 .sk-kopfband section.ph .sk-schnell__wa svg { color: #128C7E; }
 @media (min-width: 960px) { .sk-schnell { display: none; } }

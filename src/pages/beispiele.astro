@@ -31,8 +31,8 @@ const fakten: { icon: IconName; t: string }[] = [
 ---
 
 <BaseLayout
-  title="Beispiele aus unserer Arbeit"
-  description="Echte Projekte von webgold: Websites für Unternehmen aus Norderstedt und Hamburg, mit Ausgangslage, Umsetzung und gemessenem Ergebnis."
+  title="Website-Beispiele aus unserer Arbeit"
+  description="Projekte von webgold für Betriebe aus Norderstedt und Hamburg: Ausgangslage, Umsetzung und Messwerte. Was noch nicht online ist, ist als Vorschau markiert."
   breadcrumb={[{ name: 'Beispiele', path: '/beispiele/' }]}
 >
   <PageHeader eyebrow="Beispiele" title="Echte Unternehmen. ==Echte Websites==." lead="Projekte unserer Kunden. Was noch nicht online ist, kennzeichnen wir als Vorschau." grafik="beispiele">
@@ -50,12 +50,12 @@ const fakten: { icon: IconName; t: string }[] = [
           <p class="sn-kenn">Echte Projekte</p>
           <h2 id={`${b.id}-h`} class="sn-h2" set:html={hl(b.titel)}></h2>
           <p class="sn-lead">{b.text}</p>
-          <ul class="sb-fakten">{fakten.map((f) => <li><span class="sb-fakten__ico" aria-hidden="true"><Icon name={f.icon} size={18} /></span><span>{f.t}</span></li>)}</ul>
+          <ul class="reihe sb-fakten">{fakten.map((f) => <li class="kachel"><span class="plakette" aria-hidden="true"><Icon name={f.icon} size={22} /></span><span>{f.t}</span></li>)}</ul>
         </div>
 
-        <ul class="sb-projekte">
+        <ul class="reihe">
           {b.liste.map((r, k) => (
-            <li class:list={['sb-projekt reveal', { 'sb-projekt--gespiegelt': k % 2 === 1 }]}>
+            <li class:list={['karte sb-projekt reveal', { 'sb-projekt--gespiegelt': k % 2 === 1 }]}>
               <div class="sb-projekt__bild">
                 <span class="sb-projekt__leiste" aria-hidden="true"><i></i><i></i><i></i></span>
                 {r.name && r.bild
@@ -67,7 +67,7 @@ const fakten: { icon: IconName; t: string }[] = [
                   <span class:list={['sb-status', `sb-status--${r.status}`]}>{REFERENZEN.etikett[r.status]}</span>
                   <span class="sb-projekt__branche">{r.name ? r.branche : ''}{r.name && r.ort ? ' · ' : ''}{r.ort}</span>
                 </div>
-                <h3 class="sn-h3 sb-projekt__name">{r.name ?? r.branche}</h3>
+                <h3 class="karte__titel">{r.name ?? r.branche}</h3>
                 <dl class="sb-fakten-dl">
                   <div><dt>Ausgangslage</dt><dd>{r.ausgang}</dd></div>
                   <div><dt>Umsetzung</dt><dd>{r.gemacht}</dd></div>

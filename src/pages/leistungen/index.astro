@@ -15,7 +15,7 @@ import type { NavKachel } from '../../components/leistungen/typen';
 import { SCHRITT_SATZ } from '../../config/naechster-schritt';
 import { gruppenMitLeistungen, ICONS } from '../../config/leistungen-neu';
 import { BRANCHEN } from '../../config/branchen';
-import { KOMPLETTPAKET, aboPreisAb, euro } from '../../config/pakete-abo';
+import { KOMPLETTPAKET, aboPreisAb, euro, LAUFZEIT_MONATE } from '../../config/pakete-abo';
 import { HERO_KNOPF } from '../../config/variante';
 import { href, absolute } from '../../lib/paths';
 import '../../styles/start-neu.css';
@@ -50,9 +50,9 @@ const itemList = {
   breadcrumb={[{ name: 'Leistungen', path: '/leistungen/' }]}
 >
   <PageHeader eyebrow="Leistungen" title="Aus Suchenden werden ==Ihre Kunden==." lead="Wir begleiten den ganzen Weg: vom ersten Eindruck über die Anfrage bis zur Betreuung danach." grafik="website">
-    <div class="ls-kopf__knopf">
+    <div class="knopfpaar ls-kopf__knopf">
       <a class="btn btn--lg" href={href('/kontakt/')}>{HERO_KNOPF}</a>
-      <a class="ls-kopf__preis" href={href('/preise/')}>Websites ab {euro(aboPreisAb())} netto im Monat</a>
+      <a class="ls-kopf__preis" href={href('/preise/')}>Websites ab {euro(aboPreisAb())} netto im Monat, {LAUFZEIT_MONATE} Monate Mindestlaufzeit</a>{/* Abmahn-Check Teil B: Laufzeit beim Preis */}
     </div>
   </PageHeader>
 
@@ -67,11 +67,11 @@ const itemList = {
       ))}
       <nav class="ls-weiter" aria-label="Branchen">
         <p class="ls-weiter__titel">Für Ihre Branche:</p>
-        <ul>
+        <ul class="reihe ls-weiter__reihe">
           {BRANCHEN.slice(0, 4).map((b) => (
-            <li><a class="ls-chip" href={href(`/branchen/${b.slug}/`)}><Icon name={b.icon} size={16} />{b.name}</a></li>
+            <li><a class="kachel" href={href(`/branchen/${b.slug}/`)}><span class="plakette" aria-hidden="true"><Icon name={b.icon} size={22} /></span>{b.name}</a></li>
           ))}
-          <li><a class="ls-chip ls-chip--mehr" href={href('/branchen/')}>Alle Branchen <Icon name="arrow" size={16} /></a></li>
+          <li><a class="kachel" href={href('/branchen/')}><span class="plakette" aria-hidden="true"><Icon name="arrow" size={22} /></span>Alle Branchen</a></li>
         </ul>
       </nav>
     </div>

@@ -34,7 +34,7 @@ const nr = (i: number) => String(i + 1).padStart(2, '0');
         <p>{U.missionText}</p>
       </div>
       <ul class="en-fakten">
-        {U.fakten(company.foundingYear, BETREUTE_WEBSITES).map((f) => <li><strong>{f.wert}</strong><span>{f.text}</span></li>)}
+        {U.fakten(company.foundingYear, BETREUTE_WEBSITES).map((f) => <li class="kachel kachel--mitte"><strong>{f.wert}</strong><span class="kachel__text">{f.text}</span></li>)}
       </ul>
       <p class="en-fein en-fein--mitte">{U.ort(company.city)}</p>
     </div>
@@ -47,14 +47,14 @@ const nr = (i: number) => String(i + 1).padStart(2, '0');
         <h2 id="en-team-h" class="sn-h2" set:html={hl(U.teamTitel)} />
         <p class="sn-lead">{U.teamLead}</p>
       </div>
-      <ul class="en-personen">
+      <ul class="reihe reihe--2">
         {U.team.map((m) => (
-          <li class="en-person reveal">
+          <li class="karte en-person reveal">
             <span class="en-person__initialen" aria-hidden="true">{initialen(m.name)}</span>
             <div>
-              <h3>{m.name}</h3>
+              <h3 class="karte__titel">{m.name}</h3>
               <p class="en-person__rolle">{m.rolle}</p>
-              <p class="en-person__aufgabe">{m.aufgabe}</p>
+              <p class="karte__text en-person__aufgabe">{m.aufgabe}</p>
             </div>
           </li>
         ))}

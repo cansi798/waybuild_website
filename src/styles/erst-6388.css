@@ -74,7 +74,7 @@
 /* Station 02 Kennzahlen (Jamil #6502; seit 30.11.2026 sauber als Zeilen statt zwei gequetschter Spalten): Wert links in fester Spalte,
    Beschriftung rechts daneben, getrennt durch eine Metallgold-Haarlinie. Passt in die schmale Spalte am PC und aufs Handy. */
 .je-kennzahlen { list-style: none; margin: 2px 0 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 0;
-  border-radius: 12px; background: var(--white); border: 1px solid #EFE4C4; overflow: hidden; max-width: 320px; }
+  border-radius: var(--kachel-radius); background: var(--k-flaeche); border: var(--k-rand); overflow: hidden; max-width: 320px; } /* Kachel-Maße aus kacheln.css */
 .je-kennzahlen li { display: grid; grid-template-columns: 6.6em minmax(0, 1fr); gap: 12px; align-items: center; padding: 10px 14px; }
 .je-kennzahlen li + li { border-top: 1px solid transparent;
   border-image: linear-gradient(90deg, rgb(212 175 55 / 0), #D4AF37 30%, #FFE9A0 50%, #D4AF37 70%, rgb(212 175 55 / 0)) 1; }

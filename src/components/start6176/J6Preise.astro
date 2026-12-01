@@ -3,7 +3,7 @@ import { hl } from '../../lib/hl';
 import "../../styles/preise-6400.css";
 // 6. „Klare Monatspreise. Keine bösen Überraschungen.“ (Jamil, Talk qh87y3sj #6400, 19.11.2026). Texte wörtlich aus J_PREISE;
 // Preise, Namen, „Ideal für“ und ✓-Listen aus config/pakete-abo.ts (dieselbe Quelle wie /preise/, Schema und llms.txt).
-// Drei Karten nebeneinander (Handy untereinander), Fokus auf Karte 2 (Rahmen Hauptfarbe + Badge „Unsere Empfehlung“),
+// Drei Karten nebeneinander (Handy untereinander), Fokus auf Karte 2 (Rahmen Hauptfarbe + Badge „Empfehlung“, Kennzeile „Beliebt“ – UI-Befund 5),
 // Karte 3 als Baustein (Badge „+ Kombinierbar oder einzeln“). Kein Foto, keine Animation. Knöpfe führen zu Abschnitt 7.
 // data-paket: J6Start übernimmt das gewählte Paket als verstecktes Feld ins Ziel-Formular (Loop 22.11.2026, MKT-002).
 import { J_PREISE as T, AGENTUR_ABO } from '../../config/start-6176';
@@ -29,18 +29,20 @@ const Haken = '<path d="M20 6 9 17l-5-5" />';
       <h2 id="jpr-h" class="sn-h2 sn-h2--klein"><Fragment set:html={hl(T.titel)} /></h2>
       <p class="sn-lead">{T.unter}</p>
     </div>
-    <ul class="jpr-karten">
+    <ul class="reihe reihe--3 reihe--buendig jpr-karten" style="--zeilen: 6">{/* Kopf, Name, Preis, Für wen, Liste, Knopf: in allen Karten auf einer Linie (kacheln.css) */}
       {karten.map((k) => (
-        <li class:list={['jpr-karte', { 'jpr-karte--tipp': k.tipp, 'jpr-karte--plus': k.plus }]} aria-labelledby={`jpr-${k.id}`}>
+        <li class:list={['karte jpr-karte', { 'karte--hervor jpr-karte--tipp': k.tipp, 'jpr-karte--plus': k.plus }]} aria-labelledby={`jpr-${k.id}`}>
           {k.tipp && <span class="jpr-licht" aria-hidden="true"></span>}
           {/* Kicker + Badge in EINER Zeile (Jamil #6415), damit Name und Preis in allen Karten auf gleicher Höhe stehen */}
           <div class="jpr-karte__kopf">
             <span class="jpr-karte__rolle">{k.rolle}</span>
             {k.badge && <span class:list={['jpr-badge', { 'jpr-badge--plus': k.plus }]}>{k.badge}</span>}
           </div>
-          <h3 id={`jpr-${k.id}`} class="jpr-karte__name">{k.name}</h3>
-          <p class="jpr-karte__preis"><b>{k.ab && <small class="jpr-karte__ab">ab </small>}{euro(k.preis)}</b>{/* „ab“ klein: Jamil #6964 */} <span>{T.monat}{k.zusatz && <> {k.zusatz}</>}</span></p>
-          {k.einrichtung && <p class="jpr-karte__einrichtung">{k.einrichtung}</p>}
+          <h3 id={`jpr-${k.id}`} class="karte__titel jpr-karte__name">{k.name}</h3>
+          <div class="jpr-karte__preisblock">
+            <p class="jpr-karte__preis"><b>{k.ab && <small class="jpr-karte__ab">ab </small>}{euro(k.preis)}</b>{/* „ab“ klein: Jamil #6964 */} <span>{T.monat}{k.zusatz && <> {k.zusatz}</>}</span></p>
+            {k.einrichtung && <p class="jpr-karte__einrichtung">{k.einrichtung}</p>}
+          </div>
           <p class="jpr-karte__fuer">{k.fuer}</p>
           <ul class="jpr-liste">
             {k.liste.map((t) => (

@@ -8,7 +8,8 @@
  *
  * Schutz: nur POST, nur von der eigenen Domain (Origin/Referer), Honeypot-Feld „website“, Größen- und Feldlimits,
  * keine Zeilenumbrüche in Kopfzeilen (Header-Injection), einfache Begrenzung auf 5 Anfragen je 10 Minuten
- * und IP-Adresse (nur als gesalzener Hash, wird nach 10 Minuten verworfen – siehe Datenschutzerklärung).
+ * und IP-Adresse (nur als gesalzener Hash; Zählerdateien werden nach 24 Stunden gelöscht – siehe Datenschutzerklärung).
+ * Fehler werden nie angezeigt, nur ins Server-Log geschrieben (ohne Feldinhalte, ohne IP).
  */
 
 declare(strict_types=1);
@@ -25,6 +26,8 @@ const MAX_FELDER     = 40;
 const MAX_FELDLAENGE = 5000;
 // --------------------------------------------------------------------------------------------------------------------
 
+ini_set('display_errors', '0');
+ini_set('log_errors', '1');
 date_default_timezone_set('Europe/Berlin');
 mb_internal_encoding('UTF-8');
 
@@ -34,6 +37,10 @@ header('X-Content-Type-Options: nosniff');
 
 function antwort(int $code, bool $ok, string $meldung = ''): void
 {
+    // Sicherheitsrelevante Abweisungen und Versandfehler protokollieren (fester Ereignisname, keine Inhalte, keine IP)
+    if (in_array($code, [403, 413, 429, 500], true)) {
+        error_log('webgold anfrage_' . $code);
+    }
     http_response_code($code);
     echo json_encode($ok ? ['success' => true] : ['success' => false, 'message' => $meldung], JSON_UNESCAPED_UNICODE);
     exit;
@@ -90,6 +97,11 @@ foreach ($daten as $k => $v) {
     }
 }
 
+foreach (['email', 'subject'] as $k) {
+    if (isset($daten[$k]) && !is_string($daten[$k])) {
+        antwort(400, false, 'Ungültige Anfrage.');
+    }
+}
 $email = isset($daten['email']) ? zeile((string) $daten['email'], 254) : '';
 if ($email !== '' && !filter_var($email, FILTER_VALIDATE_EMAIL)) {
     antwort(422, false, 'Bitte prüfen Sie Ihre E-Mail-Adresse.');
@@ -100,7 +112,11 @@ if (!$erreichbar) {
 }
 
 // Begrenzung je IP (Hash statt IP, Datei im temporären Ordner, nach FENSTER_SEK verworfen)
-$ip = $_SERVER['REMOTE_ADDR'] ?? '0';
+$ip = (string) ($_SERVER['REMOTE_ADDR'] ?? '0');
+// IPv6: auf das /64-Präfix kürzen (ein Anschluss hat viele Adressen)
+if (filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_IPV6)) {
+    $ip = bin2hex(substr((string) inet_pton($ip), 0, 8)) . '/64';
+}
 $schluessel = hash('sha256', $ip . '|' . __FILE__ . '|' . gmdate('Y-m-d'));
 $datei = rtrim(sys_get_temp_dir(), '/\\') . '/webgold-anfrage-' . substr($schluessel, 0, 32);
 $jetzt = time();
@@ -110,18 +126,28 @@ foreach (glob(rtrim(sys_get_temp_dir(), '/\\') . '/webgold-anfrage-*') ?: [] as 
         @unlink($alt);
     }
 }
-$zeiten = [];
-if (is_file($datei)) {
+// Lesen und Schreiben unter einer Sperre (gleichzeitige Anfragen können das Limit nicht umgehen)
+$fh = @fopen($datei, 'c+');
+if ($fh === false || !flock($fh, LOCK_EX)) {
+    error_log('webgold anfrage_zaehler_fehler'); // Begrenzung nicht möglich – Anfrage trotzdem annehmen, aber protokollieren
+} else {
     $zeiten = array_filter(
-        array_map('intval', explode(',', (string) @file_get_contents($datei))),
+        array_map('intval', explode(',', (string) stream_get_contents($fh))),
         static fn (int $t) => $t > $jetzt - FENSTER_SEK
     );
+    if (count($zeiten) >= MAX_JE_FENSTER) {
+        flock($fh, LOCK_UN);
+        fclose($fh);
+        antwort(429, false, 'Zu viele Anfragen. Bitte versuchen Sie es in ein paar Minuten erneut.');
+    }
+    $zeiten[] = $jetzt;
+    ftruncate($fh, 0);
+    rewind($fh);
+    fwrite($fh, implode(',', $zeiten));
+    fflush($fh);
+    flock($fh, LOCK_UN);
+    fclose($fh);
 }
-if (count($zeiten) >= MAX_JE_FENSTER) {
-    antwort(429, false, 'Zu viele Anfragen. Bitte versuchen Sie es in ein paar Minuten erneut.');
-}
-$zeiten[] = $jetzt;
-@file_put_contents($datei, implode(',', $zeiten), LOCK_EX);
 
 // E-Mail zusammenbauen
 $betreff = zeile((string) ($daten['subject'] ?? ''), 150);

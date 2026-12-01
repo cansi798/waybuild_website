@@ -6,28 +6,34 @@ import Icon from '../../components/Icon.astro';
 import { href } from '../../lib/paths';
 import { company } from '../../config/site';
 import { DANKE_EN as T } from '../../config/i18n/en';
+import GoldHaken from '../../components/formular/GoldHaken.astro';
 import '../../styles/start-neu.css';
+import '../../styles/formular.css';
 import '../../components/en/en.css';
 ---
 
 <BaseLayout lang="en" title={T.seoTitel} description={T.seoText} noindex hideMobileCta ohneKontaktkopf>
   <section class="section sn en en-danke">
     <div class="wrap">
-      <span class="en-danke__haken" aria-hidden="true"><Icon name="check" size={40} /></span>
-      <h1>{T.titel[0]}<span data-name></span>{T.titel[1]}<mark class="hl">{T.titel[2]}</mark>{T.titel[3]}</h1>
-      <p class="lead">{T.lead}</p>
+      {/* 30.11.2026: Bestätigung in der Optik der Formulare (.fo-danke, src/styles/formular.css) mit demselben goldenen Häkchen wie /danke/ */}
+      <div class="fo-danke" data-voraussichtlich={T.voraussichtlich}>
+        <GoldHaken />
+        <h1>{T.titel[0]}<span data-name></span>{T.titel[1]}<mark class="hl">{T.titel[2]}</mark>{T.titel[3]}</h1>
+        <p class="fo-danke__lead">{T.lead}</p>
+        <p class="fo-danke__naechster"><span class="fo-danke__punkt" aria-hidden="true"></span><span>{T.naechster}<small data-deadline></small></span></p>
+      </div>
 
-      <ol class="en-naechste">
+      <ol class="reihe reihe--4 en-naechste">
         {T.schritte.map((s) => (
-          <li class:list={{ 'ist-fertig': 'fertig' in s && s.fertig }}>
-            <Icon name={s.icon} size={22} />
-            <strong>{s.strong}</strong>
-            <span>{s.text}</span>
+          <li class:list={['kachel', { 'ist-fertig': 'fertig' in s && s.fertig }]}>
+            <span class="plakette" aria-hidden="true"><Icon name={s.icon} size={22} /></span>
+            <strong class="kachel__titel">{s.strong}</strong>
+            <span class="kachel__text">{s.text}</span>
           </li>
         ))}
       </ol>
 
-      <div class="en-vorbereitung">
+      <div class="karte en-vorbereitung">
         <h2>{T.vorbereitung}</h2>
         <h3>{T.website}</h3>
         <ul>{T.websiteListe.map((l) => <li>{l}</li>)}</ul>
@@ -47,4 +53,10 @@ import '../../components/en/en.css';
   const name = new URLSearchParams(location.search).get('name')?.trim().slice(0, 40);
   const ziel = document.querySelector<HTMLElement>('[data-name]');
   if (name && ziel) ziel.textContent = `, ${name}`;
+  // Nächsten Werktag berechnen (Sa/So überspringen), als kleine Zeile unter dem nächsten Schritt
+  const d = new Date();
+  do d.setDate(d.getDate() + 1); while (d.getDay() === 0 || d.getDay() === 6);
+  const frist = document.querySelector<HTMLElement>('[data-deadline]');
+  const vor = document.querySelector<HTMLElement>('[data-voraussichtlich]')?.dataset.voraussichtlich ?? 'Expected';
+  if (frist) frist.textContent = `${vor}: ${d.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })}`;
 </script>

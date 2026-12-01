@@ -1,48 +1,28 @@
 /* WISSEN, RATGEBER, BLOG (/wissen/, /ratgeber/, /blog/ und Artikel) im Stil der neuen Startseite (Jamil Talk qh87y3sj #5892, 14.11.2026).
- * Ruhige Karten in Weiß auf Papier, Nummern statt Icon-Kacheln, feine Linien, großzügiger Weißraum. Tokens aus start-neu.css (.sn).
+ * Karten aus dem gemeinsamen Kachel-System (kacheln.css), feine Linien, großzügiger Weißraum. Tokens aus start-neu.css (.sn).
  * WebKit: Spalten minmax(0, 1fr) + min-width: 0, lange Titel brechen um (overflow-wrap). */
 
 /* Abstand: einheitlicher Abschnittsrhythmus aus .section (global.css), 30.11.2026 */
 .swi p { margin: 0; }
 
-/* Raster */
-.swi-raster { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(16px, 2vw, 24px); }
-@media (min-width: 1000px) { .swi-raster { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-@media (min-width: 680px) and (max-width: 999px) { .swi-raster--artikel { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-.swi-raster > li { min-width: 0; display: flex; }
-
-/* Bereichs-Karte (/wissen/) */
-.swi-karte { display: flex; flex-direction: column; gap: 14px; width: 100%; min-width: 0; padding: clamp(24px, 3vw, 36px);
-  border-radius: 28px; background: var(--white); box-shadow: var(--sn-schatten); }
-/* Symbol im goldenen Siegel (KISS-Runde 2, /wissen/) */
-.swi-karte__ico { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; color: #111827;
-  background: linear-gradient(135deg, #FFF6D6, #FBF6E6); box-shadow: inset 0 0 0 1.5px #D4AF37; }
-.swi-karte__nr { font-family: var(--font-head); font-weight: 600; font-size: 0.95rem; color: #111827; /* Kontrast (Gold auf Weiß zu hell) */ font-variant-numeric: tabular-nums; }
-.swi-karte .sn-h3 { overflow-wrap: break-word; hyphens: auto; }
-.swi-karte .sn-h3 a { color: inherit; text-decoration: none; }
-.swi-karte .sn-h3 a:hover { color: #111827; }
-.swi-karte__text { color: var(--ink-soft); line-height: 1.7; }
+/* Karten, Raster, Plakette und Titel kommen aus dem gemeinsamen Kachel-System (src/styles/kacheln.css): .reihe.reihe--3 > .karte
+ * mit .plakette, .karte__titel, .karte__text und .karte__fuss (Link unten). Hier nur noch, was es nur auf diesen Seiten gibt. */
+.swi .karte__titel { hyphens: auto; }
+.swi .karte__titel a { color: inherit; text-decoration: none; }
 .swi-liste { list-style: none; margin: 6px 0 0; padding: 0; border-top: 1px solid var(--sn-linie); }
 .swi-liste li { border-bottom: 1px solid var(--sn-linie); }
 .swi-liste a { display: grid; gap: 4px; min-height: 44px; padding: 14px 0; color: var(--ink); text-decoration: none; }
 .swi-liste a:hover .swi-liste__titel { color: #111827; text-decoration: underline; text-underline-offset: 3px; }
 .swi-liste__titel { font-weight: 600; line-height: 1.45; overflow-wrap: break-word; hyphens: auto; }
-.swi-liste small { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; color: var(--ink-soft); font-size: 0.85rem; }
-.swi-karte__alle { margin-top: auto; padding-top: 6px; }
+.swi-liste small { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; color: var(--ink-soft); font-size: var(--fs-small); }
 
 /* Entwurf-Hinweis */
-.swi-entwurf { display: inline-block; padding: 1px 9px; border-radius: 999px; background: var(--sn-hauch); color: #111827; font-weight: 650; font-size: 0.78rem; }
+.swi-entwurf { display: inline-block; padding: 1px 9px; border-radius: 999px; background: var(--sn-hauch); color: #111827; font-weight: 650; font-size: var(--fs-small); }
 
-/* Artikel-Karte (/ratgeber/, /blog/) */
-.swi-artikel { display: flex; flex-direction: column; gap: 12px; width: 100%; min-width: 0; padding: clamp(24px, 3vw, 32px);
-  border-radius: 24px; background: var(--white); color: var(--ink); text-decoration: none; box-shadow: inset 0 0 0 1px #EFE4C4; /* feine Goldkante (30.11.2026) */
-  transition: transform 0.45s var(--sn-kurve), box-shadow 0.45s var(--sn-kurve); }
-.swi-artikel:hover { transform: translateY(-3px); box-shadow: inset 0 0 0 1px #D4AF37, var(--sn-schatten); }
-.swi .swi-artikel:focus-visible { outline: 3px solid #8A6A00; outline-offset: 3px; border-radius: 24px; }
-.swi-artikel .sn-h4 { font-size: clamp(1.12rem, 1.05rem + 0.3vw, 1.25rem); overflow-wrap: break-word; hyphens: auto; }
-.swi-artikel p { color: var(--ink-soft); line-height: 1.7; }
-.swi-artikel__meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 0.86rem; color: var(--ink-soft); }
-.swi-artikel__mehr { display: inline-flex; align-items: center; gap: 8px; margin-top: auto; padding-top: 6px; font-weight: 600; color: #111827; }
+/* Artikel-Karte (/ratgeber/, /blog/): .karte.swi-artikel (ganze Karte ist der Link; Heben beim Überfahren aus kacheln.css) */
+.swi-nr { font-family: var(--font-head); font-weight: 600; font-size: var(--fs-small); color: #111827; font-variant-numeric: tabular-nums; }
+.swi-artikel__meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: var(--fs-small); color: var(--ink-soft); }
+.swi-artikel__mehr { display: inline-flex; align-items: center; gap: 8px; padding-top: 6px; font-weight: 600; color: #111827; }
 .swi-artikel__mehr svg { flex: none; transition: transform 0.4s var(--sn-kurve); }
 .swi-artikel:hover .swi-artikel__mehr svg { transform: translateX(4px); }
 
@@ -56,6 +36,6 @@
 .swi-lesen strong { color: var(--ink); }
 
 @media (prefers-reduced-motion: reduce) {
-  .swi-artikel, .swi-artikel__mehr svg { transition: none; }
-  .swi-artikel:hover, .swi-artikel:hover .swi-artikel__mehr svg { transform: none; }
+  .swi-artikel__mehr svg { transition: none; }
+  .swi-artikel:hover .swi-artikel__mehr svg { transform: none; }
 }

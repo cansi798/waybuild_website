@@ -2,16 +2,11 @@
    drei gleich hohe Karten, Karte 2 mit Rahmen in der Hauptfarbe (#EFBF04) und Badge, Karte 3 als „Baustein“ mit Plus-Badge. */
 .jpr .jpr__kopf .sn-h2 { max-width: 22ch; }
 .jpr .jpr__kopf .sn-lead { max-width: 60ch; }
-.jpr-karten { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
-@media (min-width: 960px) { .jpr-karten { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(16px, 2vw, 24px); align-items: stretch; } }
-.jpr-karte { min-width: 0; display: flex; flex-direction: column; gap: 12px; padding: clamp(22px, 2.6vw, 32px); border-radius: 24px;
-  background: #FAFAFA; border: 1px solid var(--line); }
-.jpr-karte--tipp { border-color: #EFBF04; box-shadow: 0 0 0 1px #EFBF04, 0 22px 44px -30px rgb(140 109 18 / 55%); }
+/* Raster (.reihe.reihe--3, gleich breit und hoch) und Kartenbox (.karte, Tipp = .karte--hervor) aus kacheln.css */
 .jpr-karte__kopf { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; min-height: 28px; }
 .jpr-karte__rolle { font-size: var(--fs-small); font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: var(--ink-soft); }
 .jpr-badge { padding: 4px 11px; border-radius: 999px; background: #EFBF04; color: #111827; font-size: var(--fs-small); font-weight: 700; line-height: 1.35; }
 .jpr-badge--plus { background: #FBF3D5; color: #111827; box-shadow: inset 0 0 0 1px var(--gold); }
-.jpr-karte__name { margin: 0; font-family: var(--font-head); font-size: var(--fs-h3); line-height: 1.25; color: var(--ink); }
 .jpr-karte__preis { margin: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; color: var(--ink-soft); }
 .jpr-karte__ab { font-size: var(--fs-body); font-weight: 700; letter-spacing: 0; color: var(--ink-soft); } /* Jamil #6964 */
 .jpr-karte__preis b { font-family: var(--font-head); font-size: var(--fs-preis); font-weight: 800; letter-spacing: -0.02em; color: var(--ink); }
@@ -25,19 +20,14 @@
 .jpr-btn--voll:hover { background: #111827; color: var(--white); }
 .jpr-btn:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
 .jpr-hinweis { margin: clamp(20px, 3vw, 32px) auto 0 !important; max-width: 70ch; text-align: center; font-size: var(--fs-small); line-height: 1.6; color: var(--ink-soft); }
-/* Hintergrund (Jamil #6412): nach dem Warmgrau von Abschnitt 5 weiß, damit nicht drei getönte Blöcke aufeinanderfolgen */
-/* seit Jamil #6453: Hintergrund aus dem Weiß/Goldstich-Wechsel */
-#preise-start .jpr-karte { box-shadow: 0 1px 2px rgb(17 24 39 / 5%), 0 16px 36px -30px rgb(17 24 39 / 40%); }
-#preise-start .jpr-karte--tipp { box-shadow: 0 0 0 1px #EFBF04, 0 22px 44px -30px rgb(140 109 18 / 55%); }
 
 /* Jamil #6415: Badge sitzt oben rechts auf dem Kartenrand (in Höhe der Kicker-Zeile), die Kicker-Zeile ist überall einzeilig →
    Name und Preis stehen in allen drei Karten auf gleicher Höhe; „kombinierbar“ steckt im Badge (Preiszeile nur „/ Monat“). */
-.jpr-karte { position: relative; }
 .jpr-karte__kopf { min-height: 0; }
-.jpr-badge { position: absolute; top: 0; right: clamp(16px, 2vw, 24px); transform: translateY(-50%); box-shadow: 0 6px 14px -10px rgb(0 0 0 / 40%); }
+.jpr-badge { position: absolute; top: 0; right: var(--karte-innen); transform: translateY(-50%); box-shadow: 0 6px 14px -10px rgb(0 0 0 / 40%); }
 .jpr-badge--plus { background: #FBF3D5; }
 .jpr-karte__rolle { white-space: nowrap; }
-.jpr-karten { padding-top: 12px; row-gap: 28px; }
+.jpr-karten { padding-top: 12px; row-gap: 28px; } /* Platz für die Badges auf der Kartenkante */
 
 /* ── WOW 30.11.2026: EIN Motion-Moment – das empfohlene Paket bekommt Licht ──────────────────────────────────────────────────
    1 Goldener Lichtrand (.jpr-licht, Ring per Maske): ein heller Glanz wandert langsam über den Rand (background-position).
@@ -45,10 +35,10 @@
    3 Ab 960 px hebt sich die Karte beim Hereinscrollen leicht über die beiden anderen (translate, kein Layout-Shift).
    Ohne Unterstützung / reduzierte Bewegung: ruhiger, stehender Goldrand. Versalien-Kicker zurückgenommen (keine generische Optik). */
 .jpr-karte__rolle { text-transform: none; letter-spacing: 0; }
-.jpr-karte__einrichtung { margin: -4px 0 0; font-size: var(--fs-small); font-weight: 600; line-height: 1.45; color: var(--ink-soft); }
-.jpr-karte--tipp { isolation: isolate; border-color: transparent; background: #FFFEFB; box-shadow: 0 30px 60px -30px rgb(140 109 18 / 28%); }
-#preise-start .jpr-karte--tipp { box-shadow: 0 30px 60px -30px rgb(140 109 18 / 28%); }
-.jpr-licht { position: absolute; inset: -2px; z-index: 1; pointer-events: none; border-radius: 26px; padding: 2px;
+.jpr-karte__preisblock { display: grid; gap: 8px; } /* Preis + Einrichtung als EINE Rasterzeile (reihe--buendig, kacheln.css) */
+.jpr-karte__einrichtung { margin: 0; font-size: var(--fs-small); font-weight: 600; line-height: 1.45; color: var(--ink-soft); }
+.jpr-karte--tipp { isolation: isolate; }
+.jpr-licht { position: absolute; inset: -2px; z-index: 1; pointer-events: none; border-radius: calc(var(--karte-radius) + 2px); padding: 2px;
   /* Metallgold-Verlauf (Spec „veredelt“), zweimal hintereinander, damit der Glanz beim Wandern nahtlos bleibt */
   background: linear-gradient(115deg, #B8901C 0%, #EFBF04 16%, #FFE9A0 25%, #D4AF37 34%, #9E7A12 50%, #EFBF04 66%, #FFE9A0 75%, #D4AF37 84%, #B8901C 100%);
   background-size: 320% 100%; background-position: 50% 0;

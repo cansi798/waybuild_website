@@ -3,7 +3,7 @@ title: 'WordPress oder individuelle Website?'
 description: 'WordPress oder individuell entwickelte Website? Ladezeit, Sicherheit, Wartung und Design im ehrlichen Vergleich, und wann WordPress trotzdem passt.'
 kurz:
   - 'WordPress ist flexibel, braucht aber Plugins, Updates und Pflege.'
-  - 'Individuell entwickelte Websites sind schneller, sicherer und ein Unikat.'
+  - 'Individuell entwickelte Websites kommen ohne Plugins aus, laden oft schneller und sind ein Unikat.'
   - 'WordPress passt, wenn Sie viele Inhalte selbst pflegen wollen.'
 datum: 2026-09-28
 ---

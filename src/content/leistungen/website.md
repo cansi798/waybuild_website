@@ -1,12 +1,12 @@
 ---
 # Seitengrenze 15 (Jamil #6055 Fr. 30, Wert wie SEITEN_MAX in config/pakete-abo.ts)
-title: "Ihre Website, fertig betreut"
+title: "Website erstellen lassen, fertig betreut" # SEO 30.11.2026: Kopfbegriff (vorher „Ihre Website, fertig betreut“)
 menuTitel: "Website"
 unterzeile: "Agentur-Qualität im Monatsabo" # Jamil #7120/#7126 b (fester Wortlaut)
 gruppe: gefunden
 station: aufmerksamkeit
-kurz: "Eine Website mit bis zu 15 Seiten, für Handy, Tablet und PC, von uns betreut."
-description: "Ihre Website mit webgold: bis zu 15 Seiten, für Handy, Tablet und PC. Hosting in Deutschland, Updates und Sicherungen sind im Monatspreis enthalten."
+kurz: "Wir erstellen Ihre Homepage mit bis zu 15 Seiten für Handy, Tablet und PC und betreuen sie danach." # SEO 30.11.2026 (vorher „Eine Website mit bis zu 15 Seiten, für Handy, Tablet und PC, von uns betreut.“)
+description: "Website erstellen lassen mit webgold: bis zu 15 Seiten, für Handy, Tablet und PC. Hosting in Deutschland, Updates und Sicherungen im Monatspreis."
 paket: "im Paket Profi-Website"
 fragen:
   - frage: "Wie viele Seiten bekomme ich?"

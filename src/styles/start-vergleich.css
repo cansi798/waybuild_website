@@ -2,8 +2,8 @@
    waybuild-Spalte zart türkis hinterlegt. Zeichen: ✓ Türkis, ⚠ Bernstein, ✗ Rot (nur als Icon-Farbe, Text bleibt dunkel). */
 /* .svg */ /* Hintergrund: zentral im Wechsel Weiß/Creme (global.css, Jamil #5915) */
 .svg .sn-kopf .sn-h2 { max-width: 20ch; margin-inline: auto; }
-.svg-tafel { margin: 0 auto; border: 1px solid var(--sn-linie); border-radius: 24px; overflow: hidden; background: var(--white);
-  box-shadow: var(--sn-schatten); }
+.svg-tafel { margin: 0 auto; border: var(--k-rand); border-radius: var(--karte-radius); overflow: hidden; background: var(--k-flaeche);
+  box-shadow: var(--k-schatten); } /* Rand, Radius, Schatten aus kacheln.css */
 .svg-tabelle { width: 100%; border-collapse: collapse; table-layout: fixed; }
 .svg-tabelle th, .svg-tabelle td { position: relative; padding: 16px 12px; text-align: left; vertical-align: middle; border-top: 1px solid var(--sn-linie);
   min-width: 0; overflow-wrap: break-word; }
@@ -37,7 +37,6 @@
   .svg-tabelle thead .svg-wir { font-size: 0.78rem; }
   .svg-notiz { font-size: 0.74rem; }
   .svg-tabelle td { text-align: center; }
-  .svg-tafel { border-radius: 18px; }
 }
 .svg-legende { list-style: none; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 20px; margin: 18px 0 0; padding: 0; font-size: 0.88rem; color: var(--ink-soft); }
 .svg-legende li { display: inline-flex; align-items: center; gap: 6px; }
