@@ -12,5 +12,7 @@ if (process.env.PUBLIC_PREVIEW === 'true') {
   rmSync('dist/checkliste', { recursive: true, force: true });
   // Zweite Startseite /neu/ ist nur Vorschau und gehört nicht ins Live-Paket
   rmSync('dist/neu', { recursive: true, force: true });
+  // Designrichtungen A–C (Jamil 02.12.2026) sind nur Vorschau
+  for (const d of ['design-a', 'design-b', 'design-c']) rmSync(`dist/${d}`, { recursive: true, force: true });
   console.log('postbuild: dist/.htaccess vorhanden, interne Checkliste und /neu/ entfernt.');
 }

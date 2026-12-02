@@ -54,6 +54,7 @@ export default defineConfig({
         && !new URL(page).pathname.startsWith(`${base.replace(/\/+$/, '')}/neu/`) // zweite Startseite /neu/: nicht in die Sitemap
         && !new URL(page).pathname.startsWith(`${base.replace(/\/+$/, '')}/geschichte/`) // Entwurf /geschichte/ (noindex): nicht in die Sitemap
         && !/\/website-fuer\//.test(page)
+        && !/\/design-[abc]\//.test(page) // Designrichtungen A–C (Jamil 02.12.2026): nur Vorschau
         && !blogEntwuerfe.some((id) => page.replace(/\/$/, '').endsWith(`/blog/${id}`))
         && !altLeistungen.some((slug) => page.replace(/\/$/, '').endsWith(`/leistungen/${slug}`)),
     }),
