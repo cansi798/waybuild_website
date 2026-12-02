@@ -1,0 +1,39 @@
+---
+// Designrichtung C – 5 „Wo Betriebe heute Kunden und Zeit verlieren“ (wie J6Problem, Jamil #6372–#6377, #6954–#6958, #7110):
+// Texte aus J_PROBLEM_NEU + J_PROBLEM_WEG. Statt der Dreh-Bühne steht je Karte das Problem oben (gezeichnetes Symbol) und die
+// Lösung mit webgold darunter – ruhig, ohne Scroll-Anheften, auf allen Geräten gleich lesbar.
+import { hl } from '../../lib/hl';
+import { J_PROBLEM_NEU as N, J_PROBLEM_WEG as W } from '../../config/start-6176';
+import DcSzene from './DcSzene.astro';
+---
+
+<section class="dc-band dc-band--milch" id="problem" aria-labelledby="dc-problem-h">
+  <div class="dc-wrap">
+    <div class="dc-kopf dc-kopf--mitte">
+      <h2 id="dc-problem-h" class="dc-h2"><Fragment set:html={hl(N.titel)} /></h2>
+    </div>
+    <ul class="dc-wandel">
+      {N.karten.map((k, i) => {
+        const l = W.loesungen[i];
+        return (
+          <li class="dc-karte dc-wandel__karte">
+            <div class="dc-wandel__problem">
+              <span class="dc-wandel__bild"><DcSzene art={k.icon as 'brief' | 'puzzle' | 'pfeile' | 'lupe'} /></span>
+              <div>
+                <p class="dc-marke dc-marke--problem">{W.weg.problem}</p>
+                <h3>{k.titel}</h3>
+                <p>{k.text}</p>
+              </div>
+            </div>
+            <div class="dc-wandel__dreh" aria-hidden="true"><span><svg viewBox="0 0 24 24" fill="none" stroke="#2B2118" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v13M6 12l6 6 6-6" /></svg></span></div>
+            <div class="dc-wandel__loesung">
+              <p class="dc-marke dc-marke--loesung">{W.weg.mit}</p>
+              <h3>{l.titel}</h3>
+              <p>{l.inhalt}</p>
+            </div>
+          </li>
+        );
+      })}
+    </ul>
+  </div>
+</section>

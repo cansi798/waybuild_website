@@ -1,0 +1,170 @@
+---
+// Designrichtung C – 10 Abschluss „Bereit zu sehen …“ (wie J6Start, Jamil #6402, #7092, #6907). Texte aus J_START, Feldnamen,
+// Klassen der Felder (js7-*) und das Absende-Skript unverändert aus J6Start übernommen (Web3Forms bzw. E-Mail-Programm, Honeypot,
+// Datenschutz-Häkchen, /danke/). Warme dunkle Fläche, zwei helle Formularkarten; nur der persönliche Weg trägt den Gold-Knopf.
+// Vertrauen: echte Fotos Can + Jamil und die Kontaktwege aus config/site.ts (Telefon/WhatsApp, E-Mail, Mo–Fr 9–17 Uhr).
+import { hl } from '../../lib/hl';
+import { J_START as T } from '../../config/start-6176';
+import { company, phoneTel } from '../../config/site';
+import { href } from '../../lib/paths';
+import Bild from '../Bild.astro';
+import SchnellFelder from '../start6176/SchnellFelder.astro';
+const formKey = import.meta.env.PUBLIC_WEB3FORMS_KEY ?? '';
+const endpoint = formKey ? 'https://api.web3forms.com/submit' : '';
+const G = T.gespraech, S = T.schnell;
+const ds = href('/datenschutz/');
+---
+
+<section class="dc-band dc-dunkel" id="kontakt-bereich" aria-labelledby="dc-start-h">
+  <div class="dc-wrap">
+    <div class="dc-kopf dc-kopf--mitte">
+      <h2 id="dc-start-h" class="dc-h2"><Fragment set:html={hl(T.titel)} /></h2>
+      <p class="dc-lead">{T.unter}</p>
+    </div>
+
+    <div class="dc-formulare" id="kontakt-start">
+      <form class="dc-form" id="start-gespraech" data-js7 data-betreff={G.betreff} data-weg="gespraech" data-endpoint={endpoint} data-key={formKey}
+        data-mailto={company.email} data-thanks={href('/danke/')} novalidate aria-labelledby="dc-g-h">
+        <div class="dc-form__kopf"><p class="dc-form__art">{G.art}</p><span class="dc-form__badge">{G.badge}</span></div>
+        <h3 id="dc-g-h">{G.titel}</h3>
+        <p class="dc-form__text">{G.text}</p>
+        <label class="js7-feld"><span>{G.name}*</span><input name="name" autocomplete="name" required /></label>
+        <label class="js7-feld"><span>{G.kontakt}*</span><input name="kontakt" autocomplete="email" required data-art="kontakt" /></label>
+        <fieldset class="js7-chips">
+          <legend>{G.grob} <small>{G.optional}</small></legend>
+          {G.themen.map((t) => <label class="js7-chip"><input type="radio" name="thema" value={t} /><span>{t}</span></label>)}
+        </fieldset>
+        <input type="text" name="website" class="js7-hp" tabindex="-1" autocomplete="off" aria-hidden="true" />
+        <input type="checkbox" name="botcheck" class="js7-hp" tabindex="-1" autocomplete="off" aria-hidden="true" hidden />
+        <input type="hidden" name="paket" value="" />
+        <label class="js7-check"><input type="checkbox" name="datenschutz" required /><span>Ich habe die <a href={ds}>Datenschutzerklärung</a> gelesen und bin mit der Verarbeitung meiner Angaben zur Bearbeitung der Anfrage einverstanden.*</span></label>
+        <button class="dc-btn dc-btn--gold dc-btn--gross js7-btn" type="submit">{G.knopf}</button>
+        <p class="js7-status" role="status" aria-live="polite"></p>
+      </form>
+
+      <form class="dc-form" id="start-schnell" data-js7 data-betreff={S.betreff} data-weg="schnell" data-endpoint={endpoint} data-key={formKey}
+        data-mailto={company.email} data-thanks={href('/danke/')} novalidate aria-labelledby="dc-s-h">
+        <div class="dc-form__kopf"><p class="dc-form__art">{S.art}</p><span class="dc-form__badge dc-form__badge--hell">{S.badge}</span></div>
+        <h3 id="dc-s-h">{S.titel}</h3>
+        <p class="dc-form__text">{S.text}</p>
+        <label class="js7-feld"><span>{S.url}*</span><input name="website_url" type="text" inputmode="url" autocomplete="url" placeholder={S.urlBeispiel} required data-art="url" /></label>
+        <SchnellFelder />
+        <button class="dc-btn dc-btn--dunkel dc-btn--gross js7-btn" type="submit">{S.knopf}</button>
+        <p class="js7-status" role="status" aria-live="polite"></p>
+      </form>
+    </div>
+
+    <div class="dc-team">
+      <span class="dc-team__fotos">
+        <Bild name="team/can-siebert" alt="Can Siebert" widths={[136, 272]} sizes="68px" />
+        <Bild name="team/jamil-iqbal" alt="Jamil Iqbal" widths={[136, 272]} sizes="68px" />
+      </span>
+      <div class="dc-team__text">
+        <p class="zitat">{T.vertrauen}</p>
+        <p class="dc-team__kontakt">
+          <a href={`tel:${phoneTel()}`}>{company.phone} (auch WhatsApp)</a>
+          <a href={`mailto:${company.email}`}>{company.email}</a>
+          <span>Montag bis Freitag, 9 bis 17 Uhr</span>
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  const MAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+  const TEL = /^[+\d][\d\s/()-]{5,}$/;
+  const URL_OK = (v: string) => { try { const u = new URL(/^https?:\/\//i.test(v) ? v : `https://${v}`); return /\.[a-z]{2,}$/i.test(u.hostname); } catch { return false; } };
+  // Paket-Knöpfe aus Abschnitt 6 (J6Preise, data-paket): gewähltes Paket ins Ziel-Formular übernehmen (MKT-002)
+  document.querySelectorAll<HTMLAnchorElement>('a[data-paket][href^="#start-"]').forEach((a) => a.addEventListener('click', () => {
+    document.querySelectorAll<HTMLInputElement>('form[data-js7] input[name="paket"]').forEach((f) => { f.value = ''; }); // nur das zuletzt gewählte Paket
+    const ziel = document.querySelector<HTMLFormElement>(a.getAttribute('href')!);
+    const feld = ziel?.querySelector<HTMLInputElement>('input[name="paket"]');
+    if (feld) feld.value = a.dataset.paket ?? '';
+  }));
+  // Ohne JavaScript schickt die Hero-Zeile die Adresse per ?website_url=… zum großen Formular: dort vorbelegen
+  const vorgabe = new URLSearchParams(location.search).get('website_url');
+  const grosses = document.querySelector<HTMLInputElement>('#start-schnell input[name="website_url"]');
+  if (vorgabe && grosses && !grosses.value) grosses.value = vorgabe;
+  document.querySelectorAll<HTMLFormElement>('form[data-js7]').forEach((form) => {
+    const status = form.querySelector<HTMLElement>('.js7-status')!;
+    const felder = [...form.querySelectorAll<HTMLInputElement>('input[required], input[data-art="telefon"]')];
+    const meldung = (f: HTMLInputElement): string => {
+      const v = f.value.trim();
+      if (!f.required) return ''; // Telefon ist nur bei WhatsApp/Beides Pflicht
+      if (f.dataset.art === 'telefon') return !v ? f.dataset.fehler! : TEL.test(v) ? '' : f.dataset.pruefen!;
+      if (f.type === 'checkbox') return f.checked ? '' : 'Bitte stimmen Sie der Datenschutzerklärung zu.';
+      if (!v) return f.name === 'name' ? 'Bitte geben Sie Ihren Namen an.' : f.name === 'website_url' ? 'Bitte geben Sie Ihre Website-Adresse an.' : f.name === 'kontakt' ? 'Bitte geben Sie eine Telefonnummer oder E-Mail-Adresse an.' : 'Bitte geben Sie Ihre E-Mail-Adresse an.';
+      if (f.dataset.art === 'kontakt' && !MAIL.test(v) && !TEL.test(v)) return 'Bitte prüfen Sie die Angabe (Telefonnummer oder E-Mail, zum Beispiel name@firma.de).';
+      if (f.dataset.art === 'url' && !URL_OK(v)) return 'Bitte prüfen Sie die Adresse (zum Beispiel www.webgold.io).';
+      if (f.type === 'email' && !MAIL.test(v)) return 'Bitte prüfen Sie die E-Mail-Adresse (zum Beispiel name@firma.de).';
+      return '';
+    };
+    const zeige = (f: HTMLInputElement) => {
+      const id = `${form.id}-fehler-${f.name}`;
+      let el = document.getElementById(id);
+      const text = meldung(f);
+      if (!text) { el?.remove(); f.removeAttribute('aria-invalid'); f.removeAttribute('aria-describedby'); return true; }
+      if (!el) { el = document.createElement('span'); el.id = id; el.className = 'js7-fehler'; (f.type === 'checkbox' ? f.closest('label')! : f).insertAdjacentElement('afterend', el); }
+      el.textContent = text; f.setAttribute('aria-invalid', 'true'); f.setAttribute('aria-describedby', id);
+      return false;
+    };
+    // Rückweg-Auswahl (Jamil #6907): bei WhatsApp oder Beides wird die Telefonnummer Pflicht
+    const tel = form.querySelector<HTMLInputElement>('input[data-art="telefon"]');
+    form.querySelectorAll<HTMLInputElement>('input[name="informiert_per"]').forEach((r) => r.addEventListener('change', () => {
+      if (!tel) return;
+      const pflicht = r.value !== 'E-Mail';
+      tel.required = pflicht;
+      form.querySelector<HTMLElement>('[data-tel-pflicht]')!.hidden = !pflicht;
+      form.querySelector<HTMLElement>('[data-tel-opt]')!.hidden = pflicht;
+      if (!pflicht) zeige(tel); else if (tel.hasAttribute('aria-invalid')) zeige(tel);
+    }));
+    felder.forEach((f) => f.addEventListener(f.type === 'checkbox' ? 'change' : 'input', () => { if (f.hasAttribute('aria-invalid')) zeige(f); }));
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      // Hero-Zeile (Jamil #6927): erst nur die Website-Adresse prüfen, dann klappt der Rest auf; gesendet wird erst im zweiten Schritt
+      const mehr = form.querySelector<HTMLElement>('[data-mehr]');
+      if (mehr?.hidden) {
+        const u = form.querySelector<HTMLInputElement>('input[name="website_url"]')!;
+        if (zeige(u)) { mehr.hidden = false; form.classList.add('ist-offen'); form.querySelector<HTMLInputElement>('input[name="email"]')?.focus(); } else u.focus();
+        return;
+      }
+      const fehlend = felder.filter((f) => !zeige(f)); // zeigt Meldungen am jeweiligen Feld
+      if (fehlend.length) { fehlend[0].focus(); return; }
+      const data = Object.fromEntries(new FormData(form)) as Record<string, string>;
+      if (data.website || data.botcheck) return; // Honeypot + botcheck (Web3Forms-Standardfeld)
+      delete data.website; delete data.botcheck; delete data.datenschutz;
+      if (data.kontakt) { if (MAIL.test(data.kontakt.trim())) data.email = data.kontakt.trim(); else data.telefon = data.kontakt.trim(); }
+      if (data.website_url && !/^https?:\/\//i.test(data.website_url.trim())) data.website_url = `https://${data.website_url.trim()}`;
+      if (!data.paket) delete data.paket;
+      const betreff = `${form.dataset.betreff}${data.thema ? ` (${data.thema})` : ''}${data.informiert_per ? ` – Info per ${data.informiert_per}` : ''}${data.paket ? ` – Paket: ${data.paket}` : ''}`;
+      data.anliegen = betreff;
+      const endpoint = form.dataset.endpoint;
+      if (!endpoint) {
+        const body = Object.entries(data).map(([k, v]) => `${k}: ${v}`).join('\n');
+        location.href = `mailto:${form.dataset.mailto}?subject=${encodeURIComponent(betreff)}&body=${encodeURIComponent(body)}`;
+        status.textContent = 'Ihr E-Mail-Programm hat sich geöffnet. Bitte senden Sie die Nachricht dort ab.';
+        return;
+      }
+      status.textContent = 'Wird gesendet …';
+      const button = form.querySelector<HTMLButtonElement>('button[type="submit"]')!;
+      button.disabled = true;
+      try {
+        const res = await fetch(endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify({ ...data, access_key: form.dataset.key, subject: betreff, from_name: 'webgold Website', ...(data.email ? { replyto: data.email } : {}) }),
+        });
+        const json = await res.json().catch(() => ({}));
+        if (!res.ok || json.success === false) throw new Error(String(res.status));
+        // Danke-Seite mit passenden nächsten Schritten je Weg (?weg=gespraech|schnell, Loop 22.11.2026, MKT-004)
+        const q = new URLSearchParams({ weg: form.dataset.weg ?? '' });
+        if (data.name) q.set('name', data.name.split(' ')[0]);
+        location.href = `${form.dataset.thanks}?${q}`;
+      } catch {
+        button.disabled = false;
+        status.textContent = `Das hat leider nicht geklappt. Bitte schreiben Sie uns direkt an ${form.dataset.mailto}.`;
+      }
+    });
+  });
+</script>

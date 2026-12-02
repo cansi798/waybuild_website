@@ -1,0 +1,25 @@
+---
+// Designrichtung C – 4 Mit der Website anfangen (wie J6Starten, Jamil #7260/#7261): Text links, rechts die wachsende Pflanze,
+// zu der Wünsche per Sprachnachricht, Text und Screenshot wandern.
+import { href } from '../../lib/paths';
+import { DC_STARTEN as T } from './texte';
+import DcSzene from './DcSzene.astro';
+import DcHaken from './DcHaken.astro';
+import DcPfeil from './DcPfeil.astro';
+---
+
+<section class="dc-band" id="starten" aria-labelledby="dc-starten-h">
+  <div class="dc-wrap dc-starten">
+    <div>
+      <div class="dc-kopf">
+        <h2 id="dc-starten-h" class="dc-h2">{T.titel}</h2>
+        <p class="dc-lead">{T.lead}</p>
+      </div>
+      <ul class="dc-starten__liste">
+        {T.punkte.map((p) => <li><DcHaken /><div><strong>{p.titel}</strong><span class="t">{p.text}</span></div></li>)}
+      </ul>
+      <a class="dc-link" href={href(T.link.pfad)}>{T.link.text}<DcPfeil /></a>
+    </div>
+    <div class="dc-starten__bild"><DcSzene art="wachsen" label={T.anim} /></div>
+  </div>
+</section>

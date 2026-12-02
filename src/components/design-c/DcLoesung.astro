@@ -1,0 +1,100 @@
+---
+// Designrichtung C – 6 „Websites und Software nach Maß“ (wie J6Wechsler, Jamil #6378/#6379, #6384, #7088/#7099, #6424, #6460):
+// Texte aus J_MASS + J_BAUKASTEN, echte Bildschirmfotos Bauwelt Handwerk (Testdaten) in einem gezeichneten Geräterahmen.
+// Tabs barrierefrei (tablist/tab/tabpanel, Pfeiltasten), kein Auto-Weiterschalten (ruhiger als die Startseite).
+import { hl } from '../../lib/hl';
+import { J_MASS as T, J_BAUKASTEN as K } from '../../config/start-6176';
+import Icon from '../Icon.astro';
+import Bild from '../Bild.astro';
+import DcPfeil from './DcPfeil.astro';
+const S = T.schritte.slice(0, 3);
+const BW = T.bauwelt;
+---
+
+<section class="dc-band" id="loesung" aria-labelledby="dc-loesung-h">
+  <div class="dc-wrap">
+    <div class="dc-kopf">
+      <h2 id="dc-loesung-h" class="dc-h2"><Fragment set:html={hl(T.titel)} /></h2>
+      <p class="dc-lead">{T.unter}</p>
+    </div>
+
+    <div class="dc-karte dc-baukasten" role="group" aria-labelledby="dc-bk-h">
+      <h3 id="dc-bk-h" class="dc-baukasten__titel">{K.titel}</h3>
+      <ul class="dc-kacheln">
+        {K.kacheln.map((k) => (
+          <li class="dc-kachel">
+            <span class="dc-kachel__i" aria-hidden="true"><Icon name={k.icon} size={24} /></span>
+            <span><strong>{k.titel}</strong><span class="t">{k.text}</span></span>
+          </li>
+        ))}
+      </ul>
+      <div class="dc-baukasten__fuss">
+        <p class="dc-baukasten__satz">{K.satz}</p>
+        <a class="dc-link" href="#dc-beispiel">{K.link}<DcPfeil /></a>
+      </div>
+    </div>
+
+    <div id="dc-beispiel">
+      <h3 class="dc-beispiel__titel">{K.beispielTitel}</h3>
+      <div class="dc-wechsler" data-dc-wechsler>
+        <div>
+          <div class="dc-tabs" role="tablist" aria-label={T.tabsLabel}>
+            {S.map((s, i) => (
+              <button class="dc-tab" type="button" role="tab" id={`dc-tab-${i}`} aria-controls={`dc-panel-${i}`}
+                aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? undefined : '-1'}>
+                <span class="dc-tab__nr" aria-hidden="true">{i + 1}</span>
+                <span class="dc-tab__kurz">{s.kurz}</span>
+                <span class="dc-tab__zitat">{s.problem}</span>
+              </button>
+            ))}
+          </div>
+          <p class="dc-hinweis-geraet">
+            <svg viewBox="0 0 32 32" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="6" width="20" height="14" rx="2" /><path d="M10 25h6M13 20v5" /><rect x="21" y="13" width="8" height="14" rx="1.6" fill="#FFFDF8" /></svg>
+            <span>{T.browserKurz}</span>
+          </p>
+        </div>
+        <div class="dc-panels">
+          {S.map((s, i) => (
+            <div class={`dc-panel${i === 0 ? ' ist-aktiv' : ''}`} role="tabpanel" id={`dc-panel-${i}`} aria-labelledby={`dc-tab-${i}`} tabindex="0">
+              <p class="dc-panel__zitat" aria-hidden="true">{s.problem}</p>
+              <div class="dc-geraet">
+                <div class="dc-geraet__rahmen">
+                  <div class="dc-geraet__leiste" aria-hidden="true"><i></i><i></i><i></i></div>
+                  <div class="dc-geraet__bild">
+                    <Bild name={BW.bilder[i].bild} alt={BW.bilder[i].alt} widths={[480, 800, 1200]} sizes="(min-width: 1200px) 720px, (min-width: 960px) 60vw, calc(100vw - 56px)" />
+                  </div>
+                </div>
+                <p class="dc-label"><span>{T.label}</span>
+                  {i === 0 && <a class="dc-link" href={BW.link.href} target="_blank" rel="noopener">{BW.link.text}<span class="sr-only"> (öffnet in neuem Tab)</span></a>}
+                </p>
+              </div>
+              <p class="dc-panel__warum"><b>{s.titel}.</b> {s.warum}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  const wurzel = document.querySelector<HTMLElement>('[data-dc-wechsler]');
+  if (wurzel) {
+    const tabs = [...wurzel.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
+    const panels = [...wurzel.querySelectorAll<HTMLElement>('[role="tabpanel"]')];
+    let aktiv = 0;
+    const zeigen = (n: number, fokus = false) => {
+      aktiv = (n + tabs.length) % tabs.length;
+      tabs.forEach((t, i) => { const an = i === aktiv; t.setAttribute('aria-selected', String(an)); t.tabIndex = an ? 0 : -1; });
+      panels.forEach((p, i) => p.classList.toggle('ist-aktiv', i === aktiv));
+      if (fokus) tabs[aktiv].focus();
+    };
+    tabs.forEach((t, i) => t.addEventListener('click', () => zeigen(i)));
+    wurzel.querySelector('[role="tablist"]')!.addEventListener('keydown', (e) => {
+      const k = (e as KeyboardEvent).key;
+      const ziel = k === 'ArrowRight' || k === 'ArrowDown' ? aktiv + 1 : k === 'ArrowLeft' || k === 'ArrowUp' ? aktiv - 1 : k === 'Home' ? 0 : k === 'End' ? tabs.length - 1 : null;
+      if (ziel === null) return;
+      e.preventDefault(); zeigen(ziel, true);
+    });
+  }
+</script>

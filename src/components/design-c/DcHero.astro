@@ -1,0 +1,62 @@
+---
+// Designrichtung C – 1 Hero. Inhalt wie J6Hero (Jamil #6176 … #6982, 02.12.2026 „1a“/„3a“): Texte aus J_HERO / J_HERO_SCHNELL,
+// Schnellstart-Zeile mit denselben Feldern (SchnellFelder) und demselben Absende-Skript (in DcStart). Statt Mittelachse: Text links,
+// rechts eine gezeichnete Werkstatt-Szene (Website → Anfrage → Web-App, Handy mit Sprachnachricht).
+// Klasse .jh / .jh-knopfe bleibt, damit die mobile StickyBar erst nach dem Hero-Knopf erscheint (StickyBar.astro).
+import { hl } from '../../lib/hl';
+import { J_HERO as T, J_HERO_SCHNELL as HS, J_START as JS, ALT_ZEIGEN } from '../../config/start-6176';
+import { href } from '../../lib/paths';
+import { company } from '../../config/site';
+import SchnellFelder from '../start6176/SchnellFelder.astro';
+import DcSzene from './DcSzene.astro';
+const formKey = import.meta.env.PUBLIC_WEB3FORMS_KEY ?? '';
+const endpoint = formKey ? 'https://api.web3forms.com/submit' : '';
+const zeigeSchnell = ALT_ZEIGEN.heroSchnell;
+const icons = [
+  // Hosting in Deutschland: Haus mit Server
+  '<path d="M4 11l8-6 8 6v8H4z"/><rect x="8.5" y="12" width="7" height="3" rx="1"/><path d="M10 13.5h.01"/>',
+  // fester Monatspreis: Kalenderblatt
+  '<rect x="4" y="5.5" width="16" height="14" rx="2.5"/><path d="M4 10h16M9 3.5v4M15 3.5v4"/>',
+  // persönliche Betreuung: Person
+  '<circle cx="12" cy="8.5" r="3.5"/><path d="M5 20c.8-4 3.6-6 7-6s6.2 2 7 6"/>',
+];
+---
+
+<section class="dc-band dc-hero jh" aria-labelledby="dc-h1">
+  <div class="dc-wrap dc-hero__raster">
+    <div class="dc-hero__text">
+      <p class="dc-hinweis">
+        <span class="dc-hinweis__i" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#2B2118" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" fill="#EFBF04" /></svg></span>
+        {T.hinweis}
+      </p>
+      <h1 id="dc-h1" class="dc-h1">{T.titel.split(/(?<=\.)\s+/).map((z, i) => <>{i > 0 && ' '}<span class="dc-h1__satz" set:html={hl(z)} /></>)}</h1>
+      <p class="dc-hero__unter">{T.unter}</p>
+      <div class="dc-hero__knopfe jh-knopfe">
+        <a class="dc-btn dc-btn--gold dc-btn--gross" href="#kontakt-start">{T.knopf}</a>
+      </div>
+      {zeigeSchnell && (
+        <form class="dc-schnell" id="hero-schnell" action={`${href('/design-c/')}#start-schnell`} method="get" data-js7 data-betreff={JS.schnell.betreff} data-weg="schnell"
+          data-endpoint={endpoint} data-key={formKey} data-mailto={company.email} data-thanks={href('/danke/')} novalidate aria-label={HS.formular}>
+          <div class="dc-schnell__zeile">
+            <input class="dc-schnell__url" name="website_url" type="text" inputmode="url" autocomplete="url" placeholder={HS.platzhalter} aria-label={HS.label} required data-art="url" />
+            <button class="dc-btn dc-btn--dunkel dc-schnell__knopf" type="submit">{HS.knopf}</button>
+          </div>
+          <div class="dc-schnell__mehr" data-mehr hidden>
+            <SchnellFelder />
+            <button class="dc-btn dc-btn--dunkel js7-btn" type="submit">{JS.schnell.knopf}</button>
+            <p class="js7-status" role="status" aria-live="polite"></p>
+          </div>
+        </form>
+      )}
+      <p class="dc-hero__preise">{T.preiszeile.map((t) => <span>{t}</span>)}</p>
+      <ul class="dc-vertrauen" aria-label="Darauf können Sie sich verlassen">
+        {T.vertrauen.map((t, i) => (
+          <li><span class="dc-vertrauen__i" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#2B2118" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" set:html={icons[i]} /></span>{t}</li>
+        ))}
+      </ul>
+    </div>
+    <div class="dc-hero__bild">
+      <DcSzene art="hero" label={T.fluss.sr.replace('Animation:', 'Zeichnung:')} />
+    </div>
+  </div>
+</section>
