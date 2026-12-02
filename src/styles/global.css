@@ -152,7 +152,8 @@ main[data-stapel] > :nth-child(odd of .section:not(.section--dark), .sb-film, .b
 .btn--ghost { border-color: currentColor; background: transparent; }
 .btn--dark { background: var(--dark); color: var(--paper); }
 
-:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
+/* Fokus: dunkler Außenring (≥3:1 auf Hell) + goldener Innenring (sichtbar auf Dunkel) */
+:focus-visible { outline: 3px solid #111827; outline-offset: 3px; box-shadow: 0 0 0 3px #EFBF04; border-radius: 4px; }
 
 .skip-link {
   position: absolute; left: 16px; top: -100px; z-index: 100;
