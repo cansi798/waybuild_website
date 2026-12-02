@@ -17,10 +17,9 @@ Projektregeln für KI-Agenten. Steckbrief: `BRIEFING.md`. Bei Widerspruch gilt: 
    Sitemap; kein `Content-Signal`, keine eigenen GPTBot/ClaudeBot/…-Blöcke. Vorschau: `Disallow: /`.
    `npm run seo` prüft das (`src/pages/robots.txt.ts`, `scripts/seo-audit.mjs`).
 7. **Keine Abhängigkeiten aktualisieren ohne ausdrückliches Go** (kein `npm audit fix`, kein Versionssprung).
-8. **Gold als Schrift nur lesbar** (Jamil 02.12.2026, Design-Review „2a“): Gold `--gold` #EFBF04 nur für Flächen, Knöpfe
-   (dunkle Schrift), Linien, Rahmen, Unterstreichungen und als Schrift auf dunklem Grund. Gold-farbige SCHRIFT auf Hell
-   (Schlüsselwörter `<mark class="hl">`, Akzente) immer `--gold-text` #8A6D10 (4,9 : 1 auf Weiß; `--hl-farbe` zeigt darauf),
-   Tokens in `src/styles/global.css`. Ein Gold-Knopf je Bildschirm als Haupthandlung, Nebenwege dunkel oder mit Rand.
+8. **Keine goldene Schrift auf Hell** (Jamil #7090 bleibt gültig, 02.12.2026 bestätigt): Schlüsselwörter auf hellem Grund
+   dunkel; Gold `--gold` #EFBF04 nur für Flächen, Knöpfe (dunkle Schrift), Linien, Rahmen, Unterstreichungen und als Schrift auf
+   dunklem Grund. Ein Gold-Knopf je Bildschirm als Haupthandlung, Nebenwege dunkel oder mit Rand.
 9. **Erstberatungs-Knopf heißt überall „Kostenlose Erstberatung“** (Jamil 02.12.2026, „1a“). Preiskarten auf Startseite und
    `/preise/` nur über `src/components/pakete/PreisKarten.astro` (gleiche Optik, nur die Empfehlung mit Goldrahmen, „4a“).
 
