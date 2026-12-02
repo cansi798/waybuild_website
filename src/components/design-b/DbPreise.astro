@@ -1,30 +1,31 @@
 ---
-// Designrichtung B · 9 Preise. Texte aus J_PREISE/AGENTUR_ABO, Preise aus config/pakete-abo.ts – Kartendaten genau wie J6Preise.astro.
-// Karten weiter über die gemeinsame Komponente PreisKarten.astro (CLAUDE.md Regel 9, Jamil „4a“); Richtung B lässt sie hell wie auf
-// /preise/ (gleiche Optik) und passt nur die Überschriften-Schrift an (design-b.css, .dbpr …).
+// Designrichtung B · 7 Preise – nur die zwei Website-Pakete (Jamil 02.12.2026: Web-App nicht mehr im Fokus; die Software-Karte ist entfallen).
+// Karten weiter über die gemeinsame Komponente PreisKarten.astro (CLAUDE.md Regel 9, Jamil „4a“), Kartendaten genau wie J6Preise.astro;
+// Preise aus config/pakete-abo.ts. Zwei Spalten statt drei: nur Layout in design-b.css (.dbpr .jpr-karten).
 import { hl } from '../../lib/hl';
-import { J_PREISE as T, AGENTUR_ABO } from '../../config/start-6176';
-import { ABO_PAKETE, KOMPLETTPAKET as K, euro } from '../../config/pakete-abo';
+import { href } from '../../lib/paths';
+import { J_PREISE as JP, AGENTUR_ABO, PREIS_WERT } from '../../config/start-6176';
+import { ABO_PAKETE, euro } from '../../config/pakete-abo';
 import PreisKarten, { type PreisKarte } from '../pakete/PreisKarten.astro';
+import { PREISE as T } from './texte';
 const [basis, plus] = ABO_PAKETE;
 const karten: PreisKarte[] = [
-  { key: 'basis', rolle: T.rolle.basis, name: basis.name, preis: euro(basis.preis), monat: T.monat, fuer: basis.fuer,
-    liste: basis.leistungen.map((l) => l.text), knopf: T.knopf.basis, href: '#start-schnell', daten: { paket: basis.name }, knopfSr: `: ${basis.name}` },
-  { key: 'plus', rolle: T.rolle.plus, badge: T.badge.plus, name: plus.name, preis: euro(plus.preis), monat: T.monat, fuer: plus.fuer,
-    liste: [T.alles, ...plus.leistungen.map((l) => l.text)], knopf: T.knopf.plus, href: '#start-schnell', daten: { paket: plus.name }, knopfSr: `: ${plus.name}`, tipp: true },
-  { key: 'software', rolle: T.rolle.software, badge: T.badge.software, name: K.name, preis: euro(K.preis), ab: K.ab, monat: `${T.monat}${T.kombinierbar ? ` ${T.kombinierbar}` : ''}`, fuer: K.kurz,
-    liste: [...K.software], knopf: T.knopf.software, href: '#start-gespraech', daten: { paket: K.name }, knopfSr: `: ${K.name}`, plus: true },
+  { key: 'basis', rolle: JP.rolle.basis, name: basis.name, preis: euro(basis.preis), monat: JP.monat, fuer: basis.fuer,
+    liste: basis.leistungen.map((l) => l.text), knopf: JP.knopf.basis, href: '#start-schnell', daten: { paket: basis.name }, knopfSr: `: ${basis.name}` },
+  { key: 'plus', rolle: JP.rolle.plus, badge: JP.badge.plus, name: plus.name, preis: euro(plus.preis), monat: JP.monat, fuer: plus.fuer,
+    liste: [JP.alles, ...plus.leistungen.map((l) => l.text)], knopf: JP.knopf.plus, href: '#start-schnell', daten: { paket: plus.name }, knopfSr: `: ${plus.name}`, tipp: true },
 ];
 ---
 
-<section class="db-sec db-hell db-hell--alt dbpr" id="preise-start" aria-labelledby="dbpr-h">
+<section class="db-sec db-hell dbpr" id="preise-start" aria-labelledby="dbpr-h">
   <div class="wrap">
     <div class="db-kopf">
       <p class="db-kenn">{AGENTUR_ABO}</p>
-      <h2 id="dbpr-h" class="db-h2"><Fragment set:html={hl(T.titel)} /></h2>
-      <p class="db-lead">{T.unter}</p>
+      <h2 id="dbpr-h" class="db-h2"><Fragment set:html={hl(JP.titel)} /></h2>
+      <p class="db-lead">{PREIS_WERT} {T.unter}</p>
     </div>
     <PreisKarten karten={karten} idPrefix="dbpr" />
-    <p class="dbpr-hinweis">{T.hinweis}</p>
+    <p class="dbpr-hinweis">{JP.hinweis} {T.laufzeit}</p>
+    <p class="dbl-fuss"><a class="db-link" href={href(T.details.pfad)}>{T.details.text}<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" /></svg></a></p>
   </div>
 </section>

@@ -1,38 +1,34 @@
 ---
-// Designrichtung B · 5 Problem → Lösung. Texte aus config/start-6176.ts (J_PROBLEM_NEU, J_PROBLEM_WEG; Jamil #6372–#6377, #6954–#7110).
-// Neu: statt Drehkarten zeigt jede Karte Problem (oben, gedämpft) und Lösung mit webgold (unten, mit Goldkante) gleichzeitig –
-// beide immer lesbar. Beim Einblenden zieht sich die Goldkante von links nach rechts (nur mit Bewegung).
+// Designrichtung B · 2 Problem → Lösung, nur Website (Jamil 02.12.2026). Texte: texte.ts (PROBLEM), Quellen dort vermerkt.
+// Jede Karte zeigt Problem (oben, gedämpft) und Lösung mit webgold (unten, mit Goldkante) gleichzeitig; Goldkante zieht beim Einblenden.
 import { hl } from '../../lib/hl';
-import { J_PROBLEM_NEU as N, J_PROBLEM_WEG as W } from '../../config/start-6176';
-import ProblemIcon from '../start6176/ProblemIcon.astro';
+import Icon from '../Icon.astro';
+import { PROBLEM as T } from './texte';
 ---
 
 <section class="db-sec db-hell db-hell--alt" id="problem" aria-labelledby="dbp-h">
   <div class="wrap">
     <div class="db-kopf">
-      <h2 id="dbp-h" class="db-h2"><Fragment set:html={hl(N.titel)} /></h2>
+      <h2 id="dbp-h" class="db-h2"><Fragment set:html={hl(T.titel)} /></h2>
     </div>
     <ol class="dbp-karten">
-      {N.karten.map((k, i) => {
-        const l = W.loesungen[i];
-        return (
-          <li class="dbp-karte" data-db-zeigen style={`--i:${i}`}>
-            <div class="dbp-problem">
-              <div class="dbp-kopf">
-                <span class="dbp-ico" aria-hidden="true"><ProblemIcon icon={k.icon} size={30} /></span>
-                <p class="dbp-marke">{W.weg.problem}</p>
-              </div>
-              <h3 class="dbp-titel">{k.titel}</h3>
-              <p class="dbp-text">{k.text}</p>
+      {T.karten.map((k, i) => (
+        <li class="dbp-karte" data-db-zeigen style={`--i:${i}`}>
+          <div class="dbp-problem">
+            <div class="dbp-kopf">
+              <span class="dbp-ico" aria-hidden="true"><Icon name={k.icon as any} size={26} /></span>
+              <p class="dbp-marke">{T.marke.problem}</p>
             </div>
-            <div class="dbp-loesung">
-              <p class="dbp-marke dbp-marke--gold">{W.weg.mit}</p>
-              <h3 class="dbp-titel">{l.titel}</h3>
-              <p class="dbp-text">{l.inhalt}</p>
-            </div>
-          </li>
-        );
-      })}
+            <h3 class="dbp-titel">{k.problem}</h3>
+            <p class="dbp-text">{k.text}</p>
+          </div>
+          <div class="dbp-loesung">
+            <p class="dbp-marke dbp-marke--gold">{T.marke.mit}</p>
+            <h3 class="dbp-titel">{k.loesung}</h3>
+            <p class="dbp-text">{k.loesungText}</p>
+          </div>
+        </li>
+      ))}
     </ol>
   </div>
 </section>

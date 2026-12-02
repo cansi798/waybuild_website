@@ -1,20 +1,20 @@
 ---
-// Designrichtung B · 1 Hero. Texte wie J6Hero (config/start-6176.ts: J_HERO, J_HERO_SCHNELL, J_START). Neu: helle Bühne (Jamil 02.12.: „nicht so düster“) mit
-// weichem Goldton und echten Kundenseiten im Browser-Rahmen (Bildschirmfotos aus src/assets/bilder/referenzen/, Namen aus
-// config/startseite.ts REFERENZEN), dazu ein Handy mit der Web-App, in der die Anfrage ankommt (Beschriftungen aus J_HERO.fluss).
-// Schnellstart-Zeile wie im Original: Absende-Logik im Skript von DbStart (data-js7), Felder aus SchnellFelder.astro.
+// Designrichtung B · 1 Hero – Website-Verkaufsseite (Jamil 02.12.2026: „Richte alles an Website aus …“). Texte: texte.ts (HERO).
+// Bühne: echte Kundenseiten im Browser-Rahmen (src/assets/bilder/referenzen/, Namen aus config/startseite.ts REFERENZEN) und ein Handy
+// mit einer schematischen mobilen Website (nur Deko). Die Web-App-Ansicht im Handy ist entfallen.
+// Schnellstart-Zeile wie bisher (Nebenweg „Kostenlose Website-Vorschau erhalten“): Absende-Logik im Skript von DbStart (data-js7).
 import { hl } from '../../lib/hl';
-import { J_HERO as T, J_HERO_SCHNELL as HS, J_START as JS, ALT_ZEIGEN } from '../../config/start-6176';
+import { J_HERO, J_HERO_SCHNELL as HS, J_START as JS, ALT_ZEIGEN } from '../../config/start-6176';
 import { REFERENZEN } from '../../config/startseite';
 import { href } from '../../lib/paths';
 import { company } from '../../config/site';
 import Bild from '../Bild.astro';
 import SchnellFelder from '../start6176/SchnellFelder.astro';
+import { HERO as T } from './texte';
 const formKey = import.meta.env.PUBLIC_WEB3FORMS_KEY ?? '';
 const endpoint = formKey ? 'https://api.web3forms.com/submit' : '';
 const ref = (bild: string) => REFERENZEN.liste.find((r) => r.bild === bild)!;
 const vorne = ref('referenzen/bauwelt'), hinten = ref('referenzen/funkelfilm');
-const F = T.fluss;
 ---
 
 <section class="db-hero db-hell jh" aria-labelledby="db-h1">{/* Klasse jh: StickyBar zeigt die Leiste erst, wenn der Hero-Knopf aus dem Blick ist */}
@@ -42,7 +42,7 @@ const F = T.fluss;
           </div>
         </form>
       )}
-      <p class="db-hero__preise">{T.preiszeile.map((t, i) => <span>{t}</span>)}</p>
+      <p class="db-hero__preise">{T.preiszeile}</p>
       <ul class="db-hero__vertrauen" aria-label="Darauf können Sie sich verlassen">
         {T.vertrauen.map((t) => <li><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M20 6 9 17l-5-5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" /></svg>{t}</li>)}
       </ul>
@@ -62,20 +62,17 @@ const F = T.fluss;
         </div>
       </div>
       <div class="db-geraet db-geraet--handy" data-db-tiefe="0.11" aria-hidden="true">
-        <div class="db-handy">
-          <div class="db-handy__kopf"><b>{F.dashboard}</b><span class="db-handy__live"><i></i>live</span></div>
-          <div class="db-handy__spalte">
-            <span class="db-handy__label">{F.spalten[0]}</span>
-            <span class="db-handy__karte db-handy__karte--neu"><b>{F.karte.join(' ')}</b><small>{F.adresse}</small></span>
-            <span class="db-handy__label">{F.spalten[1]}</span>
-            <span class="db-handy__karte"><i></i><i></i></span>
-            <span class="db-handy__karte"><i></i><i></i></span>
-            <span class="db-handy__label">{F.spalten[2]}</span>
-            <span class="db-handy__karte db-handy__karte--fertig"><i></i><i></i></span>
-          </div>
+        <div class="db-handy db-handy--web">
+          <span class="dbw-kopf"><i class="dbw-logo"></i><i class="dbw-menue"></i></span>
+          <span class="dbw-bild"></span>
+          <span class="dbw-zeile dbw-zeile--h"></span>
+          <span class="dbw-zeile"></span>
+          <span class="dbw-zeile dbw-zeile--k"></span>
+          <span class="dbw-knopf">{J_HERO.fluss.knopf}</span>
+          <span class="dbw-kachel"></span><span class="dbw-kachel"></span>
         </div>
       </div>
-      <div class="db-hero__toast" aria-hidden="true"><span class="db-hero__toast-ico"><svg viewBox="0 0 24 24" width="14" height="14"><path d="M20 6 9 17l-5-5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" /></svg></span>{F.karte.join(' ')}</div>
+      <div class="db-hero__toast" aria-hidden="true"><span class="db-hero__toast-ico"><svg viewBox="0 0 24 24" width="14" height="14"><path d="M20 6 9 17l-5-5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" /></svg></span>{J_HERO.fluss.karte.join(' ')}</div>
     </div>
   </div>
   <div class="db-hero__horizont" aria-hidden="true"></div>

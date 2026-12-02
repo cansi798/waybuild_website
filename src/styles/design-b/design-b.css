@@ -105,8 +105,8 @@
 .db-browser img { display: block; width: 100%; height: auto; }
 
 /* Seitenweite Startseiten-Regeln (start-farben.css über BaseLayout, html:root :is(…)) hier gezielt überstimmen */
-html:root .db :is(.db-hero__titel, .db-h2, .db-h3, .dbl-karte__marke, .dbk-punkt__titel, .dbp-titel, .dbe-titel, .dbx-karte__titel, .dbm-tab__kurz,
-  .dbk-marke, .dbu-schluss__satz, .dbs-punkte strong, .dbm-kachel strong, .dbe-zahl, .dbe-punkt, .dbu-marke, .jpr-karte__name, .jpr-karte__preis b) { font-family: var(--db-display); }
+html:root .db :is(.db-hero__titel, .db-h2, .db-h3, .dbp-titel, .dbe-titel, .dbx-karte__titel, .dbb-name, .dbt-name,
+  .dbu-schluss__satz, .dbs-punkte strong, .dbm-kachel strong, .dbe-zahl, .dbe-punkt, .dbu-marke, .jpr-karte__name, .jpr-karte__preis b) { font-family: var(--db-display); }
 html:root .db :is(.db-hero__titel, .db-h2) { font-weight: 800; letter-spacing: -0.03em; }
 html:root .db .db-btn--dunkel.js7-btn { background: #0B1120; border-color: #0B1120; color: #fff; }
 html:root .db .db-btn--dunkel.js7-btn:hover { background: #1C2740; border-color: #1C2740; }
@@ -212,73 +212,6 @@ html:root .db .db-btn--hell.js7-btn { background: #fff; border-color: #fff; colo
 .db--bewegt [data-db-zeigen] { opacity: 0; transform: translateY(28px); transition: opacity 0.7s ease, transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1); transition-delay: calc(var(--i, 0) * 90ms); }
 .db--bewegt [data-db-zeigen].ist-da { opacity: 1; transform: none; }
 
-/* ---------- 2 Leistungen ---------- */
-.dbl-karten { display: grid; gap: 20px; }
-@media (min-width: 860px) { .dbl-karten { grid-template-columns: 1fr 1fr; gap: 24px; } }
-.dbl-karte { position: relative; display: flex; flex-direction: column; gap: 16px; padding: clamp(26px, 3.4vw, 44px); border-radius: 28px; min-width: 0;
-  background: var(--db-hell-alt); border: 1px solid var(--db-rand); }
-.dbl-karte--webapp { background: radial-gradient(120% 80% at 100% 0%, var(--db-gold-zart) 0%, var(--db-gold-hauch) 45%, #fff 80%); border: 1.5px solid rgb(239 191 4 / 65%);
-  box-shadow: 0 40px 80px -46px rgb(176 135 0 / 45%); }
-.dbl-karte__bild { height: 120px; margin-bottom: 8px; border-radius: 16px; display: grid; place-items: center; background: #fff; border: 1px solid var(--db-rand); overflow: hidden; }
-.dbl-mini { display: grid; width: 78%; gap: 7px; }
-.dbl-mini i, .dbl-mini b, .dbl-mini u { display: block; border-radius: 5px; }
-.dbl-mini--web { grid-template-columns: 1fr 1fr 1fr; }
-.dbl-mini--web .l { grid-column: 1 / -1; height: 8px; width: 30%; background: #0B1120; }
-.dbl-mini--web b { grid-column: 1 / 3; height: 30px; background: #E7E5DF; }
-.dbl-mini--web i:not(.l):not(.k) { height: 30px; background: #E7E5DF; }
-.dbl-mini--web .k { grid-column: 1 / 2; height: 12px; background: var(--db-gold); border-radius: 999px; }
-.dbl-mini--web u { grid-column: 2 / 4; height: 12px; background: #F1F0EC; }
-.dbl-mini--app { grid-template-columns: repeat(3, 1fr); }
-.dbl-mini--app i { height: 7px; background: #0B1120; opacity: 0.8; width: 60%; }
-.dbl-mini--app b { height: 44px; background: var(--db-hell-alt); border: 1px solid var(--db-rand); border-radius: 8px; }
-.dbl-mini--app .g { border-color: var(--db-gold); background: var(--db-gold-zart); box-shadow: 0 8px 18px -8px rgb(176 135 0 / 50%); }
-.dbl-karte__marke { margin: 0; font-family: var(--db-display); font-stretch: 115%; font-weight: 850; font-size: clamp(2rem, 1.4rem + 2vw, 2.8rem); line-height: 1; letter-spacing: -0.03em; }
-.dbl-karte__einzeiler { margin: -6px 0 0; font-weight: 700; color: var(--db-tinte); }
-.dbl-karte__was { margin: 0; line-height: 1.65; color: var(--db-tinte-soft); }
-.dbl-int { padding-top: 16px; border-top: 1px solid rgb(239 191 4 / 40%); }
-.dbl-int__titel { margin: 0 0 10px; font-weight: 700; font-size: 0.9rem; }
-.dbl-karte .db-link { margin-top: auto; align-self: start; }
-
-/* ---------- 3 Zusammenspiel ---------- */
-.dbk-anim { display: grid; gap: 12px; align-items: center; max-width: 980px; margin: 0 auto; }
-@media (min-width: 800px) { .dbk-anim { grid-template-columns: 1fr 120px 1fr; gap: 0; align-items: start; } }
-.dbk-marke { display: block; margin-bottom: 10px; text-align: center; font-family: var(--db-display); font-stretch: 112%; font-weight: 750; color: var(--db-tinte); }
-.dbk-browser, .dbk-app { border-radius: 16px; overflow: hidden; border: 1px solid rgb(11 17 32 / 9%); background: #fff; box-shadow: var(--db-schatten-gross); }
-.dbk-browser__inhalt { display: grid; gap: 10px; padding: 20px; background: #fff; }
-.dbk-zeile { height: 9px; width: 55%; border-radius: 5px; background: #E7E5DF; }
-.dbk-zeile--h { height: 14px; width: 75%; background: #0B1120; }
-.dbk-zeile--k { width: 40%; }
-.dbk-feld { height: 26px; border-radius: 8px; border: 1px solid #DCDAD3; background: #FAFAF8; }
-.dbk-knopf { justify-self: start; padding: 8px 16px; border-radius: 999px; background: var(--db-gold); color: #0B1120; font-weight: 700; font-size: 0.82rem; }
-.dbk-app__kopf { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; padding: 12px 16px; border-bottom: 1px solid #ECEAE4; color: var(--db-tinte); font-size: 0.9rem; }
-.dbk-app__kopf span { color: var(--db-tinte-soft); font-size: 0.75rem; }
-.dbk-app__spalten { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 16px; background: #FAFAF8; }
-.dbk-app__spalten > div { display: grid; gap: 8px; align-content: start; }
-.dbk-app__label { color: var(--db-tinte-soft); font-size: 0.75rem; font-weight: 700; }
-.dbk-app__karte { min-height: 40px; padding: 10px; border-radius: 10px; background: #fff; border: 1px solid #E7E5DF; font-size: 0.82rem; }
-.dbk-app__karte--neu { border-color: var(--db-gold); background: var(--db-gold-zart); color: var(--db-tinte); font-weight: 700; box-shadow: 0 10px 22px -12px rgb(176 135 0 / 55%); }
-.dbk-strahl { position: relative; height: 56px; display: grid; place-items: center; }
-.dbk-strahl__linie { width: 3px; height: 100%; border-radius: 3px; background: linear-gradient(180deg, transparent, var(--db-gold), transparent); }
-.dbk-strahl__puls { position: absolute; left: 50%; top: 50%; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%; background: var(--db-gold); box-shadow: 0 0 0 5px rgb(239 191 4 / 25%), 0 0 0 1px #fff inset; }
-@media (min-width: 800px) {
-  .dbk-strahl { height: auto; align-self: stretch; margin-top: 34px; }
-  .dbk-strahl__linie { width: 100%; height: 3px; background: linear-gradient(90deg, transparent, var(--db-gold), transparent); }
-}
-@media (prefers-reduced-motion: no-preference) {
-  .dbk-strahl__puls { animation: dbk-v 3.2s ease-in-out infinite; }
-  .dbk-app__karte--neu { animation: dbk-an 3.2s ease-in-out infinite; }
-  @keyframes dbk-v { 0%, 10% { top: 0; opacity: 0; } 20% { opacity: 1; } 55% { top: 100%; opacity: 1; } 62%, 100% { top: 100%; opacity: 0; } }
-  @keyframes dbk-an { 0%, 55% { opacity: 0.4; transform: translateY(4px); } 66% { opacity: 1; transform: scale(1.04); } 80%, 100% { opacity: 1; transform: none; } }
-  @media (min-width: 800px) {
-    @keyframes dbk-v { 0%, 10% { left: 0; opacity: 0; } 20% { opacity: 1; } 55% { left: 100%; opacity: 1; } 62%, 100% { left: 100%; opacity: 0; } }
-  }
-}
-.dbk-punkte { list-style: none; margin: clamp(48px, 6vw, 80px) 0 0; padding: 0; display: grid; gap: 16px; }
-@media (min-width: 900px) { .dbk-punkte { grid-template-columns: repeat(3, 1fr); } }
-.dbk-punkt { padding: 28px; border-top: 3px solid var(--db-gold); }
-.dbk-punkt__titel { margin: 0 0 10px; font-family: var(--db-display); font-stretch: 108%; font-weight: 750; font-size: 1.2rem; line-height: 1.25; color: var(--db-tinte); }
-.dbk-punkt__text { margin: 0; line-height: 1.65; color: var(--db-tinte-soft); }
-
 /* ---------- 4 Starten ---------- */
 .dbs-raster { display: grid; gap: clamp(40px, 6vw, 80px); align-items: center; }
 @media (min-width: 960px) { .dbs-raster { grid-template-columns: 1.05fr 0.95fr; } }
@@ -325,9 +258,7 @@ html:root .db .db-btn--hell.js7-btn { background: #fff; border-color: #fff; colo
 .db--bewegt .dbp-karte .dbp-loesung::before { transform: scaleX(0); transition: transform 1.2s 0.35s cubic-bezier(0.2, 0.7, 0.2, 1); }
 .db--bewegt .dbp-karte.ist-da .dbp-loesung::before { transform: none; }
 
-/* ---------- 6 Nach Maß ---------- */
-.dbm-bk { margin-bottom: clamp(56px, 8vw, 96px); }
-.dbm-bk .db-h3 { text-align: center; margin-bottom: 28px; }
+/* ---------- Kachel-Raster (3 Was Sie bekommen) + externer Link (6 Beispiele) ---------- */
 .dbm-bk__raster { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 1px;
   background: var(--db-rand); border: 1px solid var(--db-rand); border-radius: 22px; overflow: hidden; }
 @media (min-width: 520px) { .dbm-bk__raster { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
@@ -341,33 +272,7 @@ html:root .db .db-btn--hell.js7-btn { background: #fff; border-color: #fff; colo
   .dbm-kachel { grid-template-columns: 40px minmax(0, 1fr); column-gap: 14px; row-gap: 2px; padding: 18px; }
   .dbm-kachel__ico { grid-row: span 2; margin-bottom: 0; }
 }
-.dbm-bk__fuss { margin-top: 26px; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 10px 24px; text-align: center; }
-.dbm-bk__fuss p { margin: 0; font-weight: 600; }
-.dbm-beispiel { padding: clamp(26px, 4vw, 56px); border-radius: 32px; border: 1px solid var(--db-rand);
-  background: radial-gradient(70% 60% at 90% 0%, var(--db-gold-zart), transparent 60%), var(--db-hell-alt); }
-.dbm-beispiel__titel { color: var(--db-tinte); margin-bottom: 28px; }
-.dbm-wechsler { display: grid; gap: 24px; }
-@media (min-width: 960px) { .dbm-wechsler { grid-template-columns: minmax(0, 0.8fr) minmax(0, 2fr); gap: 40px; align-items: start; } }
-.dbm-tabs { display: grid; gap: 10px; }
-.dbm-tab { display: grid; gap: 6px; text-align: left; padding: 16px 18px; border-radius: 16px; border: 1.5px solid var(--db-rand); background: #fff;
-  color: var(--db-tinte-soft); font: inherit; cursor: pointer; transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease; }
-.dbm-tab:hover { border-color: #B8B5AC; }
-.dbm-tab[aria-selected='true'] { border-color: var(--db-gold); background: var(--db-gold-hauch); color: #3B4556; box-shadow: inset 4px 0 0 var(--db-gold), var(--db-schatten); }
-.dbm-tab:focus-visible { outline: 3px solid var(--db-tinte); outline-offset: 2px; }
-.dbm-tab__kurz { font-family: var(--db-display); font-stretch: 108%; font-weight: 750; font-size: 1.05rem; color: var(--db-tinte); }
-.dbm-tab__zitat { font-size: 0.92rem; line-height: 1.5; }
-.dbm-hinweis { display: flex; gap: 10px; align-items: center; margin: 8px 0 0; font-size: 0.88rem; color: var(--db-tinte-soft); }
-.dbm-hinweis svg { flex: none; color: var(--db-tinte); }
-.dbm-panels { display: grid; min-width: 0; }
-.dbm-panel { grid-area: 1 / 1; min-width: 0; visibility: hidden; opacity: 0; transform: translateY(10px); transition: opacity 0.4s ease, transform 0.5s ease, visibility 0s 0.4s; }
-.dbm-panel.ist-aktiv { visibility: visible; opacity: 1; transform: none; transition: opacity 0.4s ease, transform 0.5s ease; }
-.dbm-panel:focus-visible { outline: 3px solid var(--db-tinte); outline-offset: 6px; border-radius: 14px; }
-.dbm-browser { box-shadow: 0 2px 6px rgb(11 17 32 / 5%), 0 50px 100px -48px rgb(11 17 32 / 40%); }
-.dbm-label { margin: 16px 0 0; font-size: 0.85rem; color: var(--db-tinte-soft); font-weight: 700; }
-.dbm-warum { margin: 8px 0 0; line-height: 1.65; color: var(--db-tinte-soft); max-width: 70ch; }
-.dbm-warum b { color: var(--db-tinte); }
 .dbm-extern { display: inline-block; margin-top: 10px; color: var(--db-tinte); font-weight: 700; text-underline-offset: 4px; text-decoration-thickness: 2px; text-decoration-color: var(--db-gold); }
-@media (prefers-reduced-motion: reduce) { .dbm-panel, .dbm-panel.ist-aktiv { transition: none; transform: none; } }
 
 /* ---------- 7 Erst sehen ---------- */
 .dbe { --dbe-p: 1; list-style: none; margin: 0; padding: 0; position: relative; display: grid; gap: 0; }
@@ -403,7 +308,8 @@ html:root .db .db-btn--hell.js7-btn { background: #fff; border-color: #fff; colo
 .dbu-chat { display: grid; gap: 36px; }
 .dbu-paar { display: grid; gap: 12px; }
 .dbu-blase { margin: 0; max-width: 88%; padding: 16px 20px; line-height: 1.6; }
-.dbu-blase--kunde { justify-self: start; border-radius: 20px 20px 20px 6px; background: var(--db-hell-alt); border: 1px solid var(--db-rand); font-weight: 600; color: var(--db-tinte); }
+.dbu-blase--kunde { justify-self: start; border-radius: 20px 20px 20px 6px; background: #fff; font-family: var(--font-body); font-size: 1rem; letter-spacing: 0; border: 1px solid var(--db-rand); font-weight: 600; color: var(--db-tinte); }
+.dbu-blase--web p { margin: 0; }
 .dbu-blase--web { justify-self: end; display: grid; gap: 6px; border-radius: 20px 20px 6px 20px; background: var(--db-gold-zart); border: 1px solid rgb(239 191 4 / 70%); color: #2D3748;
   box-shadow: 0 20px 40px -28px rgb(176 135 0 / 55%); }
 .dbu-marke { justify-self: start; font-family: var(--db-display); font-stretch: 110%; font-weight: 800; font-size: 0.85rem; color: var(--db-tinte); }
@@ -414,7 +320,9 @@ html:root .db .db-btn--hell.js7-btn { background: #fff; border-color: #fff; colo
 @media (max-width: 560px) { .dbu-blase { max-width: 100%; } }
 
 /* ---------- 9 Preise (gemeinsame PreisKarten in ihrer normalen hellen Optik wie auf /preise/, nur weiches Goldlicht dahinter) ---------- */
-.dbpr { overflow: hidden; isolation: isolate; background: radial-gradient(60% 50% at 50% 38%, rgb(255 216 77 / 22%), transparent 70%), var(--db-hell-alt); }
+.dbpr { overflow: hidden; isolation: isolate; background: radial-gradient(60% 50% at 50% 42%, rgb(255 216 77 / 20%), transparent 70%), var(--db-hell); }
+/* nur zwei Website-Pakete: zwei Spalten, mittig (gemeinsame Kartenoptik bleibt) */
+@media (min-width: 760px) { .dbpr .jpr-karten { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 880px; margin-inline: auto; column-gap: 24px; } }
 .dbpr .jpr-karten { padding-top: 16px; }
 .dbpr .jpr-karte__preis b { font-stretch: 110%; }
 .dbpr-hinweis { margin: 32px auto 0; max-width: 70ch; text-align: center; font-size: 0.9rem; line-height: 1.6; color: var(--db-tinte-soft); }
@@ -462,3 +370,60 @@ html:root .db .db-btn--hell.js7-btn { background: #fff; border-color: #fff; colo
 .db .js7-fehler { display: block; font-size: 0.85rem; font-weight: 600; color: #B42318; }
 .db .js7-status { margin: 0; font-size: 0.9rem; font-weight: 600; }
 .db .js7-status:empty { display: none; }
+
+/* ---------- Website-Verkaufsseite (Jamil 02.12.2026): neue Bausteine ---------- */
+/* Hero: Handy mit schematischer mobiler Website statt Web-App (nur Deko) */
+.db-handy--web { background: #0B1120; padding: 9px; gap: 7px; }
+.db-handy--web > span { display: block; flex: none; }
+.dbw-kopf { display: flex !important; justify-content: space-between; align-items: center; margin: 12px 4px 2px; }
+.dbw-logo { width: 38%; height: 7px; border-radius: 4px; background: var(--db-gold); }
+.dbw-menue { width: 14px; height: 8px; border-block: 2px solid #A7B1C2; }
+.dbw-bild { height: 26%; border-radius: 10px; background: linear-gradient(135deg, #2A3550, #18213A 60%), #18213A; border: 1px solid rgb(255 255 255 / 8%); }
+.dbw-zeile { height: 7px; width: 70%; margin-inline: 4px; border-radius: 4px; background: #2E3A57; }
+.dbw-zeile--h { height: 10px; width: 85%; background: #E8ECF3; }
+.dbw-zeile--k { width: 48%; }
+.dbw-knopf { align-self: start; margin: 4px; padding: 6px 10px; border-radius: 999px; background: var(--db-gold); color: #0B1120; font-weight: 700; font-size: 0.62rem; white-space: nowrap; }
+.dbw-kachel { height: 30px; border-radius: 8px; background: #18213A; border: 1px solid rgb(255 255 255 / 8%); }
+@media (max-width: 640px) { .dbw-kachel { display: none !important; } .dbw-knopf { font-size: 0.55rem; padding: 5px 8px; } }
+
+/* 3 Was Sie bekommen: acht Kacheln, ab 1100 px vier Spalten */
+@media (min-width: 1100px) { .dbl-raster { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.dbl-fuss { margin: 32px 0 0; text-align: center; }
+
+/* 5 Ablauf: Punkte stehen jetzt auf Weiß */
+.dbe-punkt { box-shadow: 0 0 0 6px #fff, 0 10px 22px -8px rgb(176 135 0 / 60%); }
+.dbe--anim .dbe-station:not(.ist-an) .dbe-punkt { box-shadow: 0 0 0 6px #fff, inset 0 0 0 1.5px #CFCBC1; }
+
+/* 6 Beispiele */
+.dbb-liste { list-style: none; margin: 0; padding: 0; display: grid; gap: 24px; }
+@media (min-width: 700px) { .dbb-liste { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1000px) { .dbb-liste { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.dbb-karte { display: grid; grid-template-rows: auto 1fr; min-width: 0; border-radius: 24px; overflow: hidden; background: #fff; border: 1px solid var(--db-rand); box-shadow: var(--db-schatten); }
+.dbb-browser { border-radius: 0; border: 0; border-bottom: 1px solid var(--db-rand); box-shadow: none; }
+.dbb-browser img { aspect-ratio: 16 / 10; object-fit: cover; object-position: top; }
+.dbb-text { display: grid; align-content: start; gap: 10px; padding: 22px 24px 26px; }
+.dbb-text p { margin: 0; }
+.dbb-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; font-size: 0.85rem; color: var(--db-tinte-soft); }
+.dbb-status { padding: 3px 10px; border-radius: 999px; background: var(--db-hell-alt); box-shadow: inset 0 0 0 1px var(--db-rand); color: var(--db-tinte); font-weight: 700; font-size: 0.78rem; }
+.dbb-status--online { background: var(--db-gold); box-shadow: none; color: #0B1120; }
+.dbb-name { margin: 0; font-family: var(--db-display); font-stretch: 108%; font-weight: 800; font-size: 1.35rem; line-height: 1.15; color: var(--db-tinte); }
+.dbb-gemacht { line-height: 1.6; color: var(--db-tinte); }
+.dbb-ergebnis { padding-top: 10px; border-top: 1px solid var(--db-rand); font-size: 0.88rem; line-height: 1.55; color: var(--db-tinte-soft); }
+.dbb-text .dbm-extern { justify-self: start; margin-top: 2px; }
+
+/* 9 Team und Kontakt */
+.dbt-raster { display: grid; gap: 20px; }
+@media (min-width: 900px) { .dbt-raster { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.dbt-person { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 20px; align-items: start; padding: 26px; min-width: 0; }
+.dbt-foto, .dbt-person img { width: 96px; height: 96px; border-radius: 50%; object-fit: cover; background: var(--db-hell-alt); box-shadow: 0 0 0 3px #fff, 0 0 0 5px var(--db-gold); }
+.dbt-name { margin: 0; font-family: var(--db-display); font-stretch: 108%; font-weight: 800; font-size: 1.3rem; line-height: 1.2; color: var(--db-tinte); }
+.dbt-rolle { margin: 4px 0 10px; font-weight: 700; font-size: 0.9rem; color: var(--db-tinte-soft); }
+.dbt-aufgabe { margin: 0; line-height: 1.6; color: var(--db-tinte-soft); }
+.dbt-kontakt { display: grid; align-content: start; gap: 12px; padding: 26px; border-radius: var(--db-r); background: var(--db-gold-hauch); border: 1.5px solid rgb(239 191 4 / 70%); min-width: 0; }
+.dbt-knoepfe { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 4px; }
+.dbt-mail { justify-self: start; color: var(--db-tinte); font-weight: 700; text-underline-offset: 4px; text-decoration-thickness: 2px; text-decoration-color: var(--db-gold); overflow-wrap: anywhere; }
+
+/* 10 Abschluss: eine kleine Zeile zur individuellen Software (Jamil 02.12.2026) */
+.dbx-mehr { margin: 28px 0 0; text-align: center; font-size: 0.92rem; }
+.dbx-mehr a { color: var(--db-soft); text-underline-offset: 4px; text-decoration-color: rgb(239 191 4 / 60%); }
+.dbx-mehr a:hover { color: var(--db-text); }

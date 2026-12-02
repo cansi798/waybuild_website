@@ -1,0 +1,47 @@
+---
+// Designrichtung B · 8 Fragen – nur Website (Jamil 02.12.2026; ersetzt „Keine Angst vor dem Umstieg“ mit den Software-Fragen).
+// Fragen und Antworten WÖRTLICH von der Seite: /leistungen/website/ (Content-Eintrag leistungen/website, Feld fragen) und FAQ_PAKETE
+// (config/pakete-abo.ts, wie auf /preise/). Überschrift/Unterzeile: texte.ts (FRAGEN). Gesprächsverlauf wie in einer App.
+import { getEntry } from 'astro:content';
+import { hl } from '../../lib/hl';
+import { href } from '../../lib/paths';
+import { FAQ_PAKETE } from '../../config/pakete-abo';
+import { J_UMSTIEG } from '../../config/start-6176';
+import { FRAGEN as T } from './texte';
+const website = await getEntry('leistungen', 'website');
+const ausWebsite = (q: string) => website!.data.fragen.find((f) => f.frage === q)!;
+const ausPaketen = (q: string) => { const f = FAQ_PAKETE.find((x) => x.q === q)!; return { frage: f.q, antwort: f.a }; };
+const paare = [
+  ausWebsite('Muss ich mich selbst um die Technik kümmern?'),
+  ausWebsite('Wann ist meine Website online?'),
+  ausPaketen('Gibt es Einrichtungskosten?'),
+  ausPaketen('Wie lange läuft der Vertrag?'),
+  ausPaketen('Warum 24 Monate?'),
+  ausWebsite('Kann ich meine bestehende Domain behalten?'),
+  ausPaketen('Kann ich das Paket später wechseln?'),
+].filter(Boolean);
+---
+
+<section class="db-sec db-hell db-hell--alt" id="fragen" aria-labelledby="dbu-h">
+  <div class="wrap dbu-raster">
+    <div class="db-kopf db-kopf--links dbu-kopf">
+      <h2 id="dbu-h" class="db-h2"><Fragment set:html={hl(T.titel)} /></h2>
+      <p class="db-lead">{T.unter}</p>
+    </div>
+    <div class="dbu-chat">
+      {paare.map((k) => (
+        <div class="dbu-paar" data-db-zeigen>
+          <h3 class="dbu-blase dbu-blase--kunde">{k.frage}</h3>
+          <div class="dbu-blase dbu-blase--web">
+            <span class="dbu-marke" aria-hidden="true">webgold</span>
+            <p>{k.antwort}</p>
+          </div>
+        </div>
+      ))}
+      <div class="dbu-schluss">
+        <p class="dbu-schluss__satz">{T.schluss}</p>
+        <p class="dbu-mehr">{J_UMSTIEG.mehr} <a class="db-link db-link--inline" href={href(J_UMSTIEG.mehrLink.pfad)}>{J_UMSTIEG.mehrLink.text}</a></p>
+      </div>
+    </div>
+  </div>
+</section>

@@ -1,12 +1,8 @@
 ---
-// Designrichtung B · 4 Starten. Texte wörtlich aus J6Starten.astro (Jamil #7260/#7261, 24.11.2026).
-// Neu: rechts eine helle Karte „Ihr Wunsch → umgesetzt → Ihre Lösung wächst“ mit wachsenden Goldbalken (nur CSS).
-import { href } from '../../lib/paths';
-const punkte = [
-  { titel: 'Agentur-Qualität, ohne den Agenturpreis', text: 'Professionell gestaltet und sauber gebaut – im festen Monatsabo statt mit den hohen Einmalkosten, die klassische Agenturen oft aufrufen.' },
-  { titel: 'Wächst mit Ihrem Unternehmen', text: 'Starten Sie mit der Website. Später erweitern Sie Stück für Stück zur Web-App – genau dann, wenn Ihr Betrieb es braucht.' },
-  { titel: 'Änderungen? Eine Nachricht genügt', text: 'Schicken Sie uns Ihren Wunsch per Sprachnachricht, Text oder Screenshot. Wir setzen ihn um – ohne Ticketsystem, ohne Aufwand.' },
-];
+// Designrichtung B · 4 Änderungen per Nachricht (Website-Fassung, Jamil 02.12.2026). Texte: texte.ts (NACHRICHT); der frühere Punkt
+// „Wächst mit Ihrem Unternehmen … zur Web-App“ ist entfallen. Rechts die helle Karte „Ihr Wunsch → umgesetzt“ mit Goldbalken (nur CSS).
+import { hl } from '../../lib/hl';
+import { NACHRICHT as T } from './texte';
 const typen = [
   { t: 'Sprachnachricht', d: 'M12 3a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3z M6 11a6 6 0 0 0 12 0 M12 17v3' },
   { t: 'Textnachricht', d: 'M4 5h16v11H8l-4 3z' },
@@ -14,29 +10,28 @@ const typen = [
 ];
 ---
 
-<section class="db-sec db-hell" id="starten" aria-labelledby="dbs-h">
+<section class="db-sec db-hell db-hell--alt" id="starten" aria-labelledby="dbs-h">
   <div class="wrap dbs-raster">
     <div>
       <div class="db-kopf db-kopf--links">
-        <h2 id="dbs-h" class="db-h2">Fangen Sie mit Ihrer Website an</h2>
-        <p class="db-lead">Agentur-Qualität im Monatsabo – und wenn Sie mehr brauchen, wächst alles mit Ihnen mit.</p>
+        <h2 id="dbs-h" class="db-h2"><Fragment set:html={hl(T.titel)} /></h2>
+        <p class="db-lead">{T.unter}</p>
       </div>
       <ul class="dbs-punkte">
-        {punkte.map((p) => (
+        {T.punkte.map((p) => (
           <li><strong>{p.titel}</strong><span>{p.text}</span></li>
         ))}
       </ul>
-      <a class="db-link" href={href('/leistungen/website/')}>Mehr zur Website<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" /></svg></a>
     </div>
 
-    <div class="dbs-anim" data-db-zeigen role="img" aria-label="Animation: Sie schicken einen Wunsch per Sprachnachricht, Text oder Screenshot. Er wird umgesetzt, und Ihre Lösung wächst Schritt für Schritt.">
-      <span class="dbs-anim__label" aria-hidden="true">Ihr Wunsch</span>
+    <div class="dbs-anim" data-db-zeigen role="img" aria-label={T.aria}>
+      <span class="dbs-anim__label" aria-hidden="true">{T.anim.oben}</span>
       <ul class="dbs-typen" aria-hidden="true">
         {typen.map((x, i) => <li style={`--i:${i}`}><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d={x.d} /></svg>{x.t}</li>)}
       </ul>
-      <span class="dbs-umgesetzt" aria-hidden="true">umgesetzt ✓</span>
+      <span class="dbs-umgesetzt" aria-hidden="true">{T.anim.mitte}</span>
       <div class="dbs-balken" aria-hidden="true"><i style="--h:28%"></i><i style="--h:46%"></i><i style="--h:68%"></i><i style="--h:94%"></i></div>
-      <span class="dbs-anim__label dbs-anim__label--unten" aria-hidden="true">Ihre Lösung wächst</span>
+      <span class="dbs-anim__label dbs-anim__label--unten" aria-hidden="true">{T.anim.unten}</span>
     </div>
   </div>
 </section>

@@ -1,5 +1,6 @@
 ---
-// Designrichtung B · 10 Abschluss „Bereit zu sehen …“. Texte aus config/start-6176.ts (J_START; Jamil #6402, #6907, #7092).
+// Designrichtung B · 10 Abschluss. Texte aus config/start-6176.ts (J_START; Jamil #6402, #6907, #7092); Website-Fassung (Jamil 02.12.2026):
+// Titel, Art, Badge, Text, Themen und Knopf der Gesprächs-Karte aus texte.ts (ABSCHLUSS), dazu ganz unten der eine kleine Software-Hinweis.
 // Formulare, Anker (#kontakt-start, #start-gespraech, #start-schnell), Feldnamen und Absende-Skript unverändert aus J6Start.astro
 // übernommen (Web3Forms bzw. E-Mail-Programm, Honeypot, Datenschutz, /danke/). Neu ist nur das Aussehen (design-b.css, .dbx …).
 import { hl } from '../../lib/hl';
@@ -8,6 +9,7 @@ import { company } from '../../config/site';
 import { href } from '../../lib/paths';
 import Bild from '../Bild.astro';
 import SchnellFelder from '../start6176/SchnellFelder.astro';
+import { ABSCHLUSS as A } from './texte';
 const formKey = import.meta.env.PUBLIC_WEB3FORMS_KEY ?? '';
 const endpoint = formKey ? 'https://api.web3forms.com/submit' : '';
 const G = T.gespraech, S = T.schnell;
@@ -18,33 +20,33 @@ const ds = href('/datenschutz/');
   <div class="dbx__schein" aria-hidden="true"></div>
   <div class="wrap">
     <div class="db-kopf">
-      <h2 id="dbx-h" class="db-h2 db-h2--gross"><Fragment set:html={hl(T.titel)} /></h2>
+      <h2 id="dbx-h" class="db-h2 db-h2--gross"><Fragment set:html={hl(A.titel)} /></h2>
       <p class="db-lead">{T.unter}</p>
     </div>
 
     <div class="dbx-karten" id="kontakt-start">
       <form class="dbx-karte dbx-karte--haupt" id="start-gespraech" data-js7 data-betreff={G.betreff} data-weg="gespraech" data-endpoint={endpoint} data-key={formKey}
         data-mailto={company.email} data-thanks={href('/danke/')} novalidate aria-labelledby="dbx-g-h">
-        <div class="dbx-karte__kopf"><p class="dbx-karte__art">{G.art}</p><span class="dbx-badge">{G.badge}</span></div>
+        <div class="dbx-karte__kopf"><p class="dbx-karte__art">{A.gespraech.art}</p><span class="dbx-badge">{A.gespraech.badge}</span></div>
         <h3 id="dbx-g-h" class="dbx-karte__titel">{G.titel}</h3>
-        <p class="dbx-karte__text">{G.text}</p>
+        <p class="dbx-karte__text">{A.gespraech.text}</p>
         <label class="js7-feld"><span>{G.name}*</span><input name="name" autocomplete="name" required /></label>
         <label class="js7-feld"><span>{G.kontakt}*</span><input name="kontakt" autocomplete="email" required data-art="kontakt" /></label>
         <fieldset class="js7-chips">
           <legend>{G.grob} <small>{G.optional}</small></legend>
-          {G.themen.map((t) => <label class="js7-chip"><input type="radio" name="thema" value={t} /><span>{t}</span></label>)}
+          {A.gespraech.themen.map((t) => <label class="js7-chip"><input type="radio" name="thema" value={t} /><span>{t}</span></label>)}
         </fieldset>
         <input type="text" name="website" class="js7-hp" tabindex="-1" autocomplete="off" aria-hidden="true" />
         <input type="checkbox" name="botcheck" class="js7-hp" tabindex="-1" autocomplete="off" aria-hidden="true" hidden />
         <input type="hidden" name="paket" value="" />
         <label class="js7-check"><input type="checkbox" name="datenschutz" required /><span>Ich habe die <a href={ds}>Datenschutzerklärung</a> gelesen und bin mit der Verarbeitung meiner Angaben zur Bearbeitung der Anfrage einverstanden.*</span></label>
-        <button class="db-btn db-btn--gold db-btn--gross js7-btn" type="submit">{G.knopf}</button>
+        <button class="db-btn db-btn--gold db-btn--gross js7-btn" type="submit">{A.gespraech.knopf}</button>
         <p class="js7-status" role="status" aria-live="polite"></p>
       </form>
 
       <form class="dbx-karte" id="start-schnell" data-js7 data-betreff={S.betreff} data-weg="schnell" data-endpoint={endpoint} data-key={formKey}
         data-mailto={company.email} data-thanks={href('/danke/')} novalidate aria-labelledby="dbx-s-h">
-        <div class="dbx-karte__kopf"><p class="dbx-karte__art">{S.art}</p><span class="dbx-badge dbx-badge--ruhig">{S.badge}</span></div>
+        <div class="dbx-karte__kopf"><p class="dbx-karte__art">{A.schnell.art}</p><span class="dbx-badge dbx-badge--ruhig">{S.badge}</span></div>
         <h3 id="dbx-s-h" class="dbx-karte__titel">{S.titel}</h3>
         <p class="dbx-karte__text">{S.text}</p>
         <label class="js7-feld"><span>{S.url}*</span><input name="website_url" type="text" inputmode="url" autocomplete="url" placeholder={S.urlBeispiel} required data-art="url" /></label>
@@ -61,6 +63,7 @@ const ds = href('/datenschutz/');
       </span>
       <p>{T.vertrauen}</p>
     </div>
+    <p class="dbx-mehr"><a href={href(A.software.pfad)}>{A.software.text}&nbsp;→</a></p>
   </div>
 </section>
 

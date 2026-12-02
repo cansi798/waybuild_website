@@ -1,41 +1,43 @@
 ---
-// DESIGNRICHTUNG B „Bold Modern Tech“ (Jamil 02.12.2026: sichtbarer Qualitätssprung, drei Richtungen A–C zur Auswahl).
+// DESIGNRICHTUNG B „Bold Modern Tech“ (Jamil 02.12.2026: sichtbarer Qualitätssprung, drei Richtungen A–C zur Auswahl), helle Fassung.
 // NUR VORSCHAU: noindex, nicht in Sitemap und nicht im Live-Paket (astro.config.mjs + scripts/postbuild.mjs, Commit eae2864).
-// Gleiche Inhalte, Texte und Reihenfolge wie die Startseite (src/pages/index.astro, Stand eae2864): Hero · Leistungen · Zusammenspiel
-// · Starten · Problem · Nach Maß · Erst sehen · Umstieg · Preise · Abschluss. Texte aus denselben Quellen (config/start-6176.ts,
-// config/pakete-abo.ts); wo die Startseite Texte direkt in der Komponente hat (J6Leistungen/J6Kombi/J6Starten), wörtlich übernommen.
-// Neues Aussehen: Komponenten src/components/design-b/, Stil src/styles/design-b/. Keine bestehende Datei geändert.
+// SEIT 02.12.2026 reine WEBSITE-Verkaufsseite (Jamil: „Richte alles an Website aus. Web-App steht hier nicht mehr im Fokus. Das kann unter
+// Leistungen stehen, aber die Hauptseite soll marketingtechnisch Websites mit Leichtigkeit verkaufen.“). Aufbau nach AIDA/PAS:
+// Hero · Problem → Lösung · Was Sie bekommen · Änderungen per Nachricht · So läuft es ab · Beispiele · Preise (nur Website-Pakete)
+// · Fragen · Team/Kontakt · Abschluss mit Formularen (+ eine kleine Zeile zur individuellen Software).
+// Alle Texte mit Herkunft ([Seite] / [NEU]) in src/components/design-b/texte.ts; Preise nur aus config/pakete-abo.ts.
+// Die Startseite (src/pages/index.astro) bleibt unverändert.
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import DbHero from '../../components/design-b/DbHero.astro';
-import DbLeistungen from '../../components/design-b/DbLeistungen.astro';
-import DbKombi from '../../components/design-b/DbKombi.astro';
-import DbStarten from '../../components/design-b/DbStarten.astro';
 import DbProblem from '../../components/design-b/DbProblem.astro';
-import DbMass from '../../components/design-b/DbMass.astro';
+import DbLeistungen from '../../components/design-b/DbLeistungen.astro';
+import DbStarten from '../../components/design-b/DbStarten.astro';
 import DbErst from '../../components/design-b/DbErst.astro';
-import DbUmstieg from '../../components/design-b/DbUmstieg.astro';
+import DbBeispiele from '../../components/design-b/DbBeispiele.astro';
 import DbPreise from '../../components/design-b/DbPreise.astro';
+import DbFragen from '../../components/design-b/DbFragen.astro';
+import DbTeam from '../../components/design-b/DbTeam.astro';
 import DbStart from '../../components/design-b/DbStart.astro';
 import { euro, aboPreisAb } from '../../config/pakete-abo';
 import '../../styles/design-b/design-b.css';
 import archivo from '../../assets/design-b/archivo-latin-wdth-normal.woff2?url';
 
-const titel = 'Designrichtung B – Website-Abo und Web-App';
-const beschreibung = `Vorschau Designrichtung B der webgold Startseite: Website-Abo ab ${euro(aboPreisAb())} im Monat netto, auf Wunsch mit Web-App.`;
+const titel = 'Designrichtung B – Ihre Website im Monatsabo';
+const beschreibung = `Vorschau Designrichtung B: professionelle Website mit Hosting, Sicherheit und Betreuung ab ${euro(aboPreisAb())} im Monat netto, ohne Einrichtungskosten.`;
 ---
 
 <BaseLayout title={titel} description={beschreibung} noindex stapel>
   <link slot="head" rel="preload" href={archivo} as="font" type="font/woff2" crossorigin />
   <div class="db">
     <DbHero />
-    <DbLeistungen />
-    <DbKombi />
-    <DbStarten />
     <DbProblem />
-    <DbMass />
+    <DbLeistungen />
+    <DbStarten />
     <DbErst />
-    <DbUmstieg />
+    <DbBeispiele />
     <DbPreise />
+    <DbFragen />
+    <DbTeam />
     <DbStart />
   </div>
 </BaseLayout>

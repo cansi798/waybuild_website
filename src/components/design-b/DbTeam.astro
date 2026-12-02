@@ -1,0 +1,42 @@
+---
+// Designrichtung B · 9 Team und persönlicher Kontakt (Jamil 02.12.2026, Website-Verkaufsseite). Namen, Rollen, Fotos, Titel und Einleitung
+// aus config/startseite.ts TEAM (OHNE die dort als Test markierten Zitate); Cans Aufgabe ohne „Web-App“ (texte.ts TEAM_B).
+// Kontakt aus config/site.ts. Kein Gold-Knopf (der steht in Hero und Abschluss); Telefon/WhatsApp als dunkle bzw. Rand-Knöpfe.
+import { hl } from '../../lib/hl';
+import { TEAM } from '../../config/startseite';
+import { company, phoneTel, whatsappLink, HOURS } from '../../config/site';
+import Bild from '../Bild.astro';
+import Icon from '../Icon.astro';
+import { TEAM_B as T } from './texte';
+const personen = TEAM.personen.map((p) => (p.name === 'Can Siebert' ? { ...p, aufgabe: T.canAufgabe } : p));
+---
+
+<section class="db-sec db-hell" id="team" aria-labelledby="dbt-h">
+  <div class="wrap">
+    <div class="db-kopf">
+      <h2 id="dbt-h" class="db-h2"><Fragment set:html={hl(TEAM.titel)} /></h2>
+      <p class="db-lead">{TEAM.einleitung}</p>
+    </div>
+    <div class="dbt-raster">
+      {personen.map((p) => (
+        <article class="dbt-person db-glas" data-db-zeigen>
+          <Bild name={p.foto} alt={p.alt} widths={[192, 360]} sizes="96px" class="dbt-foto" />
+          <div>
+            <h3 class="dbt-name">{p.name}</h3>
+            <p class="dbt-rolle">{p.rolle}</p>
+            <p class="dbt-aufgabe">{p.aufgabe}</p>
+          </div>
+        </article>
+      ))}
+      <div class="dbt-kontakt" data-db-zeigen>
+        <h3 class="dbt-name">{T.kontaktTitel}</h3>
+        <p class="dbt-aufgabe">{HOURS}</p>
+        <div class="dbt-knoepfe">
+          <a class="db-btn db-btn--dunkel" href={`tel:${phoneTel()}`}><Icon name="phone" size={18} />{company.phone}</a>
+          <a class="db-btn db-btn--rand" href={whatsappLink()} target="_blank" rel="noopener"><Icon name="whatsapp" size={18} />WhatsApp<span class="sr-only"> (öffnet in neuem Tab)</span></a>
+        </div>
+        <a class="dbt-mail" href={`mailto:${company.email}`}>{company.email}</a>
+      </div>
+    </div>
+  </div>
+</section>

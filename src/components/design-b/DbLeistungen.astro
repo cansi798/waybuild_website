@@ -1,56 +1,29 @@
 ---
-// Designrichtung B · 2 Leistungen. Texte wörtlich aus J6Leistungen.astro (Jamil #7250/#7251, 24.11.2026).
-// Neu: zwei Karten mit Gegensatz – Website hell, Web-App als dunkle Glas-Karte (Gold dort als Schrift erlaubt).
+// Designrichtung B · 3 Was Sie bekommen – nur Website (Jamil 02.12.2026). Texte: texte.ts (LEISTUNG); alle Aussagen stehen schon auf der
+// Seite (Pakete in config/pakete-abo.ts, /leistungen/website/, FAQ_PAKETE). Ruhiges Raster mit acht Kacheln, darunter der Link.
+import { hl } from '../../lib/hl';
 import { href } from '../../lib/paths';
-
-const karten = [
-  {
-    id: 'website', marke: 'Website', einzeiler: 'Ihr professioneller Auftritt im Netz.',
-    wasEsIst: 'Ihr erster Eindruck und Ihre digitale Visitenkarte – damit Kunden Sie finden und aus Besuchern Anfragen werden.',
-    vorteile: ['Gefunden werden – bei Google und auf dem Handy', 'Anfragen kommen geordnet bei Ihnen an, statt im Postfach unterzugehen', 'Hosting, Updates und Sicherungen übernehmen wir', 'Wird betreut und laufend weiterentwickelt'],
-    link: { text: 'Mehr zur Website', pfad: '/leistungen/website/' },
-  },
-  {
-    id: 'webapp', marke: 'Web-App', einzeiler: 'Individuelle Software, die im Browser läuft.',
-    wasEsIst: 'Eine Web-App ist Ihre eigene Software im Browser – ohne Installation, auf PC, Tablet und Handy. Genau die Funktionen, die Ihr Betrieb braucht: von der Kundenverwaltung bis zur Terminbuchung.',
-    vorteile: ['Genau Ihre Abläufe – keine überladenen Standard-Programme', 'Alles an einem Ort, statt verstreut in vielen Tools', 'Ihr Team arbeitet sofort los, ganz ohne Installation', 'Anbindung an Ihre bestehenden Systeme', 'Auf Wunsch mit KI-Anbindung – z. B. um Anfragen vorzusortieren'],
-    integrationen: ['DATEV', 'Lexware', 'sevDesk', 'u.v.m.'],
-    link: { text: 'Mehr zur Web-App', pfad: '/leistungen/software/' },
-  },
-];
+import { AGENTUR_ABO } from '../../config/start-6176';
+import Icon from '../Icon.astro';
+import { LEISTUNG as T } from './texte';
 ---
 
 <section class="db-sec db-hell" id="leistungen-ueberblick" aria-labelledby="dbl-h">
   <div class="wrap">
     <div class="db-kopf">
-      <h2 id="dbl-h" class="db-h2">Website und Web-App – beides aus einer Hand</h2>
-      <p class="db-lead">Die Website bringt Anfragen. Die Web-App verarbeitet sie. So wird aus dem ersten Klick ein reibungsloser Ablauf – perfekt aufeinander abgestimmt.</p>
+      <p class="db-kenn">{AGENTUR_ABO}</p>
+      <h2 id="dbl-h" class="db-h2"><Fragment set:html={hl(T.titel)} /></h2>
+      <p class="db-lead">{T.unter}</p>
     </div>
-    <div class="dbl-karten">
-      {karten.map((k) => (
-        <article class={`dbl-karte dbl-karte--${k.id}`} data-db-zeigen>
-          <div class="dbl-karte__bild" aria-hidden="true">
-            {k.id === 'website' ? (
-              <span class="dbl-mini dbl-mini--web"><i class="l"></i><b></b><i></i><i class="k"></i><u></u></span>
-            ) : (
-              <span class="dbl-mini dbl-mini--app"><i></i><i></i><i></i><b></b><b></b><b class="g"></b></span>
-            )}
-          </div>
-          <h3 class="dbl-karte__marke">{k.marke}</h3>
-          <p class="dbl-karte__einzeiler">{k.einzeiler}</p>
-          <p class="dbl-karte__was">{k.wasEsIst}</p>
-          <ul class="db-haken">
-            {k.vorteile.map((v) => <li><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M20 6 9 17l-5-5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" /></svg><span>{v}</span></li>)}
-          </ul>
-          {k.integrationen && (
-            <div class="dbl-int">
-              <p class="dbl-int__titel">Anbindung an Ihre bestehenden Systeme</p>
-              <ul class="db-chips">{k.integrationen.map((i) => <li>{i}</li>)}</ul>
-            </div>
-          )}
-          <a class="db-link" href={href(k.link.pfad)}>{k.link.text}<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" /></svg></a>
-        </article>
+    <ul class="dbm-bk__raster dbl-raster">
+      {T.kacheln.map((k, i) => (
+        <li class="dbm-kachel" data-db-zeigen style={`--i:${i % 4}`}>
+          <span class="dbm-kachel__ico" aria-hidden="true"><Icon name={k.icon as any} size={20} /></span>
+          <strong>{k.titel}</strong>
+          <span>{k.text}</span>
+        </li>
       ))}
-    </div>
+    </ul>
+    <p class="dbl-fuss"><a class="db-link" href={href(T.link.pfad)}>{T.link.text}<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" /></svg></a></p>
   </div>
 </section>
