@@ -110,6 +110,7 @@ import '../styles/seite-kontakt.css';
         <input type="hidden" name="branche" value="" />
         <input type="hidden" name="paket" value="" />
         <input type="text" name="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true" />
+        <input type="checkbox" name="botcheck" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true" hidden />{/* Web3Forms-Spamschutz: angehakt = Bot, Web3Forms lehnt ab */}
         <div class="check-mit" id="check-mit" hidden>
           <p class="check-mit__kopf">Diese Angaben von der Startseite senden wir mit</p>
           <p class="check-mit__text" id="check-mit-text"></p>
@@ -332,8 +333,8 @@ import '../styles/seite-kontakt.css';
       const fehlend = pflicht.filter((f) => !zeigeFehler(f));
       if (fehlend.length) { fehlend[0].focus(); return; }
       const data = Object.fromEntries(new FormData(form)) as Record<string, string>;
-      if (data.website) return; // Honeypot: Bots füllen das versteckte Feld aus
-      delete data.website;
+      if (data.website || data.botcheck) return; // Honeypot + botcheck: Bots füllen die versteckten Felder aus
+      delete data.website; delete data.botcheck;
       data.nachricht = mitCheck(data.nachricht ?? '');
       // Paketwahl als lesbarer Text: gewähltes Paket vor einem evtl. Anliegen-Text (z. B. vom Check), Einmal-Leistungen als Liste
       delete data.paket_wahl; delete data.einmalig_wahl; delete data.einmalig_alle; delete data.komplett_wahl;

@@ -1,5 +1,5 @@
 ---
-// Gemeinsame Felder des Schnellstart-Formulars (E-Mail, Rückweg, Telefon, Honeypot, Datenschutz). Genutzt vom großen Formular (J6Start)
+// Gemeinsame Felder des Schnellstart-Formulars (E-Mail, Rückweg, Telefon, Honeypot + botcheck, Datenschutz). Genutzt vom großen Formular (J6Start)
 // und vom Hero-Formular (J6Hero, Jamil #6927); die Absende-Logik liegt einmal im Skript von J6Start.
 import { J_START as T } from '../../config/start-6176';
 import { href } from '../../lib/paths';
@@ -13,5 +13,6 @@ const ds = href('/datenschutz/');
         </fieldset>
         <label class="js7-feld"><span>{S.telefon}<em data-tel-pflicht hidden>*</em> <small data-tel-opt>{S.optional}</small></span><input name="telefon" type="tel" inputmode="tel" autocomplete="tel" data-art="telefon" data-fehler={S.telefonFehler} data-pruefen={S.telefonPruefen} /></label>
         <input type="text" name="website" class="js7-hp" tabindex="-1" autocomplete="off" aria-hidden="true" />
+        <input type="checkbox" name="botcheck" class="js7-hp" tabindex="-1" autocomplete="off" aria-hidden="true" hidden />{/* Web3Forms-Spamschutz */}
         <input type="hidden" name="paket" value="" />
         <label class="js7-check"><input type="checkbox" name="datenschutz" required /><span>Ich habe die <a href={ds}>Datenschutzerklärung</a> gelesen und bin mit der Verarbeitung meiner Angaben zur Bearbeitung der Anfrage einverstanden.*</span></label>

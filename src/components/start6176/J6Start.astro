@@ -39,6 +39,7 @@ const ds = href('/datenschutz/');
           {G.themen.map((t) => <label class="js7-chip"><input type="radio" name="thema" value={t} /><span>{t}</span></label>)}
         </fieldset>
         <input type="text" name="website" class="js7-hp" tabindex="-1" autocomplete="off" aria-hidden="true" />
+        <input type="checkbox" name="botcheck" class="js7-hp" tabindex="-1" autocomplete="off" aria-hidden="true" hidden />{/* Web3Forms-Spamschutz */}
         <input type="hidden" name="paket" value="" />
         <label class="js7-check"><input type="checkbox" name="datenschutz" required /><span>Ich habe die <a href={ds}>Datenschutzerklärung</a> gelesen und bin mit der Verarbeitung meiner Angaben zur Bearbeitung der Anfrage einverstanden.*</span></label>
         <button class="btn btn--lg js7-btn" type="submit">{G.knopf}</button>
@@ -130,8 +131,8 @@ const ds = href('/datenschutz/');
       const fehlend = felder.filter((f) => !zeige(f)); // zeigt Meldungen am jeweiligen Feld
       if (fehlend.length) { fehlend[0].focus(); return; }
       const data = Object.fromEntries(new FormData(form)) as Record<string, string>;
-      if (data.website) return; // Honeypot
-      delete data.website; delete data.datenschutz;
+      if (data.website || data.botcheck) return; // Honeypot + botcheck (Web3Forms-Standardfeld)
+      delete data.website; delete data.botcheck; delete data.datenschutz;
       if (data.kontakt) { if (MAIL.test(data.kontakt.trim())) data.email = data.kontakt.trim(); else data.telefon = data.kontakt.trim(); }
       if (data.website_url && !/^https?:\/\//i.test(data.website_url.trim())) data.website_url = `https://${data.website_url.trim()}`;
       if (!data.paket) delete data.paket;
