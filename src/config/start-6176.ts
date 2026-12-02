@@ -75,7 +75,11 @@ export const J_HERO = {
   zeile: 'Keine Tickets. Kein CMS. Keine Technikkenntnisse.',
   /** Jamil #6959 (22.11.2026): dezente Zeile direkt über der H1 – ohne Superlativ */
   hinweis: 'Für Gründer und etablierte Betriebe', // Jamil #7015 (vorher „Ideal für Gründer und Betriebe, die sich neu aufstellen“)
-  knopf: 'Kostenlose Beratung', // Ziel: Kontakt, Anliegen Erstberatung (ANLIEGEN.erstberatung)
+  knopf: 'Kostenlose Erstberatung', // Jamil 02.12.2026 („1a“: ein Wortlaut überall, vorher „Kostenlose Beratung“). Ziel: Anliegen Erstberatung (ANLIEGEN.erstberatung)
+  /** Schmale Vertrauenszeile unter der Preiszeile (Jamil 02.12.2026, Design-Review „3a“, wörtlich). Keine neuen Aussagen, alle drei stehen
+   *  schon auf der Seite: „Hosting in Deutschland“ (Preise, Beispiele, Leistungen/Website), „fester Monatspreis“ (Warum wir, Blog),
+   *  „persönliche Betreuung“ (fester Ansprechpartner „vom Erstgespräch bis zur Betreuung“, Betreuung im Monatspreis, Kontakt „Persönlich, nicht automatisiert“). */
+  vertrauen: ['Hosting in Deutschland', 'fester Monatspreis', 'persönliche Betreuung'],
   /** Ruhige Zeile direkt unter den Knöpfen (Jamil #6396, wörtlich; Preise aus HERO_PREISE) */
   preiszeile: [
     `Websites ab ${preis(HERO_PREISE.website)}${HERO_PREISE.mwst}\u00a0/ Monat`,
@@ -292,7 +296,7 @@ export const J_ERST = {
         { name: '', text: 'Lieber erst unverbindlich schauen? Schicken Sie uns Ihre Website-Adresse und Kontaktdaten – das reicht für den Start.' },
       ],
       pills: ['Gespräch: Unternehmens-DNA', 'Schnellstart: Nur URL senden'], oder: 'oder', // Pills seit #6500 ersetzt durch:
-      knoepfe: ['Kostenloses Erstgespräch vereinbaren', 'Website-Vorschau anfordern'] }, // Jamil #6500
+      knoepfe: ['Kostenlose Erstberatung', 'Website-Vorschau anfordern'] }, // Jamil #6500; Knopf 1 seit Jamil 02.12.2026 („1a“) einheitlich, vorher „Kostenloses Erstgespräch vereinbaren“
     { nr: '02', titel: 'Kostenlose Vorschau schon am nächsten Werktag', // Jamil #7231: gekürzt + Grammatik korrigiert
       einleitung: 'Keine trockene Theorie, sondern greifbare Ergebnisse zum Durchklicken:',
       punkte: [

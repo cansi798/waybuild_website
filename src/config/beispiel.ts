@@ -83,7 +83,7 @@ export const BEISPIEL_SCHLUSS = {
   titel: 'So kann es bei Ihnen laufen.',
   titelFirma: 'So kann es bei {firma} laufen.',
   unter: 'Wir bauen es für Sie.',
-  knopf: 'Jetzt starten',
+  knopf: 'Kostenlose Erstberatung', // Jamil 02.12.2026 („1a“), vorher „Jetzt starten“
   nochmal: 'Nochmal ansehen',
   andere: 'Andere Branche wählen',
 };

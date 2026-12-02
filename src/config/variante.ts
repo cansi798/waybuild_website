@@ -28,7 +28,7 @@ export const V_HERO = {
 /** Einziger Knopf im Hero (#5121–#5124, Beschriftung von uns gewählt, Jamil kann sie ändern). Ziel: Kontakt, Erstberatung. */
 export const HERO_KNOPF = 'Kostenlose Erstberatung'; // Jamil #6055 Fr. 17: ein Name überall (vorher #5846 „Kostenlose Beratung“)
 /** Knopf im Abschluss der Startseite (Jamil #5855, 14.11.2026) */
-export const ABSCHLUSS_KNOPF = 'Kostenlose Erstberatung vereinbaren'; // Jamil #6055 Fr. 17
+export const ABSCHLUSS_KNOPF = 'Kostenlose Erstberatung'; // Jamil #6055 Fr. 17; seit Jamil 02.12.2026 („1a“) ohne „vereinbaren“, ein Wortlaut überall
 
 /** Abschnitt direkt nach dem Hero „Kundenreise“ als Journey-Map (Jamil, Talk qh87y3sj #5181/#5182: „wirkt wie ein Arbeitsprozess,
  *  muss eine Customer Journey sein“, Variante B #5184, Text #5185, Plan „ok“ #5187, 09.11.2026). Ersetzt das „Zusammenspiel“ mit
@@ -58,7 +58,7 @@ export const KUNDENREISE = {
   /** Abschluss (#5275): Satz + Knopf zur Erstberatung (gleiches Ziel wie der Hero-Knopf). Ersetzt den Hero-Knopf an dieser Stelle
    *  (#5211–#5213; davor Schlusssatz mit Link auf den gelöschten Kundenreise-Check #5204). */
   schluss: 'Bereit für mehr Anfragen und glückliche Kunden?', // Jamil, Talk qh87y3sj #5657/#5662, 12.11.2026 (vorher „Wir sind dafür der richtige Ansprechpartner.“)
-  knopf: 'Jetzt starten',
+  knopf: 'Kostenlose Erstberatung', // Jamil 02.12.2026 („1a“), vorher „Jetzt starten“
 };
 
 /** Kurzer Vergleich nach Anbieter-Arten (UWG § 6: keine Namen, sachlich). Ursprünglich aus angebot.ts ANBIETER_VERGLEICH abgeleitet.

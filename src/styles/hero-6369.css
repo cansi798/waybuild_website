@@ -158,13 +158,14 @@ html[data-hero-stil='weiss'] .jh .jf { box-shadow: 0 30px 60px -36px rgb(17 24 3
 /* Seit Jamil #6484: langsamer und ruhiger („wie firma.de“): je 1,1 s, cubic-bezier(.22,1,.36,1), 220 ms Versatz, 20 px Weg,
    Überschrift zuerst. Nur opacity/transform → kein Layout-Shift. */
 @media (prefers-reduced-motion: no-preference) {
-  .jh--mitte :is(.jh__unter, .jh-knopfe, .jh-schnell, .jh__preise) { animation: jh-dezent 1100ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+  .jh--mitte :is(.jh__unter, .jh-knopfe, .jh-schnell, .jh__preise, .jh__vertrauen) { animation: jh-dezent 1100ms cubic-bezier(0.22, 1, 0.36, 1) both; }
   /* Jamil #6513: Überschrift ab dem ersten Bild voll sichtbar (LCP), nur leichtes Hereingleiten 8 px */
   .jh--mitte .jh__titel { animation: jh-titel-gleiten 600ms cubic-bezier(0.22, 1, 0.36, 1) both; }
   .jh--mitte .jh__unter { animation-delay: 280ms; }
   .jh--mitte .jh-knopfe { animation-delay: 500ms; }
   .jh--mitte .jh-schnell { animation-delay: 640ms; } /* Jamil #6947: nach den Knöpfen */
   .jh--mitte .jh__preise { animation-delay: 780ms; }
+  .jh--mitte .jh__vertrauen { animation-delay: 860ms; }
 }
 /* Jamil #6959: dezente Zeile über der H1 – kleine Pille, Goldpunkt (#EFBF04), dunkle Schrift; blendet als Erstes mit ein */
 .jh__hinweis { display: inline-flex; align-items: center; gap: 8px; margin: 0 0 -4px; padding: 0; border-radius: 0;
@@ -195,3 +196,17 @@ html[data-hero-stil='weiss'] .jh .jf { box-shadow: 0 30px 60px -36px rgb(17 24 3
 .jh-schnell__mehr[hidden] { display: none; }
 @media (prefers-reduced-motion: no-preference) { .jh-schnell.ist-offen .jh-schnell__mehr { animation: jh-auf 320ms ease both; } @keyframes jh-auf { from { opacity: 0; transform: translateY(-6px); } } }
 @media (min-width: 640px) { .jh-schnell__zeile { grid-template-columns: minmax(0, 1fr) auto; } }
+
+/* Jamil 02.12.2026 (Design-Review „1a“): EIN Gold-Knopf im Hero (.jh-btn „Kostenlose Erstberatung“). Der Schnellstart-Knopf
+   („Kostenlose Website-Vorschau erhalten“) ist Nebenweg: weiß mit dunklem Rand und dunkler Schrift (17,7 : 1), Feld und Knopf gleich hoch. */
+.jh .jh-schnell__knopf { background: #FFFFFF; color: #111827; box-shadow: inset 0 0 0 1.5px #111827; }
+.jh .jh-schnell__knopf:hover { background: #FBF3D5; color: #111827; }
+.jh .jh-schnell__knopf:focus-visible { outline: 3px solid #111827; outline-offset: 2px; }
+/* Jamil 02.12.2026 („3a“): schmale Vertrauenszeile unter der Preiszeile, kleine Haken in Gold-Schriftton --gold-text (global.css) */
+.jh__vertrauen { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 18px;
+  font-size: var(--fs-small); font-weight: 600; line-height: 1.5; color: #374151; }
+.jh__vertrauen li { display: inline-flex; align-items: center; gap: 6px; }
+.jh__vertrauen li::before { content: ''; flex: none; width: 10px; height: 6px; margin-top: -3px; border: solid var(--gold-text); border-width: 0 0 2px 2px; transform: rotate(-45deg); }
+.jh:not(.jh--mitte) .jh__vertrauen { justify-content: flex-start; }
+/* Hero weiß: trotz .section--dark heller Grund → Schlüsselwörter im lesbaren Gold-Schriftton (Jamil 02.12.2026, „2a“) */
+html[data-hero-stil='weiss'] .jh mark.hl { color: var(--hl-farbe); }
