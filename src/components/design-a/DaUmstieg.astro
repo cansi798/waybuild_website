@@ -1,0 +1,31 @@
+---
+// Designrichtung A – „Keine Angst vor dem Umstieg – wir nehmen Ihr Team mit“. Texte wie J6Umstieg (J_UMSTIEG, Jamil #6391/#7226–#7229;
+// Schlusssatz „Fragen gehören dazu. Antworten auch.“ wörtlich aus J6Umstieg.astro). Gestaltung als Interview: Frage groß in Serif,
+// Antwort darunter mit Absender webgold. Alles ruhig lesbar, keine Scroll-Mechanik.
+import { J_UMSTIEG as T } from '../../config/start-6176';
+import { href } from '../../lib/paths';
+import DaKopf from './DaKopf.astro';
+---
+
+<section class="da-s da-s--weiss" id="umstieg" aria-labelledby="da-u-h">
+  <div class="da-wrap">
+    <DaKopf id="da-u-h" titel={T.titel} unter={T.unter} />
+
+    <div class="da-interview">
+      {T.karten.map((k) => (
+        <div class="da-interview__paar" data-da-ein>
+          <p class="da-interview__frage">{k.frage}</p>
+          <div class="da-interview__antwort">
+            <span class="da-interview__von" aria-hidden="true">webgold</span>
+            <p>{k.antwort}</p>
+          </div>
+        </div>
+      ))}
+    </div>
+
+    <div class="da-schlusszeile" data-da-ein>
+      <p class="da-schlusszeile__satz">Fragen gehören dazu. Antworten auch.</p>
+      <p class="da-schlusszeile__mehr">{T.mehr} <a class="da-link da-link--klein" href={href(T.mehrLink.pfad)}>{T.mehrLink.text}</a></p>
+    </div>
+  </div>
+</section>

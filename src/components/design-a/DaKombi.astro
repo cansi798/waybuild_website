@@ -1,0 +1,53 @@
+---
+// Designrichtung A – „Website und Web-App – perfekt aufeinander abgestimmt“. Texte wörtlich aus J6Kombi.astro (Jamil #7255/#7256/#7258).
+// Animation wie dort (Anfrage fließt von der Website in die Web-App), neu gezeichnet: zwei gerahmte Bildtafeln, Goldlinie dazwischen.
+// Reines CSS, Grundform ohne Bewegung bei reduzierter Bewegung.
+import DaKopf from './DaKopf.astro';
+const punkte = [
+  { titel: 'Warum neu, wenn die alte läuft?', text: 'Eine ältere Website ist oft nur eine digitale Visitenkarte: Sie zeigt Ihre Nummer, aber Anfragen landen als unvollständige E-Mails im Postfach. Eine neue Website wird zum Eingang in Ihr System – jede Anfrage kommt sofort nutzbar bei Ihnen an.' },
+  { titel: 'Wie greift beides ineinander?', text: 'Die Website gewinnt den Kontakt, die Web-App verarbeitet ihn: zuweisen, Aufgaben daraus machen, Termine und Status – alles an einem Ort, ohne dass etwas zwischen Postfach und Zettel verloren geht.' },
+  { titel: 'Schritt für Schritt wachsen', text: 'Sie müssen nicht alles auf einmal. Starten Sie mit der Website – und erweitern Sie später Stück für Stück zur Web-App, genau dann, wenn Ihr Betrieb es braucht.' },
+];
+---
+
+<section class="da-s da-s--stein" id="zusammenspiel" aria-labelledby="da-k-h">
+  <div class="da-wrap">
+    <DaKopf id="da-k-h" titel="Website und Web-App – perfekt aufeinander abgestimmt"
+      unter="Zusammen werden sie zu einem System: Die Website gewinnt die Anfrage, die Web-App macht etwas daraus. Kein Bruch, kein verlorener Kontakt." />
+
+    <div class="da-fluss" role="img" aria-label="Animation: Auf der Website schickt jemand eine Anfrage ab. Sie fließt direkt in die Web-App und erscheint dort als neue, sofort nutzbare Karte. Website und Web-App sind aufeinander abgestimmt." data-da-ein>
+      <div class="da-fluss__seite" aria-hidden="true">
+        <span class="da-fluss__marke">Website</span>
+        <div class="da-mini da-mini--web">
+          <div class="da-mini__leiste"><i></i><i></i><i></i></div>
+          <div class="da-mini__inhalt">
+            <span class="da-mini__titel"></span>
+            <span class="da-mini__zeile"></span>
+            <span class="da-mini__zeile da-mini__zeile--kurz"></span>
+            <span class="da-mini__knopf">Anfrage senden</span>
+          </div>
+        </div>
+      </div>
+      <div class="da-fluss__bruecke" aria-hidden="true"><span class="da-fluss__linie"></span><span class="da-fluss__punkt"></span></div>
+      <div class="da-fluss__seite" aria-hidden="true">
+        <span class="da-fluss__marke">Web-App</span>
+        <div class="da-mini da-mini--app">
+          <div class="da-mini__kopf"><b>Ihr System</b><span>alles verbunden</span></div>
+          <div class="da-mini__spalten">
+            <div><span class="da-mini__label">Neu</span><span class="da-mini__karte da-mini__karte--neu">Neue Anfrage ✓</span></div>
+            <div><span class="da-mini__label">In Arbeit</span><span class="da-mini__karte"></span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <ol class="da-drei">
+      {punkte.map((p) => (
+        <li class="da-drei__punkt" data-da-ein>
+          <h3 class="da-h3">{p.titel}</h3>
+          <p>{p.text}</p>
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>

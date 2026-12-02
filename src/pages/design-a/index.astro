@@ -1,0 +1,57 @@
+---
+// DESIGNRICHTUNG A „Editorial Premium“ (Jamil 02.12.2026: sichtbarer Qualitätssprung, drei Richtungen A–C als Vorschau).
+// Nur Vorschau: noindex, nicht in Sitemap und nicht im Live-Paket (astro.config.mjs + scripts/postbuild.mjs, Commit eae2864).
+// Gleiche Inhalte, Texte und Reihenfolge wie die Startseite (src/pages/index.astro, Stand eae2864): Hero · Leistungen · Zusammenspiel
+// · Starten · Problem → Lösung · Maßarbeit (Baukasten + echtes Projekt) · Erst sehen · Umstieg · Preise · Abschluss mit Formularen.
+// Texte kommen aus denselben Quellen (config/start-6176.ts, config/pakete-abo.ts); Texte, die in der Startseite direkt in den
+// Komponenten stehen (J6Leistungen, J6Kombi, J6Starten, J6Umstieg-Schluss), sind wörtlich übernommen (Herkunft je Komponente vermerkt).
+// Komponenten: src/components/design-a/, Stil: src/styles/design-a/editorial.css (alles unter .da), Schrift Bodoni Moda (OFL,
+// aus @fontsource-variable/bodoni-moda 5.3.0, lokal in src/assets/fonts/design-a/) + Plus Jakarta Sans wie überall.
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import DaHero from '../../components/design-a/DaHero.astro';
+import DaLeistungen from '../../components/design-a/DaLeistungen.astro';
+import DaKombi from '../../components/design-a/DaKombi.astro';
+import DaStarten from '../../components/design-a/DaStarten.astro';
+import DaProblem from '../../components/design-a/DaProblem.astro';
+import DaLoesung from '../../components/design-a/DaLoesung.astro';
+import DaErst from '../../components/design-a/DaErst.astro';
+import DaUmstieg from '../../components/design-a/DaUmstieg.astro';
+import DaPreise from '../../components/design-a/DaPreise.astro';
+import DaStart from '../../components/design-a/DaStart.astro';
+import '../../styles/design-a/editorial.css';
+import bodoni from '../../assets/fonts/design-a/bodoni-moda-latin-opsz-normal.woff2?url';
+---
+
+<BaseLayout
+  title="Designrichtung A – Editorial Premium (Vorschau)"
+  description="Vorschau der Designrichtung A für die webgold Startseite: gleiche Inhalte, ruhiges Editorial-Design mit großer Serifenschrift und feinen Goldlinien."
+  noindex
+  thema="besucherreise"
+>
+  <link slot="head" rel="preload" href={bodoni} as="font" type="font/woff2" crossorigin />
+  <div class="da">
+    <DaHero />
+    <DaLeistungen />
+    <DaKombi />
+    <DaStarten />
+    <DaProblem />
+    <DaLoesung />
+    <DaErst />
+    <DaUmstieg />
+    <DaPreise />
+    <DaStart />
+  </div>
+</BaseLayout>
+
+<script>
+  // Ruhiges Einblenden beim Scrollen: nur Klassen, Bewegung macht CSS. Ohne JS oder bei reduzierter Bewegung steht alles sofort da.
+  const ruhig = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const ziele = [...document.querySelectorAll<HTMLElement>('.da [data-da-ein]')];
+  if (!ruhig && 'IntersectionObserver' in window && ziele.length) {
+    document.documentElement.classList.add('da-bewegt');
+    const io = new IntersectionObserver((eintraege) => {
+      eintraege.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('ist-da'); io.unobserve(e.target); } });
+    }, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
+    ziele.forEach((z) => io.observe(z));
+  }
+</script>

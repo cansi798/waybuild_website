@@ -1,0 +1,104 @@
+---
+// Designrichtung A – „Websites und Software nach Maß“. Texte wie J6Wechsler (J_MASS, J_BAUKASTEN; Jamil #6378/#6379, #7088/#7099).
+// Baukasten als ruhiges Verzeichnis mit Haarlinien; das echte Projekt (Bauwelt Handwerk) als Bildstrecke: Tabs links (Kundenzitat),
+// rechts das Bildschirmfoto gerahmt wie eine Fotografie mit Bildunterschrift. Tabs barrierefrei wie im Original (role=tablist, Pfeiltasten),
+// Auto-Weiterschalten nur im Bild und bis zur ersten Interaktion, nie bei reduzierter Bewegung.
+import { J_MASS as T, J_BAUKASTEN as K } from '../../config/start-6176';
+import Icon from '../Icon.astro';
+import Bild from '../Bild.astro';
+import DaKopf from './DaKopf.astro';
+const S = T.schritte.slice(0, 3); // 4. Tab „Individuell“ seit Jamil #6460 aus (wie Startseite)
+const BW = T.bauwelt;
+---
+
+<section class="da-s da-s--weiss" id="loesung" aria-labelledby="da-m-h">
+  <div class="da-wrap">
+    <DaKopf id="da-m-h" titel={T.titel} unter={T.unter} />
+
+    <div class="da-verzeichnis" role="group" aria-labelledby="da-bk-h">
+      <h3 id="da-bk-h" class="da-verzeichnis__titel" data-da-ein>{K.titel}</h3>
+      <ul class="da-verzeichnis__liste">
+        {K.kacheln.map((k) => (
+          <li data-da-ein>
+            <span class="da-verzeichnis__ico" aria-hidden="true"><Icon name={k.icon} size={22} /></span>
+            <strong>{k.titel}</strong>
+            <span>{k.text}</span>
+          </li>
+        ))}
+      </ul>
+      <div class="da-verzeichnis__fuss">
+        <p class="da-zitatzeile">{K.satz}</p>
+        <a class="da-link" href="#da-beispiel">{K.link}<Icon name="arrow" size={18} /></a>
+      </div>
+    </div>
+
+    <div class="da-strecke" id="da-beispiel">
+      <h3 class="da-strecke__titel" data-da-ein>{K.beispielTitel}</h3>
+      <div class="da-tabs" data-da-tabs>
+        <div class="da-tabs__liste" role="tablist" aria-label={T.tabsLabel}>
+          {S.map((s, i) => (
+            <button class="da-tab" type="button" role="tab" id={`da-tab-${i}`} aria-controls={`da-panel-${i}`}
+              aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? undefined : '-1'}>
+              <span class="da-tab__kurz">{s.kurz}</span>
+              <span class="da-tab__zitat">{s.problem}</span>
+            </button>
+          ))}
+          <p class="da-tabs__hinweis">{T.browserKurz}</p>
+        </div>
+        <div class="da-tabs__panels">
+          {S.map((s, i) => (
+            <div class={`da-panel${i === 0 ? ' ist-aktiv' : ''}`} role="tabpanel" id={`da-panel-${i}`} aria-labelledby={`da-tab-${i}`} tabindex="0">
+              <p class="da-panel__zitat" aria-hidden="true">{s.problem}</p>
+              <figure class="da-tafel">
+                <div class="da-tafel__rahmen da-tafel__rahmen--fest">
+                  <Bild name={BW.bilder[i].bild} alt={BW.bilder[i].alt} widths={[480, 800, 1200, 1600]}
+                    sizes="(min-width: 1200px) 760px, (min-width: 900px) 60vw, calc(100vw - 40px)" />
+                </div>
+                <figcaption class="da-tafel__unter">
+                  <span>{T.label}</span>
+                  {i === 0 && <a class="da-link da-link--klein" href={BW.link.href} target="_blank" rel="noopener">{BW.link.text}<span class="sr-only"> (öffnet in neuem Tab)</span></a>}
+                </figcaption>
+              </figure>
+              <p class="da-panel__warum"><b>{s.titel}.</b> {s.warum}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  const wurzel = document.querySelector<HTMLElement>('[data-da-tabs]');
+  if (wurzel) {
+    const tabs = [...wurzel.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
+    const panels = [...wurzel.querySelectorAll<HTMLElement>('[role="tabpanel"]')];
+    const ruhig = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let aktiv = 0;
+    let auto: number | undefined;
+    let benutzt = false;
+    const zeigen = (n: number, fokus = false) => {
+      aktiv = (n + tabs.length) % tabs.length;
+      tabs.forEach((t, i) => { const an = i === aktiv; t.setAttribute('aria-selected', String(an)); t.tabIndex = an ? 0 : -1; });
+      panels.forEach((p, i) => p.classList.toggle('ist-aktiv', i === aktiv));
+      if (fokus) tabs[aktiv].focus();
+    };
+    const stopp = () => { benutzt = true; wurzel.classList.remove('da-tabs--auto'); if (auto) clearInterval(auto); auto = undefined; };
+    tabs.forEach((t, i) => t.addEventListener('click', () => { stopp(); zeigen(i); }));
+    wurzel.querySelector('[role="tablist"]')!.addEventListener('keydown', (e) => {
+      const k = (e as KeyboardEvent).key;
+      const ziel = k === 'ArrowRight' || k === 'ArrowDown' ? aktiv + 1 : k === 'ArrowLeft' || k === 'ArrowUp' ? aktiv - 1 : k === 'Home' ? 0 : k === 'End' ? tabs.length - 1 : null;
+      if (ziel === null) return;
+      e.preventDefault(); stopp(); zeigen(ziel, true);
+    });
+    wurzel.addEventListener('pointerdown', stopp, { once: true });
+    wurzel.addEventListener('focusin', stopp, { once: true });
+    if (!ruhig && 'IntersectionObserver' in window) {
+      new IntersectionObserver(([e]) => {
+        if (benutzt) return;
+        if (e.isIntersecting && !auto) { wurzel.classList.add('da-tabs--auto'); auto = window.setInterval(() => { if (!document.hidden) zeigen(aktiv + 1); }, 5000); }
+        else if (!e.isIntersecting && auto) { clearInterval(auto); auto = undefined; wurzel.classList.remove('da-tabs--auto'); }
+      }, { threshold: 0.4 }).observe(wurzel);
+    }
+  }
+</script>

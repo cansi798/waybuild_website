@@ -1,0 +1,415 @@
+/* Designrichtung A „Editorial Premium“ (Jamil 02.12.2026) – nur /design-a/. Alles unter .da, keine globalen Regeln außer @font-face
+   und der Einblend-Klasse am <html>. Ruhiger Luxus wie ein Magazin: große Serif (Bodoni Moda, OFL, lokal), viel Weißraum, strenges
+   Raster, feine Haarlinien, Gold #EFBF04 nur als Linie, Fläche oder Knopf (nie als Schrift auf Hell, CLAUDE.md Regel 8).
+   Schriftgrößen nur über die --da-fs-* Stufen unten (eine Skala, wie Jamil #7027 für die Hauptseite). */
+
+@font-face {
+  font-family: 'Da Bodoni';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400 900;
+  src: url('../../assets/fonts/design-a/bodoni-moda-latin-opsz-normal.woff2') format('woff2-variations');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Da Bodoni';
+  font-style: italic;
+  font-display: swap;
+  font-weight: 400 900;
+  src: url('../../assets/fonts/design-a/bodoni-moda-latin-opsz-italic.woff2') format('woff2-variations');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+.da {
+  --da-papier: #FFFFFF;
+  --da-stein: #F3F4F2;      /* kühles Steingrau statt Creme */
+  --da-tinte: #14202B;      /* Text, dunkle Knöpfe (15,9 : 1 auf Weiß) */
+  --da-schiefer: #4A5664;   /* Nebentext (7,3 : 1 auf Weiß, 6,7 : 1 auf Stein) */
+  --da-haar: #D6DADE;       /* Haarlinien */
+  --da-gold: #EFBF04;       /* nur Linien, Flächen, Knöpfe */
+  --da-nacht: #0F1A24;      /* Abschluss */
+  --da-nacht-text: #D3DBE3; /* Nebentext auf Nacht (11 : 1) */
+  --da-nacht-haar: rgb(255 255 255 / 16%);
+  --da-serif: 'Da Bodoni', 'Bodoni 72', 'Didot', Georgia, serif;
+  --da-sans: var(--font-body);
+  font-optical-sizing: none; font-variation-settings: 'opsz' 11; /* höhere opsz-Werte haben Haarlinien, die Bindestriche verschlucken */
+
+  --da-fs-titel: clamp(3.1rem, 1rem + 7vw, 7.4rem);
+  --da-fs-h2: clamp(2.05rem, 1.15rem + 3.1vw, 3.8rem);
+  --da-fs-name: clamp(2.5rem, 1.6rem + 2.8vw, 3.9rem);
+  --da-fs-zahl: clamp(2.3rem, 1.6rem + 2.2vw, 3.3rem);
+  --da-fs-zitat: clamp(1.35rem, 1.05rem + 1.05vw, 1.95rem);
+  --da-fs-h3: clamp(1.3rem, 1.1rem + 0.6vw, 1.62rem);
+  --da-fs-lead: clamp(1.06rem, 0.98rem + 0.35vw, 1.22rem);
+  --da-fs-text: 1rem;
+  --da-fs-klein: 0.84rem;
+
+  --da-rand: clamp(20px, 4vw, 48px);
+  color: var(--da-tinte);
+  font-family: var(--da-sans);
+  overflow-x: clip;
+}
+.da *, .da *::before, .da *::after { min-width: 0; }
+.da p { margin: 0; }
+.da-wrap { width: min(100% - 2 * var(--da-rand), 1320px); margin-inline: auto; }
+
+/* Schlüsselwörter (==…== → mark.hl): Schrift bleibt dunkel, darunter eine feine Goldlinie */
+.da mark.hl { color: inherit; background: none; text-decoration: underline; text-decoration-color: var(--da-gold); text-decoration-thickness: max(2px, 0.04em);
+  text-underline-offset: 0.1em; text-decoration-skip-ink: auto; }
+
+/* ---------- Typografie ---------- */
+/* :root .da.da = Spezifität (0,3,0): schlägt html:root :is(h1, h2, .sn-h2 …) aus start-farben.css (0,2,1) */
+:root .da.da :is(h1, h2, h3) { font-family: var(--da-serif); font-optical-sizing: none; font-variation-settings: 'opsz' 11; font-weight: 500; letter-spacing: -0.012em; }
+:root .da.da :is(.jpr-karte__name) { font-family: var(--da-serif); font-weight: 500; letter-spacing: -0.01em; }
+.da .da-h2, .da .da-h3, .da .da-hero__titel, .da .da-artikel__name {
+  font-family: var(--da-serif); font-weight: 500; letter-spacing: -0.012em; color: inherit; margin: 0;
+  hyphens: manual; text-wrap: balance;
+}
+.da .da-h2 { font-size: var(--da-fs-h2); line-height: 1.04; }
+.da .da-h3 { font-size: var(--da-fs-h3); line-height: 1.2; margin-bottom: 0.55em; }
+
+/* ---------- Abschnitte ---------- */
+.da-s { padding-block: clamp(72px, 9vw, 132px); }
+.da-s--weiss { background: var(--da-papier); }
+.da-s--stein { background: var(--da-stein); }
+.da-s--nacht { background: var(--da-nacht); color: #fff; }
+
+/* Abschnittskopf: Haarlinie mit kurzem Goldbalken, links Titel, rechts Einleitung */
+.da-kopf { position: relative; display: grid; gap: 22px; padding-top: clamp(26px, 3vw, 36px); border-top: 1px solid var(--da-haar); margin-bottom: clamp(44px, 6vw, 88px); }
+.da-kopf::before { content: ''; position: absolute; top: -2px; left: 0; width: 72px; height: 3px; background: var(--da-gold); }
+.da-kopf__kenn { font-family: var(--da-serif); font-style: italic; font-size: var(--da-fs-lead); color: var(--da-schiefer); margin-bottom: 14px !important; }
+.da-kopf__unter { font-size: var(--da-fs-lead); line-height: 1.7; color: var(--da-schiefer); max-width: 52ch; text-wrap: pretty; }
+@media (min-width: 900px) {
+  .da-kopf { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); column-gap: clamp(40px, 6vw, 96px); align-items: end; }
+  .da-kopf--ohne { grid-template-columns: minmax(0, 9fr) minmax(0, 3fr); }
+  .da-kopf__unter { padding-bottom: 0.4em; }
+}
+.da-kopf--hell { border-top-color: var(--da-nacht-haar); }
+.da-kopf--hell .da-kopf__unter { color: var(--da-nacht-text); }
+
+/* ---------- Knöpfe und Links ---------- */
+.da-btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 56px; padding: 0.95em 1.9em;
+  border: 1.5px solid transparent; border-radius: 2px; font-family: var(--da-sans); font-weight: 650; font-size: var(--da-fs-text);
+  line-height: 1.25; letter-spacing: 0.005em; text-decoration: none; text-align: center; cursor: pointer; transition: background-color 0.25s ease, color 0.25s ease, box-shadow 0.25s ease; }
+.da-btn--gold { background: var(--da-gold); color: var(--da-tinte); box-shadow: 0 18px 34px -22px rgb(120 92 0 / 70%); }
+.da-btn--gold:hover { box-shadow: inset 0 0 0 1.5px var(--da-tinte), 0 18px 34px -22px rgb(120 92 0 / 70%); }
+.da-btn--tinte { background: var(--da-tinte); color: #fff; }
+.da-btn--tinte:hover { background: #22323F; }
+.da-btn--rand { background: transparent; color: var(--da-tinte); border-color: var(--da-tinte); }
+.da-btn--rand:hover { background: var(--da-tinte); color: #fff; }
+.da a:focus-visible, .da button:focus-visible, .da input:focus-visible, .da [tabindex]:focus-visible { outline: 2px solid var(--da-tinte); outline-offset: 3px; }
+.da-s--nacht a:focus-visible { outline-color: #fff; }
+.da-s--nacht .da-bogen :focus-visible { outline-color: var(--da-tinte); }
+
+.da-link { display: inline-flex; align-items: center; gap: 8px; font-weight: 650; color: var(--da-tinte); text-decoration: underline;
+  text-decoration-color: var(--da-gold); text-decoration-thickness: 1.5px; text-underline-offset: 6px; transition: text-decoration-color 0.2s ease; }
+.da-link:hover { text-decoration-color: var(--da-tinte); }
+.da-link .icon, .da-link svg { transition: transform 0.25s ease; }
+.da-link:hover svg { transform: translateX(3px); }
+.da-link--klein { font-size: var(--da-fs-klein); text-underline-offset: 4px; }
+
+/* ---------- Bildtafel: Bildschirmfoto gerahmt wie eine Fotografie ---------- */
+.da-tafel { margin: 0; }
+.da-tafel__rahmen { position: relative; padding: clamp(8px, 1vw, 12px); background: #fff; border: 1px solid var(--da-haar);
+  box-shadow: 0 2px 4px rgb(20 32 43 / 4%), 0 46px 80px -54px rgb(20 32 43 / 50%); }
+.da-tafel__rahmen::after { content: ''; position: absolute; inset: clamp(8px, 1vw, 12px); border: 1px solid rgb(20 32 43 / 8%); pointer-events: none; }
+.da-tafel__rahmen picture, .da-tafel__rahmen img { display: block; width: 100%; height: auto; }
+.da-tafel__rahmen--fest { aspect-ratio: 16 / 10; }
+.da-tafel__rahmen--fest picture { height: 100%; }
+.da-tafel__rahmen--fest img { height: 100%; object-fit: cover; object-position: top center; }
+.da-tafel__unter { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 6px 18px; margin-top: 14px;
+  padding-top: 12px; border-top: 1px solid var(--da-haar); font-family: var(--da-serif); font-style: italic; font-size: var(--da-fs-klein);
+  line-height: 1.5; color: var(--da-schiefer); }
+.da-tafel__unter .da-link { font-family: var(--da-sans); font-style: normal; }
+
+/* ---------- 1 Hero ---------- */
+.da-hero { background: var(--da-papier); padding-block: clamp(36px, 5vw, 72px) clamp(24px, 3vw, 40px); }
+.da-hero__raster { display: grid; gap: clamp(28px, 4vw, 48px); }
+.da-hero__hinweis { display: flex; align-items: center; gap: 18px; font-family: var(--da-serif); font-style: italic; font-size: var(--da-fs-lead); color: var(--da-schiefer); }
+.da-hero__hinweis::after { content: ''; flex: 1; height: 1px; background: var(--da-haar); }
+.da-hero__hinweis::before { content: ''; width: 40px; height: 3px; background: var(--da-gold); flex: none; }
+:root .da.da .da-hero__titel { font-variation-settings: 'opsz' 11; font-size: var(--da-fs-titel); line-height: 1.02; letter-spacing: -0.03em; font-weight: 500; text-wrap: initial; }
+.da-hero__satz { display: block; }
+.da-hero__satz + .da-hero__satz { padding-left: 0.9em; }
+.da-hero__unter { max-width: 46ch; font-size: var(--da-fs-lead); line-height: 1.7; color: var(--da-schiefer); text-wrap: pretty; }
+.da-hero__knopfe { margin-top: clamp(30px, 3.4vw, 44px); }
+.da-schnell { margin-top: 26px; max-width: 520px; }
+.da-schnell__zeile { display: grid; gap: 10px; }
+.da-schnell__url { width: 100%; min-height: 50px; padding: 10px 2px; border: 0; border-bottom: 1px solid #9AA4AE; background: transparent; font: inherit; color: var(--da-tinte); border-radius: 0; }
+.da-schnell__url::placeholder { color: #6B7682; }
+.da-schnell__url:focus { border-bottom-color: var(--da-tinte); }
+.da .da-schnell__knopf { justify-self: start; padding: 10px 0; border: 0; background: none; font-family: var(--da-sans); font-weight: 650; font-size: var(--da-fs-klein); color: var(--da-tinte);
+  text-decoration: underline; text-decoration-color: var(--da-gold); text-decoration-thickness: 1.5px; text-underline-offset: 5px; cursor: pointer; }
+.da .da-schnell__knopf:hover { text-decoration-color: var(--da-tinte); }
+.da-schnell__mehr { display: grid; gap: 14px; margin-top: 22px; padding: 22px; background: var(--da-stein); border-top: 3px solid var(--da-gold); }
+.da-hero__bild { position: relative; align-self: end; }
+.da-hero__bild::before { content: ''; position: absolute; inset: -14px 14px 46px -14px; border: 1px solid var(--da-gold); pointer-events: none; }
+.da-hero__fuss { display: grid; gap: 14px; padding-top: 22px; border-top: 1px solid var(--da-haar); font-size: var(--da-fs-klein); color: var(--da-schiefer); }
+.da-hero__preise { display: grid; gap: 2px; line-height: 1.6; }
+.da-hero__vertrauen { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 26px; font-weight: 600; color: var(--da-tinte); }
+.da-hero__vertrauen li { display: inline-flex; align-items: center; gap: 10px; }
+.da-hero__vertrauen li::before { content: ''; width: 14px; height: 1.5px; background: var(--da-gold); }
+@media (min-width: 1000px) {
+  .da-hero__raster { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: clamp(24px, 2.4vw, 40px); row-gap: clamp(40px, 4vw, 60px); }
+  .da-hero__hinweis, .da-hero__fuss, .da-hero__titel { grid-column: 1 / -1; }
+  .da-hero__text { align-self: start; }
+  .da-hero__text { grid-column: 1 / 8; }
+  .da-hero__bild { grid-column: 8 / 13; align-self: start; margin: 8px 0 0 clamp(0px, 2vw, 32px); }
+}
+@media (max-width: 699px) { .da-hero__satz + .da-hero__satz { padding-left: 0; } }
+@media (max-width: 999px) { .da-hero__bild { margin: 10px 14px 0 0; } }
+@media (max-width: 999px) { .da-hero__bild::before { inset: -10px 10px 46px -10px; } .da-hero__bild { margin-left: 10px; } }
+
+/* ---------- 2 Leistungen: Doppelartikel ---------- */
+.da-paar { display: grid; }
+.da-artikel { display: flex; flex-direction: column; gap: 20px; padding-block: 8px clamp(32px, 4vw, 48px); }
+.da-artikel + .da-artikel { padding-top: clamp(32px, 4vw, 48px); border-top: 1px solid var(--da-haar); }
+@media (min-width: 880px) {
+  .da-paar { grid-template-columns: 1fr 1fr; }
+  .da-artikel { padding: 0 clamp(32px, 4.5vw, 72px) 0 0; }
+  .da-artikel + .da-artikel { padding: 0 0 0 clamp(32px, 4.5vw, 72px); border-top: 0; border-left: 1px solid var(--da-haar); }
+}
+.da .da-artikel__name { font-size: var(--da-fs-name); line-height: 1; }
+.da-artikel__einzeiler { margin-top: -8px !important; font-family: var(--da-serif); font-style: italic; font-size: var(--da-fs-lead); color: var(--da-schiefer); }
+.da-artikel__was { line-height: 1.75; max-width: 54ch; }
+.da-strichliste { list-style: none; margin: 4px 0 0; padding: 0; display: grid; border-top: 1px solid var(--da-haar); }
+.da-strichliste li { position: relative; padding: 13px 0 13px 34px; border-bottom: 1px solid var(--da-haar); line-height: 1.55; color: var(--da-tinte); }
+.da-strichliste li::before { content: ''; position: absolute; left: 0; top: 1.45em; width: 18px; height: 1.5px; background: var(--da-gold); }
+.da-artikel__int-titel { font-size: var(--da-fs-klein); font-weight: 650; color: var(--da-schiefer); margin-bottom: 8px !important; }
+.da-namen { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 0; font-family: var(--da-serif); font-size: var(--da-fs-lead); }
+.da-namen li + li::before { content: ''; display: inline-block; width: 1px; height: 0.8em; margin: 0 16px; background: var(--da-haar); vertical-align: -0.05em; }
+.da-artikel .da-link { margin-top: auto; align-self: start; padding-top: 6px; }
+
+/* ---------- 3 Zusammenspiel ---------- */
+.da-fluss { display: grid; gap: 18px; align-items: center; max-width: 980px; margin: 0 auto clamp(56px, 7vw, 96px); }
+@media (min-width: 760px) { .da-fluss { grid-template-columns: minmax(0, 1fr) clamp(90px, 12vw, 160px) minmax(0, 1fr); gap: 0; } }
+.da-fluss__marke { display: block; margin-bottom: 12px; font-family: var(--da-serif); font-style: italic; font-size: var(--da-fs-lead); color: var(--da-schiefer); }
+.da-mini { background: #fff; border: 1px solid var(--da-haar); padding: 10px; box-shadow: 0 40px 70px -52px rgb(20 32 43 / 45%); }
+.da-mini > * { border: 1px solid rgb(20 32 43 / 7%); }
+.da-mini__leiste { display: flex; gap: 6px; padding: 9px 12px; border-bottom: 0 !important; background: var(--da-stein); }
+.da-mini__leiste i { width: 7px; height: 7px; border-radius: 50%; background: #C4CBD2; }
+.da-mini__inhalt { display: grid; gap: 10px; padding: 20px 18px 22px; }
+.da-mini__titel { height: 12px; width: 62%; background: var(--da-tinte); }
+.da-mini__zeile { height: 6px; width: 86%; background: #E2E6EA; }
+.da-mini__zeile--kurz { width: 54%; }
+.da-mini__knopf { justify-self: start; margin-top: 8px; padding: 8px 16px; background: var(--da-gold); color: var(--da-tinte); font-weight: 650; font-size: var(--da-fs-klein); border-radius: 2px; }
+.da-mini__kopf { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; padding: 11px 14px; background: var(--da-tinte); color: #fff; font-size: var(--da-fs-klein); border: 0 !important; }
+.da-mini__kopf span { color: #C3CCD5; font-size: 0.74rem; }
+.da-mini__spalten { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 16px 14px 18px; border-top: 0 !important; }
+.da-mini__label { display: block; margin-bottom: 8px; font-size: 0.74rem; font-weight: 650; color: var(--da-schiefer); }
+.da-mini__karte { display: block; min-height: 40px; padding: 9px 10px; background: var(--da-stein); border-left: 2px solid #C4CBD2; font-size: var(--da-fs-klein); color: var(--da-tinte); }
+.da-mini__karte--neu { background: #fff; border: 1px solid var(--da-haar); border-left: 2px solid var(--da-gold); font-weight: 650; }
+.da-fluss__bruecke { position: relative; display: grid; place-items: center; min-height: 48px; }
+.da-fluss__linie { width: 100%; height: 1px; background: var(--da-gold); }
+.da-fluss__punkt { position: absolute; left: 50%; top: 50%; width: 9px; height: 9px; border-radius: 50%; background: var(--da-gold); transform: translate(-50%, -50%); box-shadow: 0 0 0 5px rgb(239 191 4 / 22%); }
+@media (max-width: 759px) { .da-fluss__linie { width: 1px; height: 48px; } }
+@media (prefers-reduced-motion: no-preference) {
+  .da-fluss__punkt { animation: da-fluss 3.6s cubic-bezier(.6, 0, .3, 1) infinite; }
+  .da-mini__karte--neu { animation: da-ankommen 3.6s ease infinite; }
+  @keyframes da-fluss { 0%, 14% { left: 0; opacity: 0; } 22% { opacity: 1; } 58% { left: 100%; opacity: 1; } 66%, 100% { left: 100%; opacity: 0; } }
+  @keyframes da-ankommen { 0%, 58% { opacity: 0.45; transform: translateY(4px); } 70%, 100% { opacity: 1; transform: none; } }
+  @media (max-width: 759px) {
+    @keyframes da-fluss { 0%, 14% { left: 50%; top: 0; opacity: 0; } 22% { opacity: 1; } 58% { left: 50%; top: 100%; opacity: 1; } 66%, 100% { left: 50%; top: 100%; opacity: 0; } }
+  }
+}
+.da-drei { list-style: none; margin: 0; padding: 0; display: grid; border-top: 1px solid var(--da-haar); }
+.da-drei__punkt { padding: clamp(26px, 3vw, 36px) 0; }
+.da-drei__punkt + .da-drei__punkt { border-top: 1px solid var(--da-haar); }
+.da-drei__punkt p { color: var(--da-schiefer); line-height: 1.75; }
+@media (min-width: 900px) {
+  .da-drei { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .da-drei__punkt { padding: 36px clamp(24px, 3vw, 44px) 0; }
+  .da-drei__punkt:first-child { padding-left: 0; }
+  .da-drei__punkt + .da-drei__punkt { border-top: 0; border-left: 1px solid var(--da-haar); }
+}
+
+/* ---------- 4 Starten ---------- */
+.da-starten { display: grid; gap: clamp(40px, 5vw, 72px); align-items: center; }
+@media (min-width: 960px) { .da-starten { grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); } }
+.da-absaetze { list-style: none; margin: 0 0 30px; padding: 0; border-top: 1px solid var(--da-haar); }
+.da-absaetze li { padding: 24px 0; border-bottom: 1px solid var(--da-haar); }
+.da-absaetze p { color: var(--da-schiefer); line-height: 1.75; max-width: 56ch; }
+.da-buehne { margin: 0; display: grid; gap: 22px; justify-items: center; padding: clamp(32px, 4vw, 52px) clamp(22px, 3vw, 40px);
+  background: var(--da-nacht); color: #fff; box-shadow: 0 50px 90px -60px rgb(15 26 36 / 80%); position: relative; }
+.da-buehne::before { content: ''; position: absolute; inset: 12px; border: 1px solid rgb(239 191 4 / 35%); pointer-events: none; }
+.da-buehne__wunsch { width: min(320px, 100%); }
+.da-buehne__label { display: block; margin-bottom: 10px; font-family: var(--da-serif); font-style: italic; font-size: var(--da-fs-lead); color: var(--da-nacht-text); text-align: center; }
+.da-buehne__blase { position: relative; min-height: 54px; border: 1px solid var(--da-nacht-haar); background: rgb(255 255 255 / 5%); }
+.da-typ { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 10px; font-weight: 600; opacity: 0; }
+.da-typ svg { color: var(--da-gold); }
+.da-typ--1 { opacity: 1; }
+.da-buehne__mitte { display: flex; align-items: center; gap: 14px; width: min(320px, 100%); }
+.da-buehne__strich { flex: 1; height: 1px; background: rgb(239 191 4 / 55%); }
+.da-buehne__ok { font-weight: 650; font-size: var(--da-fs-klein); color: var(--da-gold); white-space: nowrap; }
+.da-buehne__wachsen { display: grid; justify-items: center; gap: 2px; }
+.da-saeulen { display: flex; align-items: flex-end; gap: 12px; height: 96px; padding-bottom: 1px; border-bottom: 1px solid var(--da-nacht-haar); }
+.da-saeulen i { width: 22px; background: var(--da-gold); }
+.da-saeulen .s1 { height: 30%; } .da-saeulen .s2 { height: 50%; } .da-saeulen .s3 { height: 72%; } .da-saeulen .s4 { height: 100%; }
+.da-buehne__wachsen .da-buehne__label { margin: 12px 0 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .da-typ { animation: da-typen 6.6s ease-in-out infinite; }
+  .da-typ--2 { animation-delay: 2.2s; } .da-typ--3 { animation-delay: 4.4s; }
+  @keyframes da-typen { 0%, 2% { opacity: 0; transform: translateY(6px); } 6%, 28% { opacity: 1; transform: none; } 33%, 100% { opacity: 0; transform: translateY(-5px); } }
+  .da-saeulen i { transform-origin: bottom; animation: da-wachsen 6.6s cubic-bezier(.5, 0, .2, 1) infinite; }
+  .da-saeulen .s2 { animation-delay: 1.6s; } .da-saeulen .s3 { animation-delay: 3.2s; } .da-saeulen .s4 { animation-delay: 4.8s; }
+  @keyframes da-wachsen { 0%, 6% { transform: scaleY(0.1); opacity: 0.35; } 16%, 100% { transform: none; opacity: 1; } }
+}
+
+/* ---------- 5 Problem → Lösung ---------- */
+.da-gegenueber { list-style: none; margin: 0; padding: 0; counter-reset: none; }
+.da-gegenueber__zeile { display: grid; gap: 22px; padding-block: clamp(32px, 4vw, 52px); border-top: 1px solid var(--da-haar); }
+.da-gegenueber__zeile:last-child { border-bottom: 1px solid var(--da-haar); }
+.da-gegenueber__marke { display: flex; align-items: center; gap: 12px; margin-bottom: 14px !important; font-size: var(--da-fs-klein); font-weight: 650; color: var(--da-schiefer); }
+.da-gegenueber__ico { flex: none; color: var(--da-schiefer); }
+.da-gegenueber__marke--mit { color: var(--da-tinte); }
+.da-gegenueber__marke--mit::before { content: ''; width: 26px; height: 1.5px; background: var(--da-gold); }
+.da-gegenueber__problem .da-h3 { color: #3A4552; }
+.da-gegenueber__problem p:last-child { color: var(--da-schiefer); line-height: 1.75; }
+.da-gegenueber__loesung p:last-child { line-height: 1.75; }
+.da-gegenueber__naht { width: 56px; height: 1px; background: var(--da-gold); }
+@media (min-width: 900px) {
+  .da-gegenueber__zeile { grid-template-columns: minmax(0, 1fr) 1px minmax(0, 1.15fr); column-gap: clamp(32px, 5vw, 80px); }
+  .da-gegenueber__naht { width: 1px; height: auto; align-self: stretch; }
+}
+
+/* ---------- 6 Maßarbeit: Verzeichnis + Bildstrecke ---------- */
+.da-verzeichnis__titel, .da-strecke__titel { font-family: var(--da-serif); font-weight: 500; font-size: var(--da-fs-zitat); line-height: 1.15; margin: 0 0 26px; }
+.da-verzeichnis__liste { list-style: none; margin: 0; padding: 0; display: grid; border-top: 1px solid var(--da-haar); }
+.da-verzeichnis__liste li { display: grid; grid-template-columns: 34px minmax(0, 1fr); column-gap: 16px; row-gap: 2px; align-content: start; padding: 18px 0; border-bottom: 1px solid var(--da-haar); }
+.da-verzeichnis__ico { grid-row: 1 / 3; color: var(--da-tinte); padding-top: 2px; }
+.da-verzeichnis__liste strong { font-weight: 650; line-height: 1.4; }
+.da-verzeichnis__liste span:last-child { color: var(--da-schiefer); line-height: 1.6; font-size: var(--da-fs-klein); }
+@media (min-width: 760px) { .da-verzeichnis__liste { grid-template-columns: 1fr 1fr; column-gap: clamp(32px, 5vw, 80px); } }
+.da-verzeichnis__fuss { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 14px 32px; margin-top: 34px; }
+.da-zitatzeile { font-family: var(--da-serif); font-style: italic; font-size: var(--da-fs-zitat); line-height: 1.3; max-width: 30ch; }
+.da-strecke { margin-top: clamp(72px, 9vw, 128px); padding-top: clamp(26px, 3vw, 36px); border-top: 1px solid var(--da-haar); scroll-margin-top: 90px; }
+.da-tabs { display: grid; gap: 28px; }
+.da-tabs__liste { display: flex; flex-wrap: wrap; gap: 0; border-bottom: 1px solid var(--da-haar); }
+.da .da-tab { flex: 1 1 0; position: relative; display: grid; gap: 6px; padding: 14px 8px 16px; border: 0; background: none; text-align: center; cursor: pointer; color: var(--da-schiefer); font: inherit; }
+.da-tab::after { content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 3px; background: transparent; transition: background-color 0.25s ease; }
+.da-tab[aria-selected='true'] { color: var(--da-tinte); }
+.da-tab[aria-selected='true']::after { background: var(--da-gold); }
+.da-tab__kurz { font-weight: 650; font-size: var(--da-fs-klein); }
+.da-tab__zitat { display: none; }
+.da-tabs__hinweis { flex-basis: 100%; order: 2; padding: 12px 0; font-size: var(--da-fs-klein); color: var(--da-schiefer); text-align: center; }
+.da-tabs__panels { display: grid; }
+.da-panel { grid-area: 1 / 1; display: grid; gap: 22px; align-content: start; opacity: 0; visibility: hidden; transition: opacity 0.45s ease, visibility 0s linear 0.45s; }
+.da-panel.ist-aktiv { opacity: 1; visibility: visible; transition: opacity 0.45s ease; }
+.da-panel__zitat { font-family: var(--da-serif); font-style: italic; font-size: var(--da-fs-h3); line-height: 1.35; }
+.da-panel__warum { line-height: 1.75; color: var(--da-schiefer); max-width: 70ch; }
+.da-panel__warum b { color: var(--da-tinte); font-weight: 650; }
+@media (min-width: 960px) {
+  .da-tabs { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); column-gap: clamp(36px, 5vw, 80px); align-items: start; }
+  .da-tabs__liste { display: grid; border-bottom: 0; border-top: 1px solid var(--da-haar); }
+  .da .da-tab { text-align: left; padding: 24px 0 24px 24px; border-bottom: 1px solid var(--da-haar); gap: 10px; }
+  .da-tab::after { left: 0; top: 24px; bottom: 24px; right: auto; width: 2px; height: auto; }
+  .da-tab__kurz { color: var(--da-schiefer); font-weight: 600; }
+  .da-tab__zitat { display: block; font-family: var(--da-serif); font-style: italic; font-size: var(--da-fs-h3); line-height: 1.3; }
+  .da-tab:hover .da-tab__zitat { color: var(--da-tinte); }
+  .da-tabs__hinweis { text-align: left; padding: 20px 0 0 24px; }
+  .da-panel__zitat { display: none; }
+}
+
+/* ---------- 7 Erst sehen: Weg in vier Stationen ---------- */
+.da-weg { list-style: none; margin: 0; padding: 0; display: grid; row-gap: 48px; }
+.da-weg__station { position: relative; padding: 34px 0 0; border-top: 1px solid var(--da-gold); }
+.da-weg__station::before { content: ''; position: absolute; top: -5px; left: 0; width: 9px; height: 9px; border-radius: 50%; background: var(--da-gold); }
+.da-weg__station p { line-height: 1.72; color: var(--da-schiefer); margin-bottom: 12px; }
+.da-weg__nr { display: block; margin-bottom: 18px; font-family: var(--da-serif); font-size: var(--da-fs-zahl); line-height: 1; font-weight: 400; color: var(--da-tinte); font-variant-numeric: lining-nums; }
+.da-weg__knopfe { display: grid; gap: 10px; margin-top: 22px; }
+.da-weg__knopfe .da-btn { min-height: 50px; padding-inline: 1.2em; font-size: var(--da-fs-klein); }
+.da-kennzahlen { list-style: none; margin: 8px 0 18px; padding: 0; display: grid; gap: 14px; }
+.da-kennzahlen li { display: grid; gap: 2px; padding-left: 16px; border-left: 2px solid var(--da-gold); }
+.da-kennzahlen__wert { font-family: var(--da-serif); font-size: var(--da-fs-h3); line-height: 1.15; color: var(--da-tinte); }
+.da-kennzahlen li span:last-child { font-size: var(--da-fs-klein); color: var(--da-schiefer); }
+.da-weg__mitte { font-family: var(--da-serif); font-style: italic; font-size: var(--da-fs-lead); color: var(--da-tinte) !important; }
+.da-weg__wieder { display: inline-flex; align-items: center; gap: 8px; font-size: var(--da-fs-klein); color: var(--da-schiefer); }
+@media (min-width: 700px) { .da-weg { grid-template-columns: 1fr 1fr; } .da-weg__station { padding-right: 32px; } }
+@media (min-width: 1100px) { .da-weg { grid-template-columns: repeat(4, minmax(0, 1fr)); } .da-weg__station { padding-right: clamp(24px, 2.4vw, 40px); } }
+
+/* ---------- 8 Umstieg: Interview ---------- */
+.da-interview { border-top: 1px solid var(--da-haar); }
+.da-interview__paar { display: grid; gap: 18px; padding-block: clamp(32px, 4vw, 52px); border-bottom: 1px solid var(--da-haar); }
+.da-interview__frage { font-family: var(--da-serif); font-style: italic; font-size: var(--da-fs-zitat); line-height: 1.28; color: var(--da-tinte); text-wrap: pretty; }
+.da-interview__von { display: inline-flex; align-items: center; gap: 12px; margin-bottom: 10px; font-weight: 700; font-size: var(--da-fs-klein); color: var(--da-tinte); }
+.da-interview__von::before { content: ''; width: 26px; height: 1.5px; background: var(--da-gold); }
+.da-interview__antwort p { line-height: 1.78; color: var(--da-schiefer); max-width: 62ch; }
+@media (min-width: 900px) { .da-interview__paar { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); column-gap: clamp(40px, 6vw, 96px); } .da-interview__antwort { padding-top: 0.5em; } }
+.da-schlusszeile { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 12px 32px; margin-top: clamp(36px, 4vw, 56px); }
+.da-schlusszeile__satz { font-family: var(--da-serif); font-size: var(--da-fs-h3); }
+.da-schlusszeile__mehr { color: var(--da-schiefer); font-size: var(--da-fs-klein); }
+
+/* ---------- 9 Preise: gemeinsame PreisKarten im Editorial-Stil ---------- */
+.da-preise .jpr-karten { gap: 36px 0; padding-top: 14px; }
+@media (min-width: 960px) { .da-preise .jpr-karten { column-gap: clamp(16px, 1.8vw, 28px); } }
+.da-preise .jpr-karte { border-radius: 2px; background: #fff; border: 1px solid var(--da-haar); box-shadow: none; padding: clamp(28px, 3vw, 40px) clamp(24px, 2.6vw, 34px); gap: 14px; }
+.da-preise .jpr-karte--tipp { border-color: var(--da-gold); box-shadow: 0 0 0 1px var(--da-gold), 0 50px 90px -64px rgb(20 32 43 / 55%); }
+.da-preise .jpr-karte__rolle { font-family: var(--da-serif); font-style: italic; font-weight: 400; font-size: var(--da-fs-lead); letter-spacing: 0; text-transform: none; color: var(--da-schiefer); }
+.da-preise .jpr-badge { border-radius: 2px; padding: 5px 12px; font-weight: 650; box-shadow: none; }
+.da-preise .jpr-badge--plus { background: var(--da-stein); box-shadow: inset 0 0 0 1px var(--da-haar); }
+.da-preise .jpr-karte__name { font-family: var(--da-serif); font-weight: 500; font-size: var(--da-fs-h3); line-height: 1.2; letter-spacing: -0.01em; }
+.da-preise .jpr-karte__preis { padding-block: 6px 2px; }
+.da-preise .jpr-karte__preis b { font-family: var(--da-serif); font-weight: 500; font-size: var(--da-fs-zahl); letter-spacing: -0.02em; line-height: 1; }
+.da-preise .jpr-karte__ab { font-family: var(--da-serif); font-style: italic; font-weight: 400; font-size: var(--da-fs-lead); }
+.da-preise .jpr-karte__fuer { border-bottom-color: var(--da-haar); color: var(--da-schiefer); }
+.da-preise .jpr-liste { gap: 11px; }
+.da-preise .jpr-liste svg { color: var(--da-tinte); }
+.da-preise .jpr-btn { border-radius: 2px; border: 1.5px solid var(--da-tinte); background: transparent; color: var(--da-tinte); font-weight: 650; }
+.da-preise .jpr-btn:hover { background: var(--da-tinte); color: #fff; }
+.da-preise .jpr-btn--voll { background: var(--da-gold); border-color: var(--da-gold); color: var(--da-tinte); }
+.da-preise .jpr-btn--voll:hover { background: var(--da-gold); color: var(--da-tinte); box-shadow: inset 0 0 0 1.5px var(--da-tinte); }
+.da-preise__hinweis { margin-top: 34px !important; padding-top: 18px; border-top: 1px solid var(--da-haar); font-size: var(--da-fs-klein); color: var(--da-schiefer); max-width: 80ch; }
+
+/* ---------- 10 Abschluss: Nacht, zwei Briefbögen ---------- */
+.da-s--nacht .da-kopf { border-top-color: var(--da-nacht-haar); }
+.da-bogen-paar { display: grid; gap: 24px; align-items: start; scroll-margin-top: 90px; }
+@media (min-width: 920px) { .da-bogen-paar { grid-template-columns: 1fr 1fr; gap: clamp(20px, 2.4vw, 36px); } }
+.da-bogen { position: relative; display: grid; gap: 16px; padding: clamp(28px, 3.4vw, 46px); background: #fff; color: var(--da-tinte); border-radius: 2px; scroll-margin-top: 90px; }
+.da-bogen::before { content: ''; position: absolute; top: 0; left: clamp(28px, 3.4vw, 46px); width: 56px; height: 3px; background: var(--da-gold); }
+.da-bogen__kopf { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 14px; }
+.da-bogen__art { font-family: var(--da-serif); font-style: italic; font-size: var(--da-fs-lead); color: var(--da-schiefer); }
+.da-bogen__badge { padding: 4px 10px; font-size: var(--da-fs-klein); font-weight: 650; background: var(--da-stein); border-radius: 2px; }
+.da-bogen__badge--gold { background: var(--da-gold); }
+.da .da-bogen__titel { font-family: var(--da-serif); font-weight: 500; font-size: var(--da-fs-zitat); line-height: 1.15; margin: 4px 0 0; letter-spacing: -0.01em; }
+.da-bogen__text { color: var(--da-schiefer); line-height: 1.7; margin-bottom: 6px !important; }
+.da-bogen .da-btn, .da-schnell__mehr .da-btn { width: 100%; margin-top: 6px; }
+.da-macher { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 16px 22px; margin-top: clamp(40px, 5vw, 64px); text-align: center; }
+.da-macher p { color: var(--da-nacht-text); max-width: 60ch; font-family: var(--da-serif); font-style: italic; font-size: var(--da-fs-lead); line-height: 1.5; }
+.da-macher__fotos { display: inline-flex; }
+.da-macher__fotos picture + picture { margin-left: -12px; }
+.da .da-macher__foto, .da-macher__fotos img { display: block; width: 56px; height: 56px; border-radius: 50%; object-fit: cover; border: 2px solid var(--da-nacht); }
+
+/* Formularfelder (auch SchnellFelder im Hero) */
+.da .js7-feld { display: grid; gap: 6px; }
+.da .js7-feld > span { font-size: var(--da-fs-klein); font-weight: 650; color: var(--da-tinte); }
+.da .js7-feld small, .da .js7-chips small { font-weight: 400; color: var(--da-schiefer); }
+.da .js7-feld input { width: 100%; min-height: 48px; padding: 10px 2px; border: 0; border-bottom: 1px solid #8F9AA5; border-radius: 0; background: transparent; font: inherit; color: var(--da-tinte); }
+.da .js7-feld input:focus { border-bottom-color: var(--da-tinte); }
+.da .js7-feld input[aria-invalid='true'] { border-bottom-color: #B42318; }
+.da .js7-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 0; padding: 0; border: 0; }
+.da .js7-chips legend { width: 100%; margin-bottom: 8px; padding: 0; font-size: var(--da-fs-klein); font-weight: 650; }
+.da .js7-chip { position: relative; }
+.da .js7-chip input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
+.da .js7-chip span { display: inline-flex; align-items: center; min-height: 40px; padding: 0 16px; border: 1px solid #B7C0C9; border-radius: 2px; background: #fff; font-weight: 600; font-size: var(--da-fs-klein); }
+.da .js7-chip input:checked + span { border-color: var(--da-tinte); box-shadow: inset 0 -3px 0 var(--da-gold); }
+.da .js7-chip input:focus-visible + span { outline: 2px solid var(--da-tinte); outline-offset: 2px; }
+.da .js7-check { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px; align-items: start; font-size: var(--da-fs-klein); line-height: 1.55; color: var(--da-schiefer); }
+.da .js7-check input { width: 18px; height: 18px; margin-top: 2px; accent-color: var(--da-tinte); }
+.da .js7-check a { color: var(--da-tinte); text-decoration-color: var(--da-gold); text-underline-offset: 3px; }
+.da .js7-hp { position: absolute; left: -9999px; width: 1px; height: 1px; }
+.da .js7-fehler { display: block; margin-top: -4px; font-size: var(--da-fs-klein); font-weight: 600; color: #B42318; }
+.da .js7-status { font-size: var(--da-fs-klein); color: var(--da-schiefer); }
+.da .js7-status:empty { display: none; }
+.da [hidden] { display: none !important; }
+
+/* ---------- Ruhiges Einblenden (nur mit JS und ohne reduzierte Bewegung, Klasse setzt die Seite) ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  html.da-bewegt .da [data-da-ein] { transition: opacity 0.9s cubic-bezier(.2, .7, .2, 1), transform 0.9s cubic-bezier(.2, .7, .2, 1); }
+  html.da-bewegt .da [data-da-ein]:not(.ist-da) { opacity: 0; transform: translateY(18px); }
+  .da-hero__titel .da-hero__satz, .da-hero__unter, .da-hero__knopfe, .da-schnell, .da-hero__fuss { animation: da-auf 1.1s cubic-bezier(.2, .7, .2, 1) both; }
+  .da-hero__titel .da-hero__satz + .da-hero__satz { animation-delay: 0.12s; }
+  .da-hero__unter { animation-delay: 0.28s; }
+  .da-hero__knopfe, .da-schnell { animation-delay: 0.4s; }
+  .da-hero__fuss { animation-delay: 0.55s; }
+  @keyframes da-auf { from { opacity: 0; transform: translateY(16px); } }
+}

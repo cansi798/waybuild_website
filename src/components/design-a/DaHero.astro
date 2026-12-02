@@ -1,0 +1,56 @@
+---
+// Designrichtung A – Hero. Texte wie J6Hero (J_HERO, J_HERO_SCHNELL, J_START.schnell), gleicher Ablauf: ein Gold-Knopf
+// „Kostenlose Erstberatung“ (Sprung zu #kontakt-start), schlanke Schnellstart-Zeile (Absende-Logik in DaStart), Preis- und Vertrauenszeile.
+// Neu nur die Gestaltung: Titelseite wie ein Magazin, große Serifenschrift, Bild = echtes Projekt (Bauwelt-Auftragsübersicht) als
+// gerahmte Fotografie mit Bildunterschrift (J_MASS.label, vorhandener Text). Klasse .jh/.jh-knopfe: StickyBar.astro erkennt den Hero-Knopf.
+import { hl } from '../../lib/hl';
+import { J_HERO as T, J_HERO_SCHNELL as HS, J_START as JS, J_MASS } from '../../config/start-6176';
+import { href } from '../../lib/paths';
+import { company } from '../../config/site';
+import Bild from '../Bild.astro';
+import SchnellFelder from '../start6176/SchnellFelder.astro';
+const formKey = import.meta.env.PUBLIC_WEB3FORMS_KEY ?? '';
+const endpoint = formKey ? 'https://api.web3forms.com/submit' : '';
+const bild = J_MASS.bauwelt.bilder[1];
+const saetze = T.titel.split(/(?<=\.)\s+/);
+---
+
+<section class="da-hero jh" aria-labelledby="da-h1">
+  <div class="da-wrap da-hero__raster">
+    <p class="da-hero__hinweis" data-da-ein>{T.hinweis}</p>
+
+    <h1 id="da-h1" class="da-hero__titel">{saetze.map((z) => <span class="da-hero__satz" set:html={hl(z)} />)}</h1>
+
+    <div class="da-hero__text">
+      <p class="da-hero__unter">{T.unter}</p>
+      <div class="jh-knopfe da-hero__knopfe">
+        <a class="da-btn da-btn--gold" href="#kontakt-start">{T.knopf}</a>
+      </div>
+
+      <form class="da-schnell" id="hero-schnell" action={`${href('/')}#start-schnell`} method="get" data-js7 data-betreff={JS.schnell.betreff} data-weg="schnell"
+        data-endpoint={endpoint} data-key={formKey} data-mailto={company.email} data-thanks={href('/danke/')} novalidate aria-label={HS.formular}>
+        <div class="da-schnell__zeile">
+          <input class="da-schnell__url" name="website_url" type="text" inputmode="url" autocomplete="url" placeholder={HS.platzhalter} aria-label={HS.label} required data-art="url" />
+          <button class="da-schnell__knopf" type="submit">{HS.knopf}</button>
+        </div>
+        <div class="da-schnell__mehr" data-mehr hidden>
+          <SchnellFelder />
+          <button class="da-btn da-btn--tinte" type="submit">{JS.schnell.knopf}</button>
+          <p class="js7-status" role="status" aria-live="polite"></p>
+        </div>
+      </form>
+    </div>
+
+    <figure class="da-tafel da-hero__bild" data-da-ein>
+      <div class="da-tafel__rahmen">
+        <Bild name={bild.bild} alt={bild.alt} widths={[480, 800, 1200]} sizes="(min-width: 1100px) 460px, (min-width: 760px) 40vw, calc(100vw - 40px)" loading="eager" />
+      </div>
+      <figcaption class="da-tafel__unter">{J_MASS.label}</figcaption>
+    </figure>
+
+    <div class="da-hero__fuss">
+      <p class="da-hero__preise">{T.preiszeile.map((t) => <span>{t}</span>)}</p>
+      <ul class="da-hero__vertrauen" aria-label="Darauf können Sie sich verlassen">{T.vertrauen.map((t) => <li>{t}</li>)}</ul>
+    </div>
+  </div>
+</section>

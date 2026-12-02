@@ -1,0 +1,35 @@
+---
+// Designrichtung A – „Wo Betriebe heute Kunden und Zeit verlieren“. Texte wie J6Problem (J_PROBLEM_NEU + J_PROBLEM_WEG, Jamil #6954–#7110).
+// Statt der drehenden Karten ein ruhiges Gegenüber je Zeile: links das Problem (gedämpft), rechts die Lösung mit webgold,
+// dazwischen eine Goldlinie. Beide Seiten immer sichtbar und lesbar (kein Scroll-Zwang), ohne JS identisch.
+import { J_PROBLEM_NEU as N, J_PROBLEM_WEG as W } from '../../config/start-6176';
+import ProblemIcon from '../start6176/ProblemIcon.astro';
+import DaKopf from './DaKopf.astro';
+---
+
+<section class="da-s da-s--stein" id="problem" aria-labelledby="da-p-h">
+  <div class="da-wrap">
+    <DaKopf id="da-p-h" titel={N.titel} />
+
+    <ol class="da-gegenueber">
+      {N.karten.map((k, i) => {
+        const l = W.loesungen[i];
+        return (
+          <li class="da-gegenueber__zeile" data-da-ein>
+            <div class="da-gegenueber__problem">
+              <p class="da-gegenueber__marke"><ProblemIcon icon={k.icon} size={26} class="da-gegenueber__ico" />{W.weg.problem}</p>
+              <h3 class="da-h3">{k.titel}</h3>
+              <p>{k.text}</p>
+            </div>
+            <span class="da-gegenueber__naht" aria-hidden="true"></span>
+            <div class="da-gegenueber__loesung">
+              <p class="da-gegenueber__marke da-gegenueber__marke--mit">{W.weg.mit}</p>
+              <h3 class="da-h3">{l.titel}</h3>
+              <p>{l.inhalt}</p>
+            </div>
+          </li>
+        );
+      })}
+    </ol>
+  </div>
+</section>

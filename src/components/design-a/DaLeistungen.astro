@@ -1,0 +1,66 @@
+---
+// Designrichtung A – „Website und Web-App – beides aus einer Hand“. Texte wörtlich aus J6Leistungen.astro (Jamil #7250/#7251, 24.11.2026).
+// Gestaltung: zwei Spalten wie ein Doppelartikel, getrennt durch eine Haarlinie; Name groß in Serif, Vorteile mit Gold-Strich.
+import Icon from '../Icon.astro';
+import { href } from '../../lib/paths';
+import DaKopf from './DaKopf.astro';
+
+const karten = [
+  {
+    id: 'website',
+    marke: 'Website',
+    einzeiler: 'Ihr professioneller Auftritt im Netz.',
+    wasEsIst: 'Ihr erster Eindruck und Ihre digitale Visitenkarte – damit Kunden Sie finden und aus Besuchern Anfragen werden.',
+    vorteile: [
+      'Gefunden werden – bei Google und auf dem Handy',
+      'Anfragen kommen geordnet bei Ihnen an, statt im Postfach unterzugehen',
+      'Hosting, Updates und Sicherungen übernehmen wir',
+      'Wird betreut und laufend weiterentwickelt',
+    ],
+    integrationen: undefined as string[] | undefined,
+    link: { text: 'Mehr zur Website', pfad: '/leistungen/website/' },
+  },
+  {
+    id: 'webapp',
+    marke: 'Web-App',
+    einzeiler: 'Individuelle Software, die im Browser läuft.',
+    wasEsIst: 'Eine Web-App ist Ihre eigene Software im Browser – ohne Installation, auf PC, Tablet und Handy. Genau die Funktionen, die Ihr Betrieb braucht: von der Kundenverwaltung bis zur Terminbuchung.',
+    vorteile: [
+      'Genau Ihre Abläufe – keine überladenen Standard-Programme',
+      'Alles an einem Ort, statt verstreut in vielen Tools',
+      'Ihr Team arbeitet sofort los, ganz ohne Installation',
+      'Anbindung an Ihre bestehenden Systeme',
+      'Auf Wunsch mit KI-Anbindung – z. B. um Anfragen vorzusortieren',
+    ],
+    integrationen: ['DATEV', 'Lexware', 'sevDesk', 'u.v.m.'],
+    link: { text: 'Mehr zur Web-App', pfad: '/leistungen/software/' },
+  },
+];
+---
+
+<section class="da-s da-s--weiss" id="leistungen-ueberblick" aria-labelledby="da-l-h">
+  <div class="da-wrap">
+    <DaKopf id="da-l-h" titel="Website und Web-App – beides aus einer Hand"
+      unter="Die Website bringt Anfragen. Die Web-App verarbeitet sie. So wird aus dem ersten Klick ein reibungsloser Ablauf – perfekt aufeinander abgestimmt." />
+
+    <div class="da-paar">
+      {karten.map((k) => (
+        <article class="da-artikel" data-leistung={k.id} data-da-ein>
+          <h3 class="da-artikel__name">{k.marke}</h3>
+          <p class="da-artikel__einzeiler">{k.einzeiler}</p>
+          <p class="da-artikel__was">{k.wasEsIst}</p>
+          <ul class="da-strichliste">
+            {k.vorteile.map((v) => <li>{v}</li>)}
+          </ul>
+          {k.integrationen && (
+            <div class="da-artikel__int">
+              <p class="da-artikel__int-titel">Anbindung an Ihre bestehenden Systeme</p>
+              <ul class="da-namen">{k.integrationen.map((i) => <li>{i}</li>)}</ul>
+            </div>
+          )}
+          <a class="da-link" href={href(k.link.pfad)}>{k.link.text}<Icon name="arrow" size={18} /></a>
+        </article>
+      ))}
+    </div>
+  </div>
+</section>

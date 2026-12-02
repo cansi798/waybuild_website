@@ -1,0 +1,14 @@
+---
+// Designrichtung A – Abschnittskopf wie eine Magazin-Doppelseite: feine Linie mit kurzem Goldbalken, links die Überschrift
+// (Serif), rechts die Einleitung. `titel` darf ==Marker== enthalten (lib/hl.ts → feine Gold-Unterstreichung, Schrift bleibt dunkel).
+import { hl } from '../../lib/hl';
+interface Props { id: string; titel: string; unter?: string; kenn?: string; hell?: boolean; }
+const { id, titel, unter, kenn, hell = false } = Astro.props;
+---
+<header class:list={['da-kopf', { 'da-kopf--hell': hell, 'da-kopf--ohne': !unter }]} data-da-ein>
+  <div class="da-kopf__links">
+    {kenn && <p class="da-kopf__kenn">{kenn}</p>}
+    <h2 id={id} class="da-h2"><Fragment set:html={hl(titel)} /></h2>
+  </div>
+  {unter && <p class="da-kopf__unter">{unter}</p>}
+</header>

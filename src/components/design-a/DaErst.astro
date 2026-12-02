@@ -1,0 +1,65 @@
+---
+// Designrichtung A – „Kein Aufwand vorab. Kein Risiko. Erst sehen, dann entscheiden.“ Texte wie J6Erstsehen (J_ERST, Jamil #6388–#7231).
+// Echte Abfolge (01–04), darum hier Nummern: vier Stationen an einer feinen Goldlinie (ab 960 px waagerecht), Kennzahlen groß in Serif.
+// Knöpfe in Station 01 wie im Original: Sprung zu den Formularen im Abschluss, Fokus aufs erste Feld.
+import { J_ERST as T } from '../../config/start-6176';
+import DaKopf from './DaKopf.astro';
+const [k1, k2, k3, k4] = T.karten;
+const mitte = k4.kreis.mitte.join(' ');
+---
+
+<section class="da-s da-s--stein" id="erst-sehen" aria-labelledby="da-e-h">
+  <div class="da-wrap">
+    <DaKopf id="da-e-h" titel={T.titel} unter={T.unter} />
+
+    <ol class="da-weg">
+      <li class="da-weg__station" data-da-ein>
+        <span class="da-weg__nr" aria-hidden="true">{k1.nr}</span>
+        <h3 class="da-h3">{k1.titel}</h3>
+        {k1.varianten.map((v) => <p>{v.text}</p>)}
+        <div class="da-weg__knopfe">
+          <a class="da-btn da-btn--tinte" href="#start-gespraech" data-da-ziel="start-gespraech">{k1.knoepfe[0]}</a>
+          <a class="da-btn da-btn--rand" href="#start-schnell" data-da-ziel="start-schnell">{k1.knoepfe[1]}</a>
+        </div>
+      </li>
+      <li class="da-weg__station" data-da-ein>
+        <span class="da-weg__nr" aria-hidden="true">{k2.nr}</span>
+        <h3 class="da-h3">{k2.titel}</h3>
+        <p>{k2.einleitung}</p>
+        <ul class="da-kennzahlen">
+          {k2.kennzahlen.map((z) => <li><span class="da-kennzahlen__wert">{z.wert}</span><span>{z.text}</span></li>)}
+        </ul>
+        <p>{k2.schluss}</p>
+      </li>
+      <li class="da-weg__station" data-da-ein>
+        <span class="da-weg__nr" aria-hidden="true">{k3.nr}</span>
+        <h3 class="da-h3">{k3.titel}</h3>
+        <p>{k3.text}</p>
+      </li>
+      <li class="da-weg__station" data-da-ein>
+        <span class="da-weg__nr" aria-hidden="true">{k4.nr}</span>
+        <h3 class="da-h3">{k4.titel}</h3>
+        <p>{k4.text}</p>
+        <p class="da-weg__mitte">{mitte}</p>
+        <span class="da-weg__wieder" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M3 10a7 7 0 1 1 2 5" /><path d="M3 5v5h5" /></svg>
+          … und von vorn
+        </span>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<script>
+  // Knöpfe in Station 01 (wie J6Erstsehen, Jamil #6500): weich zum Formular scrollen und das erste Feld fokussieren
+  document.querySelectorAll<HTMLAnchorElement>('[data-da-ziel]').forEach((a) => a.addEventListener('click', (e) => {
+    const form = document.getElementById(a.dataset.daZiel ?? '');
+    const feld = form?.querySelector<HTMLInputElement>('input:not([type=hidden]):not(.js7-hp)');
+    if (!form || !feld) return;
+    e.preventDefault();
+    const ruhig = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    form.scrollIntoView({ behavior: ruhig ? 'auto' : 'smooth', block: 'start' });
+    history.replaceState(null, '', `#${form.id}`);
+    setTimeout(() => feld.focus({ preventScroll: true }), ruhig ? 0 : 650);
+  }));
+</script>

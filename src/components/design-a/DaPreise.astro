@@ -1,0 +1,26 @@
+---
+// Designrichtung A – „Klare Monatspreise. Keine bösen Überraschungen.“ Daten genau wie J6Preise (J_PREISE, AGENTUR_ABO, pakete-abo.ts).
+// Karten weiter über die gemeinsame Komponente PreisKarten (CLAUDE.md Regel 9); nur die Optik wird unter .da-preise im
+// Editorial-Stil überschrieben (editorial.css). Knöpfe führen wie dort zu den Formularen im Abschluss (data-paket → DaStart).
+import { J_PREISE as T, AGENTUR_ABO } from '../../config/start-6176';
+import { ABO_PAKETE, KOMPLETTPAKET as K, euro } from '../../config/pakete-abo';
+import PreisKarten, { type PreisKarte } from '../pakete/PreisKarten.astro';
+import DaKopf from './DaKopf.astro';
+const [basis, plus] = ABO_PAKETE;
+const karten: PreisKarte[] = [
+  { key: 'basis', rolle: T.rolle.basis, name: basis.name, preis: euro(basis.preis), monat: T.monat, fuer: basis.fuer,
+    liste: basis.leistungen.map((l) => l.text), knopf: T.knopf.basis, href: '#start-schnell', daten: { paket: basis.name }, knopfSr: `: ${basis.name}` },
+  { key: 'plus', rolle: T.rolle.plus, badge: T.badge.plus, name: plus.name, preis: euro(plus.preis), monat: T.monat, fuer: plus.fuer,
+    liste: [T.alles, ...plus.leistungen.map((l) => l.text)], knopf: T.knopf.plus, href: '#start-schnell', daten: { paket: plus.name }, knopfSr: `: ${plus.name}`, tipp: true },
+  { key: 'software', rolle: T.rolle.software, badge: T.badge.software, name: K.name, preis: euro(K.preis), ab: K.ab, monat: `${T.monat}${T.kombinierbar ? ` ${T.kombinierbar}` : ''}`, fuer: K.kurz,
+    liste: [...K.software], knopf: T.knopf.software, href: '#start-gespraech', daten: { paket: K.name }, knopfSr: `: ${K.name}`, plus: true },
+];
+---
+
+<section class="da-s da-s--stein da-preise" id="preise-start" aria-labelledby="da-pr-h">
+  <div class="da-wrap">
+    <DaKopf id="da-pr-h" kenn={AGENTUR_ABO} titel={T.titel} unter={T.unter} />
+    <div data-da-ein><PreisKarten karten={karten} idPrefix="da-pr" /></div>
+    <p class="da-preise__hinweis">{T.hinweis}</p>
+  </div>
+</section>
