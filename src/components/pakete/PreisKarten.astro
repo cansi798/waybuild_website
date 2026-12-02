@@ -1,0 +1,66 @@
+---
+// Gemeinsame Preiskarten für Startseite (J6Preise, Abschnitt 6 „Klare Monatspreise“) und /preise/ (SnAngebot).
+// Jamil 02.12.2026 (EPK-Design-Review Punkt 6, Wahl „4a“): beide Seiten sehen gleich aus – gleiche Komponente, gleiche Stile
+// (src/styles/preiskarten.css). Aufbau je Karte: Kennzeile (Rolle) · Name · Preis · optionale Zusatzzeilen (brutto/Jahr) · „Ideal für“ ·
+// optionaler Listenkopf · Liste mit Haken (überall Haken) · Knopf · optionaler Fußtext. Nur die Empfehlungs-Karte (tipp) hat den
+// goldenen Rahmen; die dritte Karte (plus) hat einen neutralen Rahmen und nur eine Plakette.
+// Texte, Preise und Ziele kommen weiter von den aufrufenden Komponenten (Preise aus pakete-abo.ts).
+import '../../styles/preiskarten.css';
+
+export interface PreisKarte {
+  key: string;
+  /** id der Karte (Sprungmarken wie #pk-basis, #komplettpaket) */
+  id?: string;
+  rolle: string;
+  badge?: string;
+  name: string;
+  /** Preis als fertiger Text ohne „ab“, z. B. „54,99 €“ */
+  preis: string;
+  ab?: boolean;
+  /** Zusatz hinter dem Preis, z. B. „/ Monat“ */
+  monat: string;
+  /** kleine Zeilen unter dem Preis (brutto, pro Jahr) */
+  unterPreis?: string[];
+  fuer: string;
+  listenkopf?: string;
+  liste: string[];
+  knopf: string;
+  href: string;
+  /** zusätzliche data-Attribute für den Knopf (data-paket, data-buchen, data-komplett) */
+  daten?: Record<string, string>;
+  /** Screenreader-Zusatz am Knopf, z. B. „: Paket Profi-Website“ */
+  knopfSr: string;
+  fuss?: string;
+  tipp?: boolean;
+  plus?: boolean;
+}
+interface Props { karten: PreisKarte[]; idPrefix: string; }
+const { karten, idPrefix } = Astro.props;
+const Haken = '<path d="M20 6 9 17l-5-5" />';
+---
+
+<ul class="jpr-karten" data-lang={karten.some((k) => k.monat.length > 10) ? '' : undefined}>
+  {karten.map((k) => (
+    <li class:list={['jpr-karte', { 'jpr-karte--tipp': k.tipp, 'jpr-karte--plus': k.plus }]} id={k.id} aria-labelledby={`${idPrefix}-${k.key}`}>
+      {/* Kicker + Badge in EINER Zeile (Jamil #6415), damit Name und Preis in allen Karten auf gleicher Höhe stehen */}
+      <div class="jpr-karte__kopf">
+        <span class="jpr-karte__rolle">{k.rolle}</span>
+        {k.badge && <span class:list={['jpr-badge', { 'jpr-badge--plus': !k.tipp }]}>{k.badge}</span>}
+      </div>
+      <h3 id={`${idPrefix}-${k.key}`} class="jpr-karte__name">{k.name}</h3>
+      <div class="jpr-karte__preisblock">
+        <p class="jpr-karte__preis"><b>{k.ab && <small class="jpr-karte__ab">ab </small>}{k.preis}</b>{/* „ab“ klein: Jamil #6964 */} <span>{k.monat}</span></p>
+        {k.unterPreis?.map((z) => <p class="jpr-karte__zusatz">{z}</p>)}
+      </div>
+      <p class="jpr-karte__fuer">{k.fuer}</p>
+      {k.listenkopf && <p class="jpr-karte__listenkopf">{k.listenkopf}</p>}
+      <ul class="jpr-liste">
+        {k.liste.map((t) => (
+          <li><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" set:html={Haken} /><span>{t}</span></li>
+        ))}
+      </ul>
+      <a class:list={['btn btn--lg jpr-btn', { 'jpr-btn--voll': k.tipp }]} href={k.href} {...Object.fromEntries(Object.entries(k.daten ?? {}).map(([a, v]) => [`data-${a}`, v]))}>{k.knopf}<span class="sr-only">{k.knopfSr}</span></a>
+      {k.fuss && <p class="jpr-karte__fuss">{k.fuss}</p>}
+    </li>
+  ))}
+</ul>

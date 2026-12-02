@@ -1,0 +1,38 @@
+/* Gemeinsame Preiskarten Startseite + /preise/ (Jamil 02.12.2026, Design-Review „4a“). Markup: components/pakete/PreisKarten.astro.
+   Herkunft: Kartenstil von „Klare Monatspreise“ (Jamil #6400/#6415, früher preise-6400.css). Ruhig wie eine SaaS-Preisseite:
+   gleich hohe Karten, NUR die Empfehlung mit Goldrahmen + Schatten; dritte Karte neutraler Rahmen mit Plakette. Überall Haken. */
+.jpr-karten { list-style: none; margin: 0; padding: 12px 0 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px 16px; }
+@media (min-width: 960px) { .jpr-karten { grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: clamp(16px, 2vw, 24px); align-items: stretch; } }
+.jpr-karte { position: relative; min-width: 0; display: flex; flex-direction: column; gap: 12px; padding: clamp(22px, 2.6vw, 32px) clamp(22px, 2.2vw, 28px); border-radius: 24px;
+  background: #FAFAFA; border: 1px solid var(--line); box-shadow: 0 1px 2px rgb(17 24 39 / 5%), 0 16px 36px -30px rgb(17 24 39 / 40%); }
+.jpr-karte > p, .jpr-karte > h3 { margin: 0; }
+.jpr-karte--tipp { border-color: var(--gold); box-shadow: 0 0 0 1px var(--gold), 0 22px 44px -30px rgb(140 109 18 / 55%); }
+.jpr-karte__kopf { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.jpr-karte__rolle { font-size: var(--fs-small); font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: var(--ink-soft); white-space: nowrap; }
+/* Badge sitzt oben rechts auf dem Kartenrand (Jamil #6415) */
+.jpr-badge { position: absolute; top: 0; right: clamp(16px, 2vw, 24px); transform: translateY(-50%); padding: 4px 11px; border-radius: 999px;
+  background: var(--gold); color: #111827; font-size: var(--fs-small); font-weight: 700; line-height: 1.35; box-shadow: 0 6px 14px -10px rgb(0 0 0 / 40%); }
+.jpr-badge--plus { background: #FBF3D5; color: #111827; box-shadow: inset 0 0 0 1px var(--line), 0 6px 14px -10px rgb(0 0 0 / 30%); }
+.jpr-karte__name { font-family: var(--font-head); font-size: var(--fs-h3); line-height: 1.25; color: var(--ink); }
+.jpr-karte__preisblock { display: grid; gap: 2px; }
+.jpr-karte__preisblock p { margin: 0; }
+.jpr-karte__preis { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 6px; color: var(--ink-soft); }
+.jpr-karte__ab { font-size: var(--fs-body); font-weight: 700; letter-spacing: 0; color: var(--ink-soft); } /* Jamil #6964 */
+.jpr-karte__preis b { font-family: var(--font-head); font-size: var(--fs-preis); font-weight: 800; letter-spacing: -0.02em; color: var(--ink); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.jpr-karte__zusatz { font-size: var(--fs-small); line-height: 1.45; color: var(--ink-soft); }
+.jpr-karte__fuer { line-height: 1.6; color: var(--ink-soft); text-wrap: pretty; padding-bottom: 12px; border-bottom: 1px solid var(--line); }
+.jpr-karte__listenkopf { font-family: var(--font-head); font-weight: 700; color: var(--ink); }
+.jpr-liste { list-style: none; margin: 4px 0 0; padding: 0; display: grid; gap: 10px; flex: 1; align-content: start; }
+.jpr-liste li { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px; align-items: start; line-height: 1.5; color: var(--ink); }
+.jpr-liste svg { margin-top: 3px; color: #111827; }
+.jpr-btn { margin-top: 10px; justify-content: center; text-align: center; white-space: normal; width: 100%; background: var(--white); color: #111827; border: 1.5px solid var(--gold); }
+.jpr-btn:hover { background: #FBF3D5; color: #111827; }
+.jpr-btn--voll { background: var(--gold); border-color: var(--gold); color: #111827; }
+.jpr-btn--voll:hover { background: var(--gold); color: #111827; }
+.jpr-btn:focus-visible { outline: 3px solid #111827; outline-offset: 2px; }
+.jpr-karte__fuss { font-size: var(--fs-small); line-height: 1.5; color: var(--ink-soft); text-align: center; }
+/* Preis und „/ Monat“ bleiben in allen Karten einer Reihe gleich: Karten einer Reihe sind gleich breit, daher bricht der Zusatz per
+   Container-Abfrage in ALLEN Karten gleichzeitig in die nächste Zeile (statt nur in der „ab“-Karte). Langer Zusatz („netto im Monat“): data-lang. */
+.jpr-karte { container-type: inline-size; }
+@container (max-width: 290px) { .jpr-karten:not([data-lang]) .jpr-karte__preis span { flex-basis: 100%; } }
+@container (max-width: 352px) { .jpr-karten[data-lang] .jpr-karte__preis span { flex-basis: 100%; } }

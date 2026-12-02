@@ -1,6 +1,6 @@
 ---
 // Teil 5 „Angebot“ (Neudesign 13.11.2026, Jamil Talk qh87y3sj #5810). Alle Preise, Namen und Leistungen aus pakete-abo.ts, nichts fest
-// im Text. Regeln: Basis „Enthalten:“ ohne Haken, Plus „Alles aus Basis, plus:“ mit Haken (#5669); Komplettpaket nur in Kombination
+// im Text. Regeln: Basis „Enthalten:“, Plus „Alles aus Basis, plus:“ (#5669; seit 02.12.2026 überall Haken, Jamil „4a“); Komplettpaket nur in Kombination
 // und nur mit Kombipreisen (#5642, #5659/#5660), kein Kombipreis mit dem Gründerpaket (#5464); Extras einmalig (#5613/#5615).
 // „Direkt buchen“ / „Kombi buchen“ öffnen das gemeinsame Buchungsfenster (pakete/BuchenDialog.astro, data-buchen/data-komplett),
 // ohne JS geht es zum Kontaktformular mit Vorauswahl. Darunter: was Sicherheit gibt (nur Belegtes) und sechs häufige Fragen
@@ -9,6 +9,7 @@
 import { hl } from '../../lib/hl';
 import Icon from '../Icon.astro';
 import BuchenDialog from '../pakete/BuchenDialog.astro';
+import PreisKarten, { type PreisKarte } from '../pakete/PreisKarten.astro';
 import {
   ABO_PAKETE, KOMPLETTPAKET as K, EINMALIG_DAZU as E, BUCHEN, euro, euroAb, bruttoVon, kombiPreise, einmalSumme,
   paketById, LAUFZEIT_HINWEIS, B2B_HINWEIS,
@@ -25,6 +26,28 @@ const kombis = kombiPreise();
 const appText = K.text.replace(/\s*Nur zusammen mit .* buchbar\.$/, '');
 // Seit Jamil #6400: Software einzeln oder kombinierbar, ohne Kombipreise → dritte Karte mit eigenem Monatspreis
 const kontaktSoftware = `${href('/kontakt/')}?leistung=rundum&komplett=1`;
+// Gemeinsame Preiskarten (Jamil 02.12.2026, „4a“): Inhalte wie bisher, Optik wie Startseite (components/pakete/PreisKarten.astro)
+const jahr = (n: number, ab = false) => `${euroAb(n * 12, ab)} netto im Jahr`; // Jamil #5912
+const brutto = (n: number, ab = false) => `${euroAb(bruttoVon(n), ab)} inkl. 19 % MwSt.`;
+const karten: PreisKarte[] = [
+  ...ABO_PAKETE.map((p): PreisKarte => ({
+    key: p.id, id: `pk-${p.id}`, rolle: p.kurz, badge: p.empfohlen ? 'Empfehlung' : undefined, name: p.name, preis: euro(p.preis), monat: 'netto im Monat',
+    unterPreis: [brutto(p.preis), jahr(p.preis)], fuer: p.fuer, listenkopf: p.baut ? `Alles aus ${paketById(p.baut).name}, plus:` : 'Enthalten:',
+    liste: p.leistungen.map((l) => l.text), knopf: BUCHEN.knopf, href: kontaktPaket(p.name), daten: { buchen: p.id }, knopfSr: `: Paket ${p.name}`,
+    fuss: LAUFZEIT_HINWEIS, tipp: p.empfohlen,
+  })),
+  // Drittes Paket (Jamil #5922/#5923; seit #6400 Software einzeln oder kombinierbar mit eigenem Monatspreis, Preis „ab“ #5911)
+  kombis.length === 0
+    ? { key: 'komplett', id: 'komplettpaket', rolle: 'Erweiterung / Maßarbeit', badge: K.label, name: K.name, preis: euro(K.preis), ab: K.ab, monat: 'netto im Monat',
+        unterPreis: [brutto(K.preis, K.ab), jahr(K.preis, K.ab)], fuer: K.kurz, listenkopf: 'Enthalten:', liste: [...K.software],
+        knopf: 'Software-Idee besprechen', href: kontaktSoftware, knopfSr: `: ${K.name}`, fuss: LAUFZEIT_HINWEIS, plus: true }
+    // Kombipreise (Jamil #6011, Audit #5953 P2): beide Kombipreise als Zusatzzeilen; Web-App einheitlich (#5928–#5939)
+    : { key: 'komplett', id: 'komplettpaket', rolle: 'Erweiterung / Maßarbeit', badge: 'Website + Web-App', name: K.name, preis: euro(kombis[0].preis), ab: true, monat: 'netto im Monat',
+        unterPreis: [brutto(kombis[0].preis, true), ...kombis.map((k) => `mit ${k.paket.name} ${euroAb(k.preis, K.kombiAb)} netto im Monat`)],
+        fuer: `Je nach Wahl ist Profi-Website oder Website + Google & KI enthalten. ${appText}`, listenkopf: 'Alles aus Ihrem gewählten Paket, plus:',
+        liste: K.software.slice(0, 5), knopf: BUCHEN.knopf, href: kontaktKombi(kombis[0].paket.name), daten: { buchen: kombis[0].paket.id, komplett: '1' },
+        knopfSr: `: ${K.name}`, fuss: LAUFZEIT_HINWEIS, plus: true },
+];
 interface Props { zeigeFragen?: boolean; kompakt?: boolean; titel?: string; kenn?: string }
 // Startseite ohne FAQ (Jamil #5967). kompakt (Startseite, Jamil #6038, Audit P6/M1): nur die drei Karten, Wahlhilfe und ein Link
 // auf /preise/; Extras, Sicherheits-Kacheln und Kombi-Hinweis stehen nur auf der Preisseite.
@@ -47,79 +70,8 @@ const fragen = T.fragen.map((q) => alleFragen().find((f) => f.q === q)).filter((
       <p><strong>{VORSCHAU.titel}</strong><span>{vorschauText()}</span></p>
     </div>
 
-    <div class="sn-pakete">
-      {ABO_PAKETE.map((p) => (
-        <article class:list={['sn-paket', { 'sn-paket--tipp': p.empfohlen }]} id={`pk-${p.id}`} aria-labelledby={`sn-pk-${p.id}`}>
-          <div class="sn-paket__kopf">
-            <h3 id={`sn-pk-${p.id}`} class="sn-paket__name">{p.name}</h3>
-            {p.empfohlen && <span class="sn-paket__tipp">Empfehlung</span>}
-          </div>
-          <p class="sn-paket__kurz">{p.kurz}</p>
-          <p class="sn-paket__preis"><b>{euro(p.preis)}</b><span>netto im Monat</span></p>
-          <p class="sn-paket__brutto">{euro(bruttoVon(p.preis))} inkl. 19 % MwSt.</p>
-          <p class="sn-paket__jahr">{euro(p.preis * 12)} netto im Jahr</p><!-- Jamil #5912 -->
-          <p class="sn-paket__fuer">{p.fuer}</p>
-          <p class="sn-paket__listenkopf">{p.baut ? `Alles aus ${paketById(p.baut).name}, plus:` : 'Enthalten:'}</p>
-          <ul class:list={['sn-paket__liste', { 'sn-paket__liste--haken': !!p.baut }]}>
-            {p.leistungen.map((l) => <li>{p.baut ? <Icon name="check" size={18} /> : <span class="sn-punkt" aria-hidden="true"></span>}<span>{l.text}</span></li>)}
-          </ul>
-          <div class="sn-paket__fuss">
-            <a class="btn btn--lg sn-btn sn-paket__btn" href={kontaktPaket(p.name)} data-buchen={p.id}>{BUCHEN.knopf}<span class="sr-only">: Paket {p.name}</span></a>
-            <p class="sn-paket__laufzeit">{LAUFZEIT_HINWEIS}</p>
-          </div>
-        </article>
-      ))}
-      {/* Drittes Paket (Jamil #5922/#5923, 14.11.2026): Komplettpaket gleichrangig neben Profi-Website und Website + Google & KI; Preis „ab“ inkl. Website-Paket (#5911) */}
-      {kombis.length === 0 && (
-      <article class="sn-paket sn-paket--komplett" id="komplettpaket" aria-labelledby="sn-pk-komplett">
-        <div class="sn-paket__kopf">
-          <h3 id="sn-pk-komplett" class="sn-paket__name">{K.name}</h3>
-          <span class="sn-paket__tipp sn-paket__tipp--gold">{K.label}</span>
-        </div>
-        <p class="sn-paket__kurz">Erweiterung / Maßarbeit</p>
-        <p class="sn-paket__preis"><b>{euroAb(K.preis, K.ab)}</b><span>netto im Monat</span></p>
-        <p class="sn-paket__brutto">{euroAb(bruttoVon(K.preis), K.ab)} inkl. 19 % MwSt.</p>
-        <p class="sn-paket__jahr">{euroAb(K.preis * 12, K.ab)} netto im Jahr</p>
-        <p class="sn-paket__fuer">{K.kurz}</p>
-        <p class="sn-paket__listenkopf">Enthalten:</p>
-        <ul class="sn-paket__liste sn-paket__liste--haken">
-          {K.software.map((t) => <li><Icon name="check" size={18} /><span>{t}</span></li>)}
-        </ul>
-        <div class="sn-paket__fuss">
-          <a class="btn btn--lg sn-btn sn-paket__btn" href={kontaktSoftware}>Software-Idee besprechen<span class="sr-only">: {K.name}</span></a>
-          <p class="sn-paket__laufzeit">{LAUFZEIT_HINWEIS}</p>
-        </div>
-      </article>
-      )}
-      {kombis.length > 0 && (
-      <article class="sn-paket sn-paket--komplett" id="komplettpaket" aria-labelledby="sn-pk-komplett">
-        <div class="sn-paket__kopf">
-          <h3 id="sn-pk-komplett" class="sn-paket__name">{K.name}</h3>
-          <span class="sn-paket__tipp sn-paket__tipp--gold">Website + Web-App</span>{/* Web-App einheitlich (Jamil #5928–#5939; #6038, Audit K2) */}
-        </div>
-        <p class="sn-paket__kurz">{K.kurz}</p>
-        <p class="sn-paket__preis"><b>{euroAb(kombis[0].preis, true)}</b><span>netto im Monat</span></p>
-        <p class="sn-paket__brutto">{euroAb(bruttoVon(kombis[0].preis), true)} inkl. 19 % MwSt.</p>
-        <p class="sn-paket__jahr">{euroAb(kombis[0].preis * 12, true)} netto im Jahr</p>
-        {/* Beide Kombipreise direkt auf der Karte (Jamil #6011, Audit #5953 P2), Werte aus pakete-abo.ts. Im selben Element wie
-            „Für wen“, damit die Karte bei 9 gemeinsamen subgrid-Zeilen bleibt (Jamil #5942). */}
-        <div class="sn-paket__fuer">
-          <ul class="sn-paket__kombis" aria-label={`Preise ${K.name} je Website-Paket`}>
-            {kombis.map((k) => <li>mit {k.paket.name} <b>{euroAb(k.preis, K.kombiAb)}</b> netto im Monat</li>)}
-          </ul>
-          <p>Je nach Wahl ist Profi-Website oder Website + Google & KI enthalten. {appText}</p>
-        </div>
-        <p class="sn-paket__listenkopf">Alles aus Ihrem gewählten Paket, plus:</p>
-        <ul class="sn-paket__liste sn-paket__liste--haken">
-          {K.software.slice(0, 5).map((t) => <li><Icon name="check" size={18} /><span>{t}</span></li>)}
-        </ul>
-        <div class="sn-paket__fuss">
-          <a class="btn btn--lg sn-btn sn-paket__btn" href={kontaktKombi(kombis[0].paket.name)} data-buchen={kombis[0].paket.id} data-komplett="1">{BUCHEN.knopf}<span class="sr-only">: {K.name}</span></a>
-          <p class="sn-paket__laufzeit">{LAUFZEIT_HINWEIS}</p>
-        </div>
-      </article>
-      )}
-    </div>
+    {/* Karten seit 02.12.2026 (Jamil, Design-Review „4a“) aus der gemeinsamen Komponente PreisKarten – gleiche Optik wie Startseite */}
+    <PreisKarten karten={karten} idPrefix="sn-pk" />
     {/* Wahlhilfe unter den Karten (Jamil #6038, Audit P5) */}
     <div class="sn-wahlhilfe">
       <h3 class="sn-h4 sn-wahlhilfe__titel">{T.wahlhilfe.titel}</h3>
