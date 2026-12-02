@@ -1,7 +1,7 @@
 ---
 // Designrichtung B · 9 Preise. Texte aus J_PREISE/AGENTUR_ABO, Preise aus config/pakete-abo.ts – Kartendaten genau wie J6Preise.astro.
-// Karten weiter über die gemeinsame Komponente PreisKarten.astro (CLAUDE.md Regel 9, Jamil „4a“); Richtung B färbt sie nur über
-// Stile in src/styles/design-b/design-b.css (.dbpr …) dunkel ein – Empfehlung mit Goldrahmen und Goldschein.
+// Karten weiter über die gemeinsame Komponente PreisKarten.astro (CLAUDE.md Regel 9, Jamil „4a“); Richtung B lässt sie hell wie auf
+// /preise/ (gleiche Optik) und passt nur die Überschriften-Schrift an (design-b.css, .dbpr …).
 import { hl } from '../../lib/hl';
 import { J_PREISE as T, AGENTUR_ABO } from '../../config/start-6176';
 import { ABO_PAKETE, KOMPLETTPAKET as K, euro } from '../../config/pakete-abo';
@@ -17,8 +17,7 @@ const karten: PreisKarte[] = [
 ];
 ---
 
-<section class="db-sec db-dunkel dbpr" id="preise-start" aria-labelledby="dbpr-h">
-  <div class="db-hero__schein dbpr__schein" aria-hidden="true"></div>
+<section class="db-sec db-hell db-hell--alt dbpr" id="preise-start" aria-labelledby="dbpr-h">
   <div class="wrap">
     <div class="db-kopf">
       <p class="db-kenn">{AGENTUR_ABO}</p>

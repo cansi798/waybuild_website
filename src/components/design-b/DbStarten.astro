@@ -1,6 +1,6 @@
 ---
 // Designrichtung B · 4 Starten. Texte wörtlich aus J6Starten.astro (Jamil #7260/#7261, 24.11.2026).
-// Neu: rechts eine dunkle Karte „Ihr Wunsch → umgesetzt → Ihre Lösung wächst“ mit wachsenden Goldbalken (nur CSS).
+// Neu: rechts eine helle Karte „Ihr Wunsch → umgesetzt → Ihre Lösung wächst“ mit wachsenden Goldbalken (nur CSS).
 import { href } from '../../lib/paths';
 const punkte = [
   { titel: 'Agentur-Qualität, ohne den Agenturpreis', text: 'Professionell gestaltet und sauber gebaut – im festen Monatsabo statt mit den hohen Einmalkosten, die klassische Agenturen oft aufrufen.' },
@@ -14,7 +14,7 @@ const typen = [
 ];
 ---
 
-<section class="db-sec db-hell db-hell--alt" id="starten" aria-labelledby="dbs-h">
+<section class="db-sec db-hell" id="starten" aria-labelledby="dbs-h">
   <div class="wrap dbs-raster">
     <div>
       <div class="db-kopf db-kopf--links">
@@ -29,7 +29,7 @@ const typen = [
       <a class="db-link" href={href('/leistungen/website/')}>Mehr zur Website<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" /></svg></a>
     </div>
 
-    <div class="dbs-anim db-dunkel" data-db-zeigen role="img" aria-label="Animation: Sie schicken einen Wunsch per Sprachnachricht, Text oder Screenshot. Er wird umgesetzt, und Ihre Lösung wächst Schritt für Schritt.">
+    <div class="dbs-anim" data-db-zeigen role="img" aria-label="Animation: Sie schicken einen Wunsch per Sprachnachricht, Text oder Screenshot. Er wird umgesetzt, und Ihre Lösung wächst Schritt für Schritt.">
       <span class="dbs-anim__label" aria-hidden="true">Ihr Wunsch</span>
       <ul class="dbs-typen" aria-hidden="true">
         {typen.map((x, i) => <li style={`--i:${i}`}><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d={x.d} /></svg>{x.t}</li>)}

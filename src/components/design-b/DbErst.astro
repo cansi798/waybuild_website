@@ -1,14 +1,14 @@
 ---
 // Designrichtung B · 7 Erst sehen, dann entscheiden. Texte aus config/start-6176.ts (J_ERST; Jamil #6388, #6494, #6500, #7145/#7150, #7231).
-// Neu: vier Stationen an einer leuchtenden Goldlinie (ab 960 px waagerecht), die sich beim Scrollen füllt; Kennzahlen groß in Gold
-// (dunkler Grund). Ohne JS / reduzierte Bewegung: Linie voll, alles sichtbar.
+// Neu: vier Stationen an einer leuchtenden Goldlinie (ab 960 px waagerecht), die sich beim Scrollen füllt; Kennzahlen groß in dunkler Schrift
+// auf hellem Grund mit Goldkante (Jamil #7090). Ohne JS / reduzierte Bewegung: Linie voll, alles sichtbar.
 import { hl } from '../../lib/hl';
 import { J_ERST as T } from '../../config/start-6176';
 const [k1, k2, k3, k4] = T.karten;
 const mitte = k4.kreis.mitte.join(' ');
 ---
 
-<section class="db-sec db-dunkel db-dunkel--tief" id="erst-sehen" aria-labelledby="dbe-h">
+<section class="db-sec db-hell db-hell--alt" id="erst-sehen" aria-labelledby="dbe-h">
   <div class="wrap">
     <div class="db-kopf">
       <h2 id="dbe-h" class="db-h2"><Fragment set:html={hl(T.titel)} /></h2>
@@ -21,8 +21,8 @@ const mitte = k4.kreis.mitte.join(' ');
         <h3 class="dbe-titel">{k1.titel}</h3>
         {k1.varianten.map((v) => <p class="dbe-text">{v.text}</p>)}
         <div class="dbe-ctas">
-          <a class="db-btn db-btn--hell" href="#start-gespraech" data-dbe-ziel="start-gespraech">{k1.knoepfe[0]}</a>
-          <a class="db-btn db-btn--glas" href="#start-schnell" data-dbe-ziel="start-schnell">{k1.knoepfe[1]}</a>
+          <a class="db-btn db-btn--dunkel" href="#start-gespraech" data-dbe-ziel="start-gespraech">{k1.knoepfe[0]}</a>
+          <a class="db-btn db-btn--rand" href="#start-schnell" data-dbe-ziel="start-schnell">{k1.knoepfe[1]}</a>
         </div>
       </li>
       <li class="dbe-station">

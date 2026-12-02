@@ -1,6 +1,6 @@
 ---
-// Designrichtung B · 1 Hero. Texte wie J6Hero (config/start-6176.ts: J_HERO, J_HERO_SCHNELL, J_START). Neu: dunkle Bühne mit
-// Goldschein und echten Kundenseiten im Browser-Rahmen (Bildschirmfotos aus src/assets/bilder/referenzen/, Namen aus
+// Designrichtung B · 1 Hero. Texte wie J6Hero (config/start-6176.ts: J_HERO, J_HERO_SCHNELL, J_START). Neu: helle Bühne (Jamil 02.12.: „nicht so düster“) mit
+// weichem Goldton und echten Kundenseiten im Browser-Rahmen (Bildschirmfotos aus src/assets/bilder/referenzen/, Namen aus
 // config/startseite.ts REFERENZEN), dazu ein Handy mit der Web-App, in der die Anfrage ankommt (Beschriftungen aus J_HERO.fluss).
 // Schnellstart-Zeile wie im Original: Absende-Logik im Skript von DbStart (data-js7), Felder aus SchnellFelder.astro.
 import { hl } from '../../lib/hl';
@@ -17,7 +17,7 @@ const vorne = ref('referenzen/bauwelt'), hinten = ref('referenzen/funkelfilm');
 const F = T.fluss;
 ---
 
-<section class="db-hero db-dunkel jh" aria-labelledby="db-h1">{/* Klasse jh: StickyBar zeigt die Leiste erst, wenn der Hero-Knopf aus dem Blick ist */}
+<section class="db-hero db-hell jh" aria-labelledby="db-h1">{/* Klasse jh: StickyBar zeigt die Leiste erst, wenn der Hero-Knopf aus dem Blick ist */}
   <div class="db-hero__raster-bg" aria-hidden="true"></div>
   <div class="db-hero__schein" aria-hidden="true"></div>
   <div class="wrap db-hero__raster">
@@ -33,11 +33,11 @@ const F = T.fluss;
           data-endpoint={endpoint} data-key={formKey} data-mailto={company.email} data-thanks={href('/danke/')} novalidate aria-label={HS.formular}>
           <div class="db-schnell__zeile">
             <input class="db-schnell__url" name="website_url" type="text" inputmode="url" autocomplete="url" placeholder={HS.platzhalter} aria-label={HS.label} required data-art="url" />
-            <button class="db-btn db-btn--glas db-schnell__knopf" type="submit">{HS.knopf}</button>
+            <button class="db-btn db-btn--rand db-schnell__knopf" type="submit">{HS.knopf}</button>
           </div>
           <div class="db-schnell__mehr" data-mehr hidden>
             <SchnellFelder />
-            <button class="db-btn db-btn--hell db-btn--gross js7-btn" type="submit">{JS.schnell.knopf}</button>
+            <button class="db-btn db-btn--dunkel db-btn--gross js7-btn" type="submit">{JS.schnell.knopf}</button>
             <p class="js7-status" role="status" aria-live="polite"></p>
           </div>
         </form>
