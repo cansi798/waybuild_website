@@ -513,9 +513,11 @@
 
 @media (min-width: 900px) and (min-height: 700px) {
   .jp--neu.jp--weg { padding-block: 0; }
-  .jp--weg > .wrap { height: calc(100svh + 5 * 48svh); }
+  /* Design-Review A2 (02.12.2026): Scrollweg kürzer (vorher 5 × 48svh), mittig nur „safe“ (nie nach oben aus dem Fenster);
+     passt der Inhalt nicht, schaltet J6Problem (passt) ohnehin auf Karte für Karte um */
+  .jp--weg > .wrap { height: calc(100svh + 5 * 30svh); }
   .jp--weg .jp__fest { position: sticky; top: var(--kopf-gesamt, 73px); height: calc(100svh - var(--kopf-gesamt, 73px)); box-sizing: border-box;
-    display: grid; align-content: center; padding-block: clamp(12px, 2.5vh, 32px) clamp(28px, 5vh, 56px); }
+    display: grid; align-content: safe center; padding-block: clamp(12px, 2.5vh, 32px) clamp(28px, 5vh, 56px); }
   .jp--weg .jp__kopf { margin-bottom: 0; }
   .jp--weg .jp-bloecke--weg { gap: 20px; margin-top: clamp(14px, 2.4vh, 24px); }
 }

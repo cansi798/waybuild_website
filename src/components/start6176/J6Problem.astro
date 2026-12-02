@@ -103,7 +103,9 @@ import { ALT_ZEIGEN } from '../../config/start-6176'; // doppelte Anker vermeide
       geplant = false;
       if (!wandel) return;
       const grenze = innerHeight * 0.42;
-      karten.forEach((k, i) => { const r = k.getBoundingClientRect(); zeige(i, r.top + r.height / 2 < grenze); });
+      // hohe Karten (PC, wenn die Bühne nicht ins Fenster passt): spätestens wechseln, wenn die Oberkante 20 % Fensterhöhe über der Grenze liegt,
+      // sonst stünde der Titel der Lösung beim Wechsel schon unter der Kopfzeile
+      karten.forEach((k, i) => { const r = k.getBoundingClientRect(); zeige(i, r.top + Math.min(r.height / 2, innerHeight * 0.2) < grenze); });
     };
     const planen = () => { if (wandel && !geplant) { geplant = true; requestAnimationFrame(pruefe); } };
     addEventListener('scroll', planen, { passive: true });
@@ -124,6 +126,17 @@ import { ALT_ZEIGEN } from '../../config/start-6176'; // doppelte Anker vermeide
         planen();
       },
       aufStueck: (stueck) => setze(stueck),
+      // Design-Review A2 (02.12.2026): nur anheften, wenn Überschrift + Karten (beide Kartenseiten) ganz ins Fenster unter der Kopfzeile
+      // passen – sonst Karte für Karte beim Scrollen (Gleiten), nichts verschwindet unter der Kopfzeile oder wird unten abgeschnitten.
+      passt: () => {
+        const kinder = [...buehne.children] as HTMLElement[];
+        if (!kinder.length) return true;
+        const cs = getComputedStyle(buehne);
+        // Layout-Maße (Kartenstapel liegt per grid-area übereinander, Transforms zählen nicht): erste Oberkante bis letzte Unterkante
+        const noetig = kinder[kinder.length - 1].getBoundingClientRect().bottom - kinder[0].getBoundingClientRect().top
+          + parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom);
+        return noetig <= buehne.clientHeight + 1;
+      },
     });
   }
 </script>
