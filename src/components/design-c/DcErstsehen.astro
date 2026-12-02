@@ -1,0 +1,68 @@
+---
+// Designrichtung C – 7 „Kein Aufwand vorab. Kein Risiko. Erst sehen, dann entscheiden.“ (wie J6Erstsehen, Jamil #6388, #6494,
+// #6500, #7145/#7150, #7231): vier Stationen eines Wegs (echte Abfolge 01–04), oben ein gezeichneter Pfad mit vier Punkten.
+import { hl } from '../../lib/hl';
+import { J_ERST as T } from '../../config/start-6176';
+import DcSzene from './DcSzene.astro';
+const [k1, k2, k3, k4] = T.karten;
+const mitte = k4.kreis.mitte.join(' ');
+---
+
+<section class="dc-band dc-band--sand" id="erst-sehen" aria-labelledby="dc-erst-h">
+  <div class="dc-wrap">
+    <div class="dc-kopf">
+      <h2 id="dc-erst-h" class="dc-h2"><Fragment set:html={hl(T.titel)} /></h2>
+      <p class="dc-lead">{T.unter}</p>
+    </div>
+    <div class="dc-weg">
+      <div class="dc-weg__bild"><DcSzene art="weg" /></div>
+      <ol class="dc-weg__liste">
+        <li class="dc-karte dc-station">
+          <span class="dc-station__nr" aria-hidden="true">{k1.nr}</span>
+          <h3>{k1.titel}</h3>
+          {k1.varianten.map((v) => <p>{v.text}</p>)}
+          <div class="dc-station__knopfe">
+            <a class="dc-btn dc-btn--gold" href="#start-gespraech" data-dc-ziel="start-gespraech">{k1.knoepfe[0]}</a>
+            <a class="dc-btn dc-btn--rand" href="#start-schnell" data-dc-ziel="start-schnell">{k1.knoepfe[1]}</a>
+          </div>
+        </li>
+        <li class="dc-karte dc-station">
+          <span class="dc-station__nr" aria-hidden="true">{k2.nr}</span>
+          <h3>{k2.titel}</h3>
+          <p>{k2.einleitung}</p>
+          <ul class="dc-zahlen">{k2.kennzahlen.map((z) => <li><b>{z.wert}</b><span>{z.text}</span></li>)}</ul>
+          <p>{k2.schluss}</p>
+        </li>
+        <li class="dc-karte dc-station">
+          <span class="dc-station__nr" aria-hidden="true">{k3.nr}</span>
+          <h3>{k3.titel}</h3>
+          <p>{k3.text}</p>
+        </li>
+        <li class="dc-karte dc-station">
+          <span class="dc-station__nr" aria-hidden="true">{k4.nr}</span>
+          <h3>{k4.titel}</h3>
+          <p>{k4.text}</p>
+          <p class="dc-station__mitte">{mitte}</p>
+          <span class="dc-station__wieder" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M3 10a7 7 0 1 1 2 5" /><path d="M3 5v5h5" /></svg>
+            … und von vorn
+          </span>
+        </li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<script>
+  // Knöpfe in Station 01: weich zum Formular und erstes Feld fokussieren (wie J6Erstsehen, Jamil #6500)
+  document.querySelectorAll<HTMLAnchorElement>('[data-dc-ziel]').forEach((a) => a.addEventListener('click', (e) => {
+    const form = document.getElementById(a.dataset.dcZiel ?? '');
+    const feld = form?.querySelector<HTMLInputElement>('input:not([type=hidden]):not(.js7-hp)');
+    if (!form || !feld) return;
+    e.preventDefault();
+    const ruhig = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    form.scrollIntoView({ behavior: ruhig ? 'auto' : 'smooth', block: 'start' });
+    history.replaceState(null, '', `#${form.id}`);
+    setTimeout(() => feld.focus({ preventScroll: true }), ruhig ? 0 : 650);
+  }));
+</script>

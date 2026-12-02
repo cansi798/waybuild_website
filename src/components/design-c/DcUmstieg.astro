@@ -1,0 +1,32 @@
+---
+// Designrichtung C – 8 „Keine Angst vor dem Umstieg“ (wie J6Umstieg, Jamil #6391, #7152/#7156, #7226–#7229): Texte aus J_UMSTIEG,
+// Abschlusssatz wörtlich aus J6Umstieg. Ruhiger Dialog in Sprechblasen, alle Paare sichtbar, Zeichnung „Gespräch am Tisch“.
+import { hl } from '../../lib/hl';
+import { href } from '../../lib/paths';
+import { J_UMSTIEG as T } from '../../config/start-6176';
+import DcSzene from './DcSzene.astro';
+---
+
+<section class="dc-band" id="umstieg" aria-labelledby="dc-umstieg-h">
+  <div class="dc-wrap">
+    <div class="dc-umstieg__kopf">
+      <div class="dc-kopf">
+        <h2 id="dc-umstieg-h" class="dc-h2"><Fragment set:html={hl(T.titel)} /></h2>
+        <p class="dc-lead">{T.unter}</p>
+      </div>
+      <DcSzene art="gespraech" />
+    </div>
+    <ul class="dc-dialog">
+      {T.karten.map((k) => (
+        <li class="dc-paar">
+          <p class="dc-blase dc-blase--kunde">{k.frage}</p>
+          <p class="dc-blase dc-blase--web"><span class="dc-blase__marke">webgold</span><span class="t">{k.antwort}</span></p>
+        </li>
+      ))}
+    </ul>
+    <div class="dc-schluss">
+      <p class="dc-schluss__satz">Fragen gehören dazu. Antworten auch.</p>
+      <p>{T.mehr} <a class="dc-link" href={href(T.mehrLink.pfad)}>{T.mehrLink.text}</a></p>
+    </div>
+  </div>
+</section>

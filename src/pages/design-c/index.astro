@@ -1,0 +1,40 @@
+---
+// DESIGNRICHTUNG C „Warm & Human“ (Jamil 02.12.2026): dieselbe Startseite – gleiche Texte, gleiche Abschnitte, gleiche Reihenfolge
+// wie src/pages/index.astro – in neuem Aussehen. Nur Vorschau: noindex, nicht in der Sitemap (astro.config.mjs), im Live-Paket
+// entfernt (scripts/postbuild.mjs). Komponenten src/components/design-c/, Stil src/styles/design-c/design-c.css.
+// Reihenfolge wie die Startseite (aktive Schalter in config/start-6176.ts): Hero · Leistungen · Kombi · Starten · Problem ·
+// Lösung nach Maß · Erst sehen · Umstieg · Preise · Abschluss mit Formularen.
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import DcHero from '../../components/design-c/DcHero.astro';
+import DcLeistungen from '../../components/design-c/DcLeistungen.astro';
+import DcKombi from '../../components/design-c/DcKombi.astro';
+import DcStarten from '../../components/design-c/DcStarten.astro';
+import DcProblem from '../../components/design-c/DcProblem.astro';
+import DcLoesung from '../../components/design-c/DcLoesung.astro';
+import DcErstsehen from '../../components/design-c/DcErstsehen.astro';
+import DcUmstieg from '../../components/design-c/DcUmstieg.astro';
+import DcPreise from '../../components/design-c/DcPreise.astro';
+import DcStart from '../../components/design-c/DcStart.astro';
+import { aboPreisAb, euro } from '../../config/pakete-abo';
+import schrift from '../../styles/design-c/fonts/alegreya-sans-latin-800-normal.woff2?url';
+import '../../styles/design-c/design-c.css';
+
+const TITEL = 'Designrichtung C: Warm & Human';
+const BESCHREIBUNG = `Vorschau der Startseite in Designrichtung C: Website-Abo und Web-App ab ${euro(aboPreisAb())} im Monat netto, warm und persönlich gestaltet.`;
+---
+
+<BaseLayout title={TITEL} description={BESCHREIBUNG} noindex>
+  <link slot="head" rel="preload" href={schrift} as="font" type="font/woff2" crossorigin />
+  <div class="dc">
+    <DcHero />
+    <DcLeistungen />
+    <DcKombi />
+    <DcStarten />
+    <DcProblem />
+    <DcLoesung />
+    <DcErstsehen />
+    <DcUmstieg />
+    <DcPreise />
+    <DcStart />
+  </div>
+</BaseLayout>
