@@ -48,10 +48,8 @@
   --fs-body: 1rem;
   --fs-small: 0.8rem;
   --fs-preis: var(--fs-h2);
-  --gold-text: #8A6D10; /* Gold als SCHRIFT auf Hell (Jamil 02.12.2026, Design-Review „2a“): 4,9 : 1 auf Weiß, 4,8 : 1 auf Creme #FFFEFB.
-                           Gold #EFBF04 bleibt für Flächen, Knöpfe, Linien, Unterstreichungen, Rahmen – und als Schrift nur auf Dunkel. */
-  --hl-farbe: var(--gold-text); /* Schlüsselwörter (<mark class="hl">) auf Hell. Seit Jamil 02.12.2026 („2a“) lesbares Dunkelgold;
-                          vorher #EFBF04 (Jamil #7031, 1,73 : 1) bzw. ganz ohne Farbe (#7090). Auf Dunkel: --gold (siehe mark.hl unten). */
+  --hl-farbe: #EFBF04; /* Jamil #7031: Goldschrift der Schlüsselwörter = Gold des CTA-Knopfs in der Kopfzeile (.hdr__cta, Header.astro);
+                          Kontrast 1,73:1 auf Weiß bewusst hingenommen (Jamil-Entscheidung). Vorher #C99700 (#7024/#7026). */
   --wrap: 1280px; /* Jamil #6978: alle Abschnitte gleich breit (vorher 1160 px) */
   color-scheme: light;
 }
@@ -91,9 +89,7 @@ small { font-size: var(--fs-small); } /* Jamil #7008: Kleinschrift überall glei
    Markup unverändert: <mark class="hl"> aus lib/hl.ts. Farbe zentral in --hl-farbe (:root); Umstellen = eine Zeile. */
 /* Jamil #7090 (23.11.2026): gelbe Schrift in den Überschriften wieder entfernt – Schlüsselwörter erben die Überschriftenfarbe (wie vor #7016).
    Markup <mark class="hl"> bleibt; Gold wieder an = color: var(--hl-farbe). */
-/* Jamil 02.12.2026 („2a“): Schlüsselwörter wieder in Gold-Schriftton – auf Hell lesbares --hl-farbe, auf dunklen Flächen Gold wie bisher. */
-mark.hl { color: var(--hl-farbe); background: none; padding: 0; margin: 0; }
-:is(.section--dark, .sn-dunkel, [data-dunkel]) mark.hl { color: var(--gold); }
+mark.hl { color: inherit; background: none; padding: 0; margin: 0; }
 p { margin: 0 0 1em; }
 a { color: inherit; }
 img { max-width: 100%; height: auto; display: block; }
