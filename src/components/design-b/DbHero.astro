@@ -1,0 +1,82 @@
+---
+// Designrichtung B · 1 Hero. Texte wie J6Hero (config/start-6176.ts: J_HERO, J_HERO_SCHNELL, J_START). Neu: dunkle Bühne mit
+// Goldschein und echten Kundenseiten im Browser-Rahmen (Bildschirmfotos aus src/assets/bilder/referenzen/, Namen aus
+// config/startseite.ts REFERENZEN), dazu ein Handy mit der Web-App, in der die Anfrage ankommt (Beschriftungen aus J_HERO.fluss).
+// Schnellstart-Zeile wie im Original: Absende-Logik im Skript von DbStart (data-js7), Felder aus SchnellFelder.astro.
+import { hl } from '../../lib/hl';
+import { J_HERO as T, J_HERO_SCHNELL as HS, J_START as JS, ALT_ZEIGEN } from '../../config/start-6176';
+import { REFERENZEN } from '../../config/startseite';
+import { href } from '../../lib/paths';
+import { company } from '../../config/site';
+import Bild from '../Bild.astro';
+import SchnellFelder from '../start6176/SchnellFelder.astro';
+const formKey = import.meta.env.PUBLIC_WEB3FORMS_KEY ?? '';
+const endpoint = formKey ? 'https://api.web3forms.com/submit' : '';
+const ref = (bild: string) => REFERENZEN.liste.find((r) => r.bild === bild)!;
+const vorne = ref('referenzen/bauwelt'), hinten = ref('referenzen/funkelfilm');
+const F = T.fluss;
+---
+
+<section class="db-hero db-dunkel jh" aria-labelledby="db-h1">{/* Klasse jh: StickyBar zeigt die Leiste erst, wenn der Hero-Knopf aus dem Blick ist */}
+  <div class="db-hero__raster-bg" aria-hidden="true"></div>
+  <div class="db-hero__schein" aria-hidden="true"></div>
+  <div class="wrap db-hero__raster">
+    <div class="db-hero__text">
+      <p class="db-hero__hinweis"><span class="db-punkt" aria-hidden="true"></span>{T.hinweis}</p>
+      <h1 id="db-h1" class="db-hero__titel">{T.titel.split(/(?<=\.)\s+/).map((z, i) => <>{i > 0 && ' '}<span class="db-hero__satz" set:html={hl(z)} /></>)}</h1>
+      <p class="db-hero__unter">{T.unter}</p>
+      <div class="db-hero__knoepfe jh-knopfe">
+        <a class="db-btn db-btn--gold db-btn--gross" href="#kontakt-start">{T.knopf}<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" /></svg></a>
+      </div>
+      {ALT_ZEIGEN.heroSchnell && (
+        <form class="db-schnell" id="hero-schnell" action={`${href('/design-b/')}#start-schnell`} method="get" data-js7 data-betreff={JS.schnell.betreff} data-weg="schnell"
+          data-endpoint={endpoint} data-key={formKey} data-mailto={company.email} data-thanks={href('/danke/')} novalidate aria-label={HS.formular}>
+          <div class="db-schnell__zeile">
+            <input class="db-schnell__url" name="website_url" type="text" inputmode="url" autocomplete="url" placeholder={HS.platzhalter} aria-label={HS.label} required data-art="url" />
+            <button class="db-btn db-btn--glas db-schnell__knopf" type="submit">{HS.knopf}</button>
+          </div>
+          <div class="db-schnell__mehr" data-mehr hidden>
+            <SchnellFelder />
+            <button class="db-btn db-btn--hell db-btn--gross js7-btn" type="submit">{JS.schnell.knopf}</button>
+            <p class="js7-status" role="status" aria-live="polite"></p>
+          </div>
+        </form>
+      )}
+      <p class="db-hero__preise">{T.preiszeile.map((t, i) => <span>{t}</span>)}</p>
+      <ul class="db-hero__vertrauen" aria-label="Darauf können Sie sich verlassen">
+        {T.vertrauen.map((t) => <li><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M20 6 9 17l-5-5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" /></svg>{t}</li>)}
+      </ul>
+    </div>
+
+    <div class="db-hero__buehne">
+      <div class="db-geraet db-geraet--hinten" data-db-tiefe="-0.05">
+        <div class="db-browser">
+          <div class="db-browser__leiste"><i></i><i></i><i></i><span>{hinten.name}</span></div>
+          <Bild name={hinten.bild!} alt={`Startseite der Website ${hinten.name}, gebaut von webgold`} widths={[480, 800]} sizes="(min-width: 1100px) 420px, 70vw" loading="eager" />
+        </div>
+      </div>
+      <div class="db-geraet db-geraet--vorne" data-db-tiefe="0.04">
+        <div class="db-browser db-browser--hell">
+          <div class="db-browser__leiste"><i></i><i></i><i></i><span>{vorne.urlText}</span></div>
+          <Bild name={vorne.bild!} alt={`Startseite der Website ${vorne.name}, gebaut von webgold`} widths={[480, 800, 1200]} sizes="(min-width: 1100px) 560px, 88vw" loading="eager" />
+        </div>
+      </div>
+      <div class="db-geraet db-geraet--handy" data-db-tiefe="0.11" aria-hidden="true">
+        <div class="db-handy">
+          <div class="db-handy__kopf"><b>{F.dashboard}</b><span class="db-handy__live"><i></i>live</span></div>
+          <div class="db-handy__spalte">
+            <span class="db-handy__label">{F.spalten[0]}</span>
+            <span class="db-handy__karte db-handy__karte--neu"><b>{F.karte.join(' ')}</b><small>{F.adresse}</small></span>
+            <span class="db-handy__label">{F.spalten[1]}</span>
+            <span class="db-handy__karte"><i></i><i></i></span>
+            <span class="db-handy__karte"><i></i><i></i></span>
+            <span class="db-handy__label">{F.spalten[2]}</span>
+            <span class="db-handy__karte db-handy__karte--fertig"><i></i><i></i></span>
+          </div>
+        </div>
+      </div>
+      <div class="db-hero__toast" aria-hidden="true"><span class="db-hero__toast-ico"><svg viewBox="0 0 24 24" width="14" height="14"><path d="M20 6 9 17l-5-5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" /></svg></span>{F.karte.join(' ')}</div>
+    </div>
+  </div>
+  <div class="db-hero__horizont" aria-hidden="true"></div>
+</section>

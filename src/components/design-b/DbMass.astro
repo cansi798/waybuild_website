@@ -1,0 +1,92 @@
+---
+// Designrichtung B · 6 Nach Maß. Texte aus config/start-6176.ts (J_MASS, J_BAUKASTEN; Jamil #6378/#6379, #6384, #7088/#7099).
+// Neu: Baukasten als ruhiges Raster, darunter das echte Projekt Bauwelt Handwerk als großer Browser auf dunkler Bühne,
+// links die drei Kundenzitate als Tabs (role=tablist, Pfeiltasten, kein Auto-Weiterschalten). Bilder wie im Original über <Bild>.
+import { hl } from '../../lib/hl';
+import { J_MASS as T, J_BAUKASTEN as K } from '../../config/start-6176';
+import Icon from '../Icon.astro';
+import Bild from '../Bild.astro';
+const S = T.schritte.slice(0, 3);
+const BW = T.bauwelt;
+const adressen = ['bauwelt-handwerk.de/rechner', 'Auftragsverwaltung', 'Kundenportal'];
+---
+
+<section class="db-sec db-hell" id="loesung" aria-labelledby="dbm-h">
+  <div class="wrap">
+    <div class="db-kopf">
+      <h2 id="dbm-h" class="db-h2"><Fragment set:html={hl(T.titel)} /></h2>
+      <p class="db-lead">{T.unter}</p>
+    </div>
+
+    <div class="dbm-bk" role="group" aria-labelledby="dbm-bk-h">
+      <h3 id="dbm-bk-h" class="db-h3">{K.titel}</h3>
+      <ul class="dbm-bk__raster">
+        {K.kacheln.map((k) => (
+          <li class="dbm-kachel">
+            <span class="dbm-kachel__ico" aria-hidden="true"><Icon name={k.icon} size={20} /></span>
+            <strong>{k.titel}</strong>
+            <span>{k.text}</span>
+          </li>
+        ))}
+      </ul>
+      <div class="dbm-bk__fuss">
+        <p>{K.satz}</p>
+        <a class="db-link" href="#dbm-beispiel">{K.link}<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" /></svg></a>
+      </div>
+    </div>
+
+    <div class="dbm-beispiel db-dunkel" id="dbm-beispiel" data-dbm>
+      <h3 class="db-h3 dbm-beispiel__titel">{K.beispielTitel}</h3>
+      <div class="dbm-wechsler">
+        <div class="dbm-tabs" role="tablist" aria-label={T.tabsLabel}>
+          {S.map((s, i) => (
+            <button class="dbm-tab" type="button" role="tab" id={`dbm-tab-${i}`} aria-controls={`dbm-panel-${i}`}
+              aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? undefined : '-1'}>
+              <span class="dbm-tab__kurz">{s.kurz}</span>
+              <span class="dbm-tab__zitat">{s.problem}</span>
+            </button>
+          ))}
+          <p class="dbm-hinweis">
+            <svg viewBox="0 0 32 32" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="20" height="14" rx="2" /><path d="M10 25h6M13 20v5" /><rect x="21" y="13" width="8" height="14" rx="1.6" /></svg>
+            <span>{T.browserKurz}</span>
+          </p>
+        </div>
+        <div class="dbm-panels">
+          {S.map((s, i) => (
+            <div class={`dbm-panel${i === 0 ? ' ist-aktiv' : ''}`} role="tabpanel" id={`dbm-panel-${i}`} aria-labelledby={`dbm-tab-${i}`} tabindex="0">
+              <div class="db-browser db-browser--hell dbm-browser">
+                <div class="db-browser__leiste"><i></i><i></i><i></i><span>{adressen[i]}</span></div>
+                <Bild name={BW.bilder[i].bild} alt={BW.bilder[i].alt} widths={[480, 800, 1200, 1600]} sizes="(min-width: 1200px) 760px, (min-width: 900px) 62vw, calc(100vw - 64px)" />
+              </div>
+              <p class="dbm-label">{T.label}</p>
+              <p class="dbm-warum"><b>{s.titel}.</b> {s.warum}</p>
+              {i === 0 && <a class="dbm-extern" href={BW.link.href} target="_blank" rel="noopener">{BW.link.text}<span class="sr-only"> (öffnet in neuem Tab)</span></a>}
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  const wurzel = document.querySelector<HTMLElement>('[data-dbm]');
+  if (wurzel) {
+    const tabs = [...wurzel.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
+    const panels = [...wurzel.querySelectorAll<HTMLElement>('[role="tabpanel"]')];
+    let aktiv = 0;
+    const zeigen = (n: number, fokus = false) => {
+      aktiv = (n + tabs.length) % tabs.length;
+      tabs.forEach((t, i) => { const an = i === aktiv; t.setAttribute('aria-selected', String(an)); t.tabIndex = an ? 0 : -1; });
+      panels.forEach((p, i) => p.classList.toggle('ist-aktiv', i === aktiv));
+      if (fokus) tabs[aktiv].focus();
+    };
+    tabs.forEach((t, i) => t.addEventListener('click', () => zeigen(i)));
+    wurzel.querySelector('[role="tablist"]')!.addEventListener('keydown', (e) => {
+      const k = (e as KeyboardEvent).key;
+      const ziel = k === 'ArrowRight' || k === 'ArrowDown' ? aktiv + 1 : k === 'ArrowLeft' || k === 'ArrowUp' ? aktiv - 1 : k === 'Home' ? 0 : k === 'End' ? tabs.length - 1 : null;
+      if (ziel === null) return;
+      e.preventDefault(); zeigen(ziel, true);
+    });
+  }
+</script>

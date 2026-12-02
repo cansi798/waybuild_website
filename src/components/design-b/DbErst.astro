@@ -1,0 +1,84 @@
+---
+// Designrichtung B · 7 Erst sehen, dann entscheiden. Texte aus config/start-6176.ts (J_ERST; Jamil #6388, #6494, #6500, #7145/#7150, #7231).
+// Neu: vier Stationen an einer leuchtenden Goldlinie (ab 960 px waagerecht), die sich beim Scrollen füllt; Kennzahlen groß in Gold
+// (dunkler Grund). Ohne JS / reduzierte Bewegung: Linie voll, alles sichtbar.
+import { hl } from '../../lib/hl';
+import { J_ERST as T } from '../../config/start-6176';
+const [k1, k2, k3, k4] = T.karten;
+const mitte = k4.kreis.mitte.join(' ');
+---
+
+<section class="db-sec db-dunkel db-dunkel--tief" id="erst-sehen" aria-labelledby="dbe-h">
+  <div class="wrap">
+    <div class="db-kopf">
+      <h2 id="dbe-h" class="db-h2"><Fragment set:html={hl(T.titel)} /></h2>
+      <p class="db-lead">{T.unter}</p>
+    </div>
+
+    <ol class="dbe" data-dbe>
+      <li class="dbe-station">
+        <span class="dbe-punkt" aria-hidden="true">{k1.nr}</span>
+        <h3 class="dbe-titel">{k1.titel}</h3>
+        {k1.varianten.map((v) => <p class="dbe-text">{v.text}</p>)}
+        <div class="dbe-ctas">
+          <a class="db-btn db-btn--hell" href="#start-gespraech" data-dbe-ziel="start-gespraech">{k1.knoepfe[0]}</a>
+          <a class="db-btn db-btn--glas" href="#start-schnell" data-dbe-ziel="start-schnell">{k1.knoepfe[1]}</a>
+        </div>
+      </li>
+      <li class="dbe-station">
+        <span class="dbe-punkt" aria-hidden="true">{k2.nr}</span>
+        <h3 class="dbe-titel">{k2.titel}</h3>
+        <p class="dbe-text">{k2.einleitung}</p>
+        <ul class="dbe-zahlen">
+          {k2.kennzahlen.map((z) => <li><span class="dbe-zahl">{z.wert}</span><span class="dbe-zahl__text">{z.text}</span></li>)}
+        </ul>
+        <p class="dbe-text">{k2.schluss}</p>
+      </li>
+      <li class="dbe-station">
+        <span class="dbe-punkt" aria-hidden="true">{k3.nr}</span>
+        <h3 class="dbe-titel">{k3.titel}</h3>
+        <p class="dbe-text">{k3.text}</p>
+      </li>
+      <li class="dbe-station">
+        <span class="dbe-punkt" aria-hidden="true">{k4.nr}</span>
+        <h3 class="dbe-titel">{k4.titel}</h3>
+        <p class="dbe-text">{k4.text}</p>
+        <p class="dbe-mitte">{mitte}</p>
+        <span class="dbe-wieder" aria-hidden="true"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10a7 7 0 1 1 2 5" /><path d="M3 5v5h5" /></svg>… und von vorn</span>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<script>
+  // Goldlinie füllt sich mit dem Scrollen (--dbe-p 0…1), Stationen werden aktiv, sobald die Linie sie erreicht.
+  const bahn = document.querySelector<HTMLElement>('[data-dbe]');
+  if (bahn && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const stationen = [...bahn.querySelectorAll<HTMLElement>('.dbe-station')];
+    bahn.classList.add('dbe--anim');
+    let geplant = false;
+    const zeichne = () => {
+      geplant = false;
+      const r = bahn.getBoundingClientRect();
+      const start = innerHeight * 0.85, ende = innerHeight * 0.35 - Math.max(0, r.height - innerHeight * 0.6);
+      const p = Math.min(1, Math.max(0, (start - r.top) / (start - ende)));
+      bahn.style.setProperty('--dbe-p', p.toFixed(4));
+      stationen.forEach((s, i) => s.classList.toggle('ist-an', p >= i / (stationen.length - 1) - 0.02));
+    };
+    const planen = () => { if (!geplant) { geplant = true; requestAnimationFrame(zeichne); } };
+    zeichne();
+    addEventListener('scroll', planen, { passive: true });
+    addEventListener('resize', planen, { passive: true });
+  }
+  // Knöpfe in Station 01: weich zum Formular und erstes Feld fokussieren (wie J6Erstsehen, Jamil #6500)
+  document.querySelectorAll<HTMLAnchorElement>('[data-dbe-ziel]').forEach((a) => a.addEventListener('click', (e) => {
+    const form = document.getElementById(a.dataset.dbeZiel ?? '');
+    const feld = form?.querySelector<HTMLInputElement>('input:not([type=hidden]):not(.js7-hp)');
+    if (!form || !feld) return;
+    e.preventDefault();
+    const ruhig = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    form.scrollIntoView({ behavior: ruhig ? 'auto' : 'smooth', block: 'start' });
+    history.replaceState(null, '', `#${form.id}`);
+    setTimeout(() => feld.focus({ preventScroll: true }), ruhig ? 0 : 650);
+  }));
+</script>
