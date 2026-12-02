@@ -7,16 +7,46 @@ import PageHeader from '../../../components/PageHeader.astro';
 import JVergleich from '../../../components/JVergleich.astro';
 import SnAbschluss from '../../../components/startneu/SnAbschluss.astro';
 import { J_MASS } from '../../../config/start-6176';
-import { href } from '../../../lib/paths';
+import { href, absolute } from '../../../lib/paths';
 import { ERSTBERATUNG_PFAD } from '../../../config/startseite';
 import '../../../styles/start-neu.css';
 
 const gruppe = J_MASS.vergleich.gruppen.find((g) => g.titel === 'Ihre Software')!;
+
+// Strukturierte Daten wie bei den Schwesterseiten (components/leistungen/LeistungSeite.astro): Service ohne Preise,
+// BreadcrumbList wie BaseLayout sie aus `breadcrumb` baut (SEO-Prüfung 02.12.2026, 3.2). Hier NUR als JSON-LD, damit sich
+// das sichtbare Seitenbild nicht ändert (sichtbare Brotkrumen wie bei den Schwesterseiten erst auf Jamils Wunsch).
+const title = 'Individuelle Software (Web-App) für Ihren Betrieb';
+const description = 'Software nach Maß von webgold: genau die Funktionen, die Ihre Abläufe brauchen – als Web-App im Browser, auf PC, Tablet und Handy, ohne Installation.';
+const pfad = '/leistungen/software/';
+const schema = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Service',
+    name: title,
+    serviceType: 'Individuelle Software (Web-App)',
+    description,
+    audience: { '@type': 'BusinessAudience', name: 'Unternehmen' },
+    provider: { '@id': `${absolute('/', Astro.site)}#organization` },
+    areaServed: { '@type': 'Country', name: 'Deutschland' },
+    url: absolute(pfad, Astro.site),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { name: 'Start', path: '/' },
+      { name: 'Leistungen', path: '/leistungen/' },
+      { name: 'Individuelle Software (Web-App)', path: pfad },
+    ].map((b, i) => ({ '@type': 'ListItem', position: i + 1, name: b.name, item: absolute(b.path, Astro.site) })),
+  },
+];
 ---
 
 <BaseLayout
-  title="Individuelle Software (Web-App) für Ihren Betrieb"
-  description="Software nach Maß von webgold: genau die Funktionen, die Ihre Abläufe brauchen – als Web-App im Browser, auf PC, Tablet und Handy, ohne Installation."
+  title={title}
+  description={description}
+  schema={schema}
 >
   <PageHeader
     eyebrow="Leistung"

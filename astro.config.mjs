@@ -13,6 +13,20 @@ const blogEntwuerfe = existsSync(blogDir)
   ? readdirSync(blogDir).filter((f) => f.endsWith('.md') && /^draft:\s*true\s*$/m.test(readFileSync(new URL(f, blogDir), 'utf8').split(/^---\s*$/m)[1] ?? '')).map((f) => f.replace(/\.md$/, ''))
   : [];
 
+// Sitemap-lastmod (SEO-Prüfung 02.12.2026, 3.5): NUR echte Inhaltsdaten (Blog `date`, Ratgeber `datum` im Frontmatter),
+// kein Build-Datum für alle Seiten (Google ignoriert lastmod, wenn es bei jedem Build „neu“ ist). Andere Seiten ohne lastmod.
+/** @param {string} ordner @param {string} feld @returns {Record<string, string>} */
+const frontmatterDaten = (ordner, feld) => {
+  const dir = new URL(`./src/content/${ordner}/`, import.meta.url);
+  if (!existsSync(dir)) return {};
+  return Object.fromEntries(readdirSync(dir).filter((f) => f.endsWith('.md')).flatMap((f) => {
+    const fm = readFileSync(new URL(f, dir), 'utf8').split(/^---\s*$/m)[1] ?? '';
+    const m = fm.match(new RegExp(`^${feld}:\\s*['"]?(\\d{4}-\\d{2}-\\d{2})`, 'm'));
+    return m ? [[`${ordner}/${f.replace(/\.md$/, '')}`, m[1]]] : [];
+  }));
+};
+const inhaltsDaten = { ...frontmatterDaten('blog', 'date'), ...frontmatterDaten('ratgeber', 'datum') };
+
 // Standard = Live-Version für den eigenen Server (waybuild.de, Pfad "/").
 // Die GitHub-Pages-VORSCHAU setzt SITE, BASE und PUBLIC_PREVIEW=true im Workflow.
 const site = process.env.SITE ?? 'https://waybuild.de';
@@ -31,7 +45,10 @@ export default defineConfig({
     // React nur für die 3D-Bühne der zweiten Startseite /neu/ (three.js); alle anderen Seiten bleiben ohne React
     react({ include: ['**/components/neu/**'] }),
     sitemap({
-      lastmod: new Date(),
+      serialize(item) {
+        const treffer = Object.entries(inhaltsDaten).find(([pfad]) => item.url.replace(/\/$/, '').endsWith(`/${pfad}`));
+        return treffer ? { ...item, lastmod: new Date(`${treffer[1]}T00:00:00Z`).toISOString() } : item;
+      },
       // Rechtstexte, interne Seiten und 404 nicht in die Sitemap
       filter: (page) => !/\/(impressum|datenschutz|agb|404|checkliste|danke|referenzen|warum-waybuild)\/?$/.test(page)
         && !new URL(page).pathname.startsWith(`${base.replace(/\/+$/, '')}/neu/`) // zweite Startseite /neu/: nicht in die Sitemap

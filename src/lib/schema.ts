@@ -16,7 +16,8 @@ export function waasOffers(site: URL | undefined, path = '/preise/') {
     url,
     priceCurrency: 'EUR',
     price: p.preis,
-    description: `${p.kurz}. ${p.features.join(', ')}. Keine Einrichtungskosten, bis zu ${SEITEN_MAX} Seiten, ${WAAS.laufzeit}. Preis netto zzgl. 19 % MwSt. (${eurText(brutto(p.preis))} € inkl. MwSt.).`,
+    // ohne p.kurz: das ist das Karten-Badge („Basis“, „Beliebt / Empfehlung“), keine Beschreibung (SEO-Prüfung 02.12.2026, 3.3)
+    description: `${p.features.join(', ')}. Keine Einrichtungskosten, bis zu ${SEITEN_MAX} Seiten, ${WAAS.laufzeit}. Preis netto zzgl. 19 % MwSt. (${eurText(brutto(p.preis))} € inkl. MwSt.).`,
     eligibleCustomerType: 'http://purl.org/goodrelations/v1#Business',
     priceSpecification: {
       '@type': 'UnitPriceSpecification',
