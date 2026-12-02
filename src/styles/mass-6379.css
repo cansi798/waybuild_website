@@ -236,3 +236,11 @@
 .jm-vgl__zelle--mass .jm-vgl__mark { background: #EFBF04; color: #111827; }
 .jm-vgl__zelle--mass .jm-vgl__txt { color: var(--ink); }
 @media (max-width: 460px) { .jm-vgl__zelle { padding: 12px 13px; gap: 9px; } }
+/* Lange deutsche Wörter (z. B. „unverwechselbar.“) dürfen umbrechen, statt aus der Karte zu ragen (Design-Review A1, 02.12.2026) */
+.jm-vgl__txt { min-width: 0; overflow-wrap: break-word; hyphens: auto; -webkit-hyphens: auto; }
+/* Schmale Handys: eine Spalte, jedes Paar „Stange → Maß“ untereinander, Paare mit etwas Luft dazwischen (kein seitliches Scrollen bei 320 px) */
+@media (max-width: 559.98px) {
+  .jm-vgl__raster { grid-template-columns: minmax(0, 1fr); row-gap: 8px; }
+  .jm-vgl__kopf--mass { margin-top: -4px; }
+  .jm-vgl__zelle--stange:not(.jm-vgl__gruppe + .jm-vgl__zelle--stange) { margin-top: 10px; }
+}
