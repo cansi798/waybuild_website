@@ -1,0 +1,112 @@
+# webgold (Waybuild UG) – Apache-Konfiguration für den eigenen Server (IONOS, Strato, ALL-INKL, Hetzner Webhosting …)
+# Stand 02.12.2026 (Sicherheits- und SEO-Prüfung). Einzige Quelle: public/.htaccess → Astro legt sie nach dist/.htaccess.
+# scripts/postbuild.mjs entfernt sie wieder aus dem VORSCHAU-Build (GitHub Pages wertet .htaccess nicht aus).
+# Voraussetzung: Apache >= 2.4 mit mod_rewrite, mod_headers (mod_expires, mod_deflate/mod_brotli optional).
+# Nach dem Hochladen prüfen: curl -sI https://<domain>/  und  curl -sI http://<domain>/leistungen/landingpage/
+#
+# Die Regeln sind bewusst HOST-NEUTRAL (kein Domainname fest eingetragen):
+# Domain noch offen (webgold.io oder waybuild.de) – siehe CLAUDE.md, Abschnitt „Offene Punkte“.
+
+Options -Indexes -MultiViews
+DirectoryIndex index.html
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+
+  # ---- HTTP → HTTPS auf DERSELBEN Adresse (auch hinter Proxy/Load-Balancer) ----------------------
+  RewriteCond %{HTTPS} !=on
+  RewriteCond %{HTTP:X-Forwarded-Proto} !=https
+  RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+  # ---- www → ohne www (host-neutral) ---------------------------------------------------------------
+  # Domain noch offen (webgold.io oder waybuild.de): Diese Regel legt nur „ohne www“ fest, nicht die Domain.
+  # Erst aktiv lassen, wenn das Zertifikat auch für www.<domain> gilt.
+  RewriteCond %{HTTP_HOST} ^www\.(.+)$ [NC]
+  RewriteRule ^ https://%1%{REQUEST_URI} [L,R=301]
+
+  # ---- Hauptdomain erzwingen: Domain noch offen (webgold.io oder waybuild.de) -----------------------
+  # Erst nach der Entscheidung von Can/Jamil einkommentieren und <hauptdomain>/<zweitdomain> ersetzen,
+  # zusammen mit SITE in astro.config.mjs und .github/workflows/deploy.yml.
+  # RewriteCond %{HTTP_HOST} ^(www\.)?<zweitdomain>$ [NC]
+  # RewriteRule ^ https://<hauptdomain>%{REQUEST_URI} [L,R=301]
+
+  # ---- Versteckte Dateien und Quell-/Build-Reste sperren (außer /.well-known/) ---------------------
+  RewriteRule ^(?!\.well-known/)(.*/)?\.[^/]+ - [F,L]
+  RewriteRule \.(?:map|md|log|bak|old|orig|swp|sql|env|ya?ml|lock|sh|cjs|mjs|ts|tsx|astro)$ - [F,L]
+
+  # ---- 301 für alte Adressen (SEO-Prüfung 02.12.2026, Abschnitt 3.1) -------------------------------
+  # Ziele = Ziele der Weiterleitungsseiten im Build (src/config/leistungen-neu.ts ALT_WEITERLEITUNGEN,
+  # src/pages/referenzen.astro, src/pages/warum-waybuild.astro, src/pages/website-fuer/[...pfad].astro).
+  # Die Meta-Refresh-Seiten bleiben als Rückfall bestehen (z. B. für GitHub Pages oder nginx ohne diese Regeln).
+  # Bei Änderungen an ALT_WEITERLEITUNGEN diese Liste mitpflegen.
+  RewriteRule ^leistungen/(business-website|online-shop|landingpage|website-relaunch)/?$ /leistungen/website/ [R=301,L]
+  RewriteRule ^leistungen/(betreuung-pflege|abo-wartung)/?$ /leistungen/betreuung/ [R=301,L]
+  RewriteRule ^leistungen/(individuelle-software|software-webentwicklung|nextcloud|cloud-it|wettbewerbsanalyse|social-media)/?$ /leistungen/ [R=301,L]
+  RewriteRule ^referenzen/?$ /beispiele/ [R=301,L]
+  RewriteRule ^warum-waybuild/?$ /warum-wir/ [R=301,L]
+  RewriteRule ^website-fuer(/(handwerker|arztpraxen|gastronomie|kanzleien|immobilienmakler|friseure-kosmetik))?/?$ /leistungen/ [R=301,L]
+
+  # ---- Ordner-Adressen immer mit abschließendem Slash (passt zu den Canonicals) ---------------------
+  RewriteCond %{REQUEST_FILENAME} -d
+  RewriteRule ^(.*[^/])$ /$1/ [L,R=301]
+</IfModule>
+
+# Zusätzlich ohne mod_rewrite: Dotfiles und Editor-/Backup-Reste nie ausliefern
+<FilesMatch "^\.|(~|\.bak|\.old|\.orig|\.swp)$">
+  Require all denied
+</FilesMatch>
+
+# ---- Fehlerseite ---------------------------------------------------------------------------------------
+ErrorDocument 404 /404.html
+ErrorDocument 403 /404.html
+
+# ---- Sicherheits-Header ------------------------------------------------------------------------------
+<IfModule mod_headers.c>
+  # HSTS ohne „preload“ (preload nur bewusst und nach Rücksprache setzen).
+  # Ohne includeSubDomains, solange nicht alle Subdomains der endgültigen Domain sicher per HTTPS laufen.
+  Header always set Strict-Transport-Security "max-age=31536000"
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set X-Frame-Options "SAMEORIGIN"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()"
+  Header always set Cross-Origin-Opener-Policy "same-origin"
+  Header always set X-Permitted-Cross-Domain-Policies "none"
+  # CSP passend zum Build: nur eigene Dateien; Inline-Skripte/-Styles (Astro inlined CSS, JSON-LD und Modul-Skripte);
+  # Bilder lokal + data:; Formular-Versand nur an api.web3forms.com. Keine Drittanbieter-Skripte, -Schriften oder -Frames.
+  # Falls nach dem Hochladen in der Browser-Konsole „violates Content-Security-Policy“ erscheint: Zeile vorübergehend
+  # auf „Content-Security-Policy-Report-Only“ umstellen, Ursache beheben, dann wieder scharf schalten.
+  Header always set Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://api.web3forms.com; form-action 'self' https://api.web3forms.com mailto:; frame-ancestors 'self'; base-uri 'self'; object-src 'none'; manifest-src 'self'; media-src 'self'; worker-src 'self'; upgrade-insecure-requests"
+  Header unset X-Powered-By
+</IfModule>
+
+# ---- Content-Types ---------------------------------------------------------------------------------------
+AddDefaultCharset UTF-8
+AddType application/manifest+json .webmanifest
+AddType font/woff2 .woff2
+AddType image/avif .avif
+
+# ---- Komprimierung ----------------------------------------------------------------------------------------
+# Brotli (falls vorhanden) ist ~15–20 % kleiner als gzip; sonst mod_deflate. Bilder/woff2 sind schon komprimiert.
+<IfModule mod_brotli.c>
+  AddOutputFilterByType BROTLI_COMPRESS text/html text/css text/plain text/xml text/javascript application/javascript application/json application/xml application/manifest+json image/svg+xml image/x-icon
+</IfModule>
+<IfModule !mod_brotli.c>
+  <IfModule mod_deflate.c>
+    AddOutputFilterByType DEFLATE text/html text/css text/plain text/xml text/javascript application/javascript application/json application/xml application/manifest+json image/svg+xml image/x-icon
+  </IfModule>
+</IfModule>
+
+# ---- Caching ---------------------------------------------------------------------------------------------
+# Dateien mit Hash im Namen (/_astro/): 1 Jahr, unveränderlich. Logos/Icons/Bilder im Hauptordner: 30 Tage.
+# HTML, Sitemap, robots.txt, llms.txt, Manifest: immer frisch prüfen (neue Inhalte sofort sichtbar).
+<IfModule mod_headers.c>
+  <FilesMatch "\.(js|css|woff2|avif|webp|png|jpg|jpeg|svg|ico)$">
+    Header set Cache-Control "public, max-age=2592000"
+  </FilesMatch>
+  <If "%{REQUEST_URI} =~ m#^/_astro/#">
+    Header set Cache-Control "public, max-age=31536000, immutable"
+  </If>
+  <FilesMatch "\.(html|xml|txt|webmanifest)$">
+    Header set Cache-Control "public, max-age=0, must-revalidate"
+  </FilesMatch>
+</IfModule>

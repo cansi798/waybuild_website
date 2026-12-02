@@ -78,11 +78,11 @@ des Servers laden (z. B. `htdocs/` oder `/var/www/waybuild`).
 
 | Server | Konfiguration |
 |---|---|
-| Apache (IONOS, Strato, all-inkl …) | `.htaccess` liegt automatisch im Build: HTTPS, 404, Caching, Sicherheits-Header |
+| Apache (IONOS, Strato, all-inkl …) | `.htaccess` (Quelle: [`public/.htaccess`](public/.htaccess)) liegt automatisch im Live-Build: HTTPS, HSTS, CSP, Sicherheits-Header, 301 für alte Adressen, 404, Caching |
 | nginx (VPS) | Vorlage: [`server/nginx.conf.example`](server/nginx.conf.example) |
 
 Vor dem Live-Gang: Hoster in `src/config/site.ts → company.hoster` eintragen (Datenschutz), `SHOW_HINTS = false`.
-Andere Domain als waybuild.de? → `SITE` beim Build setzen und die Domain in `server/.htaccess` anpassen.
+Andere Domain als waybuild.de? → `SITE` beim Build setzen. `public/.htaccess` ist host-neutral; die Hauptdomain-Weiterleitung dort erst nach der Domain-Entscheidung (webgold.io oder waybuild.de) einkommentieren.
 
 ### Kontaktformular
 

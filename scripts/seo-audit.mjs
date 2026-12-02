@@ -64,5 +64,23 @@ for (const file of files.sort()) {
     if (!existsSync(target)) report(file, `toter Link: ${href}`);
   }
 }
+// robots.txt (SEO-/Sicherheitsprüfung 02.12.2026): Vorschau sperrt alles; live nur „User-agent: *“ + Allow + Sitemap,
+// KEINE zusätzlichen Regeln für KI-Crawler (Firmenregel Jamil 04.11.2026), kein Content-Signal.
+console.log('\n/robots.txt  /.htaccess');
+const robots = existsSync(join(DIST, 'robots.txt')) ? readFileSync(join(DIST, 'robots.txt'), 'utf8') : null;
+if (robots === null) report('robots.txt', 'robots.txt fehlt');
+else if (PREVIEW) {
+  if (!/^Disallow:\s*\/\s*$/m.test(robots)) report('robots.txt', 'Vorschau-robots.txt ohne „Disallow: /“');
+} else {
+  if (/^Disallow:\s*\/\s*$/m.test(robots)) report('robots.txt', 'Live-robots.txt sperrt alles („Disallow: /“) – Vorschau-Build hochgeladen?');
+  const agents = [...robots.matchAll(/^User-agent:\s*(.+)$/gim)].map((m) => m[1].trim());
+  if (agents.some((a) => a !== '*')) report('robots.txt', `zusätzliche User-agent-Regeln: ${agents.join(', ')} (Firmenregel: keine Extra-Regeln für KI-Crawler)`);
+  if (/content-signal|ai-train|ai-input/i.test(robots)) report('robots.txt', 'Content-Signal/KI-Freigabe in robots.txt (Firmenregel: keine Extra-Regeln für KI-Crawler)');
+}
+// .htaccess gehört nur in den Live-Build (Quelle public/.htaccess, scripts/postbuild.mjs entfernt sie aus der Vorschau)
+const htaccess = existsSync(join(DIST, '.htaccess'));
+if (PREVIEW && htaccess) report('.htaccess', 'dist/.htaccess im Vorschau-Build (wird öffentlich auf GitHub Pages ausgeliefert)');
+if (!PREVIEW && !htaccess) report('.htaccess', 'dist/.htaccess fehlt im Live-Build');
+
 console.log(`\n${problems === 0 ? '✓ Keine Probleme' : `✗ ${problems} Probleme`} in ${files.length} Seiten`);
 process.exit(problems ? 1 : 0);
