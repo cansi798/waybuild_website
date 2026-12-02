@@ -3,7 +3,7 @@ import { company } from '../config/site';
 import { href } from '../lib/paths';
 import Logo from './Logo.astro';
 import { HERO_STIL } from '../config/site';
-import { GRUPPEN } from '../config/leistungen-neu';
+import { NAV } from '../config/nav';
 import FooterKontakt from './FooterKontakt.astro';
 import { BEISPIEL_LINK } from '../config/beispiel';
 
@@ -29,8 +29,8 @@ const year = new Date().getFullYear();
     <nav aria-label="Footer">
       <h2 class="footer__h">Leistungen</h2>
       <ul>
-        {/* Neue Leistungen in vier Gruppen, Altbestand nicht mehr verlinkt (Jamil, Talk qh87y3sj #5274/#5276) */}
-        {GRUPPEN.map((g) => <li><a href={href(`/leistungen/#${g.id}`)}>{g.titel}</a></li>)}
+        {/* Gleiche Leistungen wie im Kopfmenü (Jamil #7242): direkt aus NAV, damit Kopf und Fuß nicht auseinanderlaufen */}
+        {(NAV.find((n) => n.label === 'Leistungen')?.children ?? []).map((c) => <li><a href={href(c.path)}>{c.label}</a></li>)}
         <li><a href={href('/leistungen/')}>Alle Leistungen im Überblick</a></li>
         <li><a href={href('/preise/')}>Preise</a></li>
       </ul>
