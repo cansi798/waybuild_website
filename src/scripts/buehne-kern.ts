@@ -34,6 +34,9 @@ export interface BuehnenOptionen {
   /** Gleiten-Modus: Schritt kommt ins Bild (oder liegt schon darüber) */
   aufErscheinen?: (schritt: HTMLElement) => void;
   ioOptionen?: IntersectionObserverInit;
+  /** optional: passt die Bühne (im Bühnen-Layout gemessen) ins Fenster? false → Gleiten-Modus statt angeheftet,
+   *  damit nichts unter der Kopfzeile verschwindet oder unten abgeschnitten wird. Wird nach jeder Größenänderung neu geprüft. */
+  passt?: () => boolean;
 }
 
 export interface Buehne {
@@ -54,6 +57,7 @@ export function erstelleBuehne(o: BuehnenOptionen): Buehne {
   let weg = 1; // Scrollweg, auf dem die Bühne steht
   let klebt = 0; // sticky top der Bühne
   let geplant = false;
+  let zuHoch = false; // Bühne passte beim letzten Messen nicht ins Fenster
 
   const messen = () => {
     oben = bereich.getBoundingClientRect().top + window.scrollY;
@@ -76,7 +80,7 @@ export function erstelleBuehne(o: BuehnenOptionen): Buehne {
   };
 
   const setzen = () => {
-    const neu: BuehnenModus = mqRuhig.matches ? 'ruhig' : mqBuehne.matches ? 'buehne' : 'IntersectionObserver' in window ? 'gleiten' : 'ruhig';
+    const neu: BuehnenModus = mqRuhig.matches ? 'ruhig' : mqBuehne.matches && !zuHoch ? 'buehne' : 'IntersectionObserver' in window ? 'gleiten' : 'ruhig';
     if (neu === modus) return;
     modus = neu;
     io?.disconnect();
@@ -85,6 +89,7 @@ export function erstelleBuehne(o: BuehnenOptionen): Buehne {
     bereich.classList.toggle(o.klassen.gleiten, modus === 'gleiten');
     o.aufModus?.(modus);
     if (modus === 'buehne') {
+      if (o.passt && !o.passt()) { zuHoch = true; setzen(); return; }
       messen();
       zeigen();
     } else if (modus === 'gleiten') {
@@ -110,11 +115,21 @@ export function erstelleBuehne(o: BuehnenOptionen): Buehne {
   mqRuhig.addEventListener('change', setzen);
   mqBuehne.addEventListener('change', setzen);
   window.addEventListener('scroll', planen, { passive: true });
-  window.addEventListener('resize', () => { if (modus === 'buehne') { messen(); planen(); } }, { passive: true });
+  // passt-Prüfung: bei Größenänderung (entprellt) die Bühne neu versuchen; passt sie nicht, fällt setzen() auf Gleiten zurück
+  let pruefZeit = 0;
+  const neuPruefen = () => {
+    if (!o.passt) return;
+    clearTimeout(pruefZeit);
+    pruefZeit = window.setTimeout(() => {
+      if (modus === 'buehne' && !o.passt!()) { zuHoch = true; setzen(); }
+      else if (zuHoch) { zuHoch = false; setzen(); }
+    }, 150);
+  };
+  window.addEventListener('resize', () => { if (modus === 'buehne') { messen(); planen(); } neuPruefen(); }, { passive: true });
   // Höhen darüber ändern sich noch (Schriften, Bilder): Lage neu messen
   if ('ResizeObserver' in window) {
     const inhalt = document.querySelector('main');
-    if (inhalt) new ResizeObserver(() => { if (modus === 'buehne') { messen(); planen(); } }).observe(inhalt);
+    if (inhalt) new ResizeObserver(() => { if (modus === 'buehne') { messen(); planen(); if (o.passt && !o.passt()) { zuHoch = true; setzen(); } } }).observe(inhalt);
   }
 
   return { modus: () => modus, springe, neu: () => { if (modus === 'buehne') { messen(); zeigen(); } } };

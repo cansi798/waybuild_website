@@ -233,6 +233,9 @@ const isCurrent = (path?: string) => path && current === href(path);
     burger.setAttribute('aria-expanded', String(open));
     burger.setAttribute('aria-label', open ? 'Menü schließen' : 'Menü öffnen');
     document.body.style.overflow = open ? 'hidden' : '';
+    // Oberkante = echte Unterkante der Kopfzeile (nach dem Sperren des Scrollens gemessen; Vorschau-Leiste darüber, gescrollt oder nicht),
+    // damit das Menü das Logo nicht verdeckt (Design-Review A3)
+    if (menu && open) menu.style.top = `${Math.max(0, Math.round(hdr.getBoundingClientRect().bottom))}px`;
   });
   menu?.addEventListener('click', (e) => {
     if ((e.target as HTMLElement).closest('a')) { menu.classList.remove('open'); burger.setAttribute('aria-expanded', 'false'); document.body.style.overflow = ''; }
