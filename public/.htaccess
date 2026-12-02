@@ -5,7 +5,7 @@
 # Nach dem Hochladen prüfen: curl -sI https://<domain>/  und  curl -sI http://<domain>/leistungen/landingpage/
 #
 # Die Regeln sind bewusst HOST-NEUTRAL (kein Domainname fest eingetragen):
-# Domain noch offen (webgold.io oder waybuild.de) – siehe CLAUDE.md, Abschnitt „Offene Punkte“.
+# Hauptdomain: webgold.io (Jamil 02.12.2026, „5a“). Die Hauptdomain-Regel unten ist vorbereitet, aber auskommentiert.
 
 Options -Indexes -MultiViews
 DirectoryIndex index.html
@@ -19,16 +19,15 @@ DirectoryIndex index.html
   RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
 
   # ---- www → ohne www (host-neutral) ---------------------------------------------------------------
-  # Domain noch offen (webgold.io oder waybuild.de): Diese Regel legt nur „ohne www“ fest, nicht die Domain.
+  # Diese Regel legt nur „ohne www“ fest (www.webgold.io → webgold.io), nicht die Domain.
   # Erst aktiv lassen, wenn das Zertifikat auch für www.<domain> gilt.
   RewriteCond %{HTTP_HOST} ^www\.(.+)$ [NC]
   RewriteRule ^ https://%1%{REQUEST_URI} [L,R=301]
 
-  # ---- Hauptdomain erzwingen: Domain noch offen (webgold.io oder waybuild.de) -----------------------
-  # Erst nach der Entscheidung von Can/Jamil einkommentieren und <hauptdomain>/<zweitdomain> ersetzen,
-  # zusammen mit SITE in astro.config.mjs und .github/workflows/deploy.yml.
-  # RewriteCond %{HTTP_HOST} ^(www\.)?<zweitdomain>$ [NC]
-  # RewriteRule ^ https://<hauptdomain>%{REQUEST_URI} [L,R=301]
+  # ---- Hauptdomain erzwingen: webgold.io (Jamil 02.12.2026, „5a“; SITE in astro.config.mjs + deploy.yml = https://webgold.io) ----
+  # Nur einkommentieren, wenn waybuild.de auf DIESEN Webspace zeigt und dort keine andere Seite liegen soll (Cans „ja“).
+  # RewriteCond %{HTTP_HOST} ^(www\.)?waybuild\.de$ [NC]
+  # RewriteRule ^ https://webgold.io%{REQUEST_URI} [L,R=301]
 
   # ---- Versteckte Dateien und Quell-/Build-Reste sperren (außer /.well-known/) ---------------------
   RewriteRule ^(?!\.well-known/)(.*/)?\.[^/]+ - [F,L]

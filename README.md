@@ -4,7 +4,7 @@ Website der **Waybuild UG (haftungsbeschränkt)** – „Wir bauen keine Website
 Gebaut mit [Astro](https://astro.build) als rein statische Seite, deployed per GitHub Actions auf GitHub Pages.
 
 **Vorschau (nur Ansicht, nicht für Google):** https://cansi798.github.io/waybuild_website/
-**Live (später):** eigener Server unter https://waybuild.de
+**Live (später):** eigener Server unter https://webgold.io (Hauptdomain, Jamil 02.12.2026)
 **CI-Handbuch:** nur lokal unter `intern/Waybuild-CI-Handbuch.pdf` (Ordner `intern/` wird nicht gepusht)
 
 ## Inhalte pflegen
@@ -70,7 +70,7 @@ GitHub → Actions → letzter Lauf → *Artifacts* → **`waybuild-server-uploa
 Oder lokal:
 ```bash
 cp .env.example .env     # Web3Forms-Key eintragen
-npm run build            # erzeugt dist/ für https://waybuild.de (inkl. .htaccess)
+npm run build            # erzeugt dist/ für https://webgold.io (inkl. .htaccess)
 ```
 
 Dann den **Inhalt** von `dist/` (inkl. der versteckten Datei `.htaccess`) per SFTP/FTP in das Web-Verzeichnis
@@ -82,7 +82,7 @@ des Servers laden (z. B. `htdocs/` oder `/var/www/waybuild`).
 | nginx (VPS) | Vorlage: [`server/nginx.conf.example`](server/nginx.conf.example) |
 
 Vor dem Live-Gang: Hoster in `src/config/site.ts → company.hoster` eintragen (Datenschutz), `SHOW_HINTS = false`.
-Andere Domain als waybuild.de? → `SITE` beim Build setzen. `public/.htaccess` ist host-neutral; die Hauptdomain-Weiterleitung dort erst nach der Domain-Entscheidung (webgold.io oder waybuild.de) einkommentieren.
+Hauptdomain ist **webgold.io** (Jamil 02.12.2026): Standard-`SITE` in `astro.config.mjs` und im Workflow-Job `server-build`. Andere Domain? → `SITE` beim Build setzen. `public/.htaccess` ist host-neutral; die vorbereitete Weiterleitung waybuild.de → webgold.io dort nur einkommentieren, wenn waybuild.de auf denselben Webspace zeigt.
 
 ### Kontaktformular
 

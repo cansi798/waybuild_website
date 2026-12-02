@@ -38,11 +38,11 @@ jobs:
         with:
           path: dist
 
-  # Live-Version für den eigenen Server (waybuild.de) – zum Herunterladen unter Actions → Artifacts
+  # Live-Version für den eigenen Server (Hauptdomain webgold.io, Jamil 02.12.2026) – zum Herunterladen unter Actions → Artifacts
   server-build:
     runs-on: ubuntu-latest
     env:
-      SITE: https://waybuild.de
+      SITE: https://webgold.io
       BASE: /
       PUBLIC_WEB3FORMS_KEY: ${{ vars.WEB3FORMS_KEY }}
     steps:

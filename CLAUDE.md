@@ -17,6 +17,12 @@ Projektregeln für KI-Agenten. Steckbrief: `BRIEFING.md`. Bei Widerspruch gilt: 
    Sitemap; kein `Content-Signal`, keine eigenen GPTBot/ClaudeBot/…-Blöcke. Vorschau: `Disallow: /`.
    `npm run seo` prüft das (`src/pages/robots.txt.ts`, `scripts/seo-audit.mjs`).
 7. **Keine Abhängigkeiten aktualisieren ohne ausdrückliches Go** (kein `npm audit fix`, kein Versionssprung).
+8. **Gold als Schrift nur lesbar** (Jamil 02.12.2026, Design-Review „2a“): Gold `--gold` #EFBF04 nur für Flächen, Knöpfe
+   (dunkle Schrift), Linien, Rahmen, Unterstreichungen und als Schrift auf dunklem Grund. Gold-farbige SCHRIFT auf Hell
+   (Schlüsselwörter `<mark class="hl">`, Akzente) immer `--gold-text` #8A6D10 (4,9 : 1 auf Weiß; `--hl-farbe` zeigt darauf),
+   Tokens in `src/styles/global.css`. Ein Gold-Knopf je Bildschirm als Haupthandlung, Nebenwege dunkel oder mit Rand.
+9. **Erstberatungs-Knopf heißt überall „Kostenlose Erstberatung“** (Jamil 02.12.2026, „1a“). Preiskarten auf Startseite und
+   `/preise/` nur über `src/components/pakete/PreisKarten.astro` (gleiche Optik, nur die Empfehlung mit Goldrahmen, „4a“).
 
 ## Vorschau und Live
 
@@ -37,8 +43,8 @@ Projektregeln für KI-Agenten. Steckbrief: `BRIEFING.md`. Bei Widerspruch gilt: 
 
 ## Offene Punkte
 
-- **Domain noch offen: webgold.io oder waybuild.de.** Repo-Standard `SITE` (astro.config.mjs, Workflow) ist waybuild.de,
-  E-Mail/Impressum nutzen webgold.io, webgold.io liefert derzeit eine abweichende Live-Version (u. a. `Content-Signal`
-  in robots.txt, `/sitemap.md`). Nach der Entscheidung: `SITE` in `astro.config.mjs` und Workflow, Hauptdomain-Regel in
-  `public/.htaccess`, `server/nginx.conf.example`, README anpassen. Bis dahin nichts davon festlegen.
+- **Hauptdomain webgold.io** (Jamil 02.12.2026, „5a“): `SITE` in `astro.config.mjs` und Workflow-Job `server-build`,
+  `server/nginx.conf.example`, README. Die Regel waybuild.de → webgold.io in `public/.htaccess` ist vorbereitet, aber
+  auskommentiert (nur mit Cans „ja“ aktivieren). webgold.io liefert derzeit noch eine abweichende Live-Version
+  (u. a. `Content-Signal` in robots.txt, `/sitemap.md`), bis der neue Live-Build hochgeladen ist.
 - Web3Forms-Dashboard (Domain-Beschränkung, Captcha): `docs/web3forms-spamschutz.md`.

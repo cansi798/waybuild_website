@@ -64,5 +64,6 @@ Bei Widerspruch gilt immer der Code in `src/config/` (Preise NIE hier fest pfleg
 
 ## Offen
 
-- Domain: webgold.io oder waybuild.de (Repo-Standard `SITE` = waybuild.de, E-Mail/Impressum = webgold.io). Entscheidung Can/Jamil.
+- Domain entschieden: **webgold.io** (Jamil 02.12.2026). `SITE` für Live-Builds = https://webgold.io; offen ist nur, ob waybuild.de
+  per 301 auf webgold.io zeigen soll (Regel in `public/.htaccess` vorbereitet, auskommentiert).
 - Web3Forms-Dashboard: Domain-Beschränkung/Captcha (siehe `docs/web3forms-spamschutz.md`).

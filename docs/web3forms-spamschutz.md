@@ -18,7 +18,7 @@ auch direkt an Web3Forms senden und dabei alle Prüfungen im Browser umgehen (Si
 Das geht nicht über den Code, sondern nur im Konto unter https://web3forms.com (Zugang hat nur Can/Jamil):
 
 1. **Domain-Beschränkung** (falls im Tarif enthalten): nur Einsendungen von der Live-Domain erlauben.
-   Die Domain ist noch offen (webgold.io oder waybuild.de) – nach der Entscheidung eintragen, für die Vorschau ggf.
+   Live-Domain ist webgold.io (Jamil 02.12.2026) – dort eintragen, für die Vorschau ggf.
    zusätzlich `cansi798.github.io`.
 2. **Captcha** (hCaptcha oder Cloudflare Turnstile) prüfen. Achtung: ein sichtbares Captcha bräuchte ein zusätzliches
    Skript von einem Drittanbieter. Das ändert die Datenschutzerklärung und die CSP in `public/.htaccess` (script-src,

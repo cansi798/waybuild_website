@@ -27,9 +27,9 @@ const frontmatterDaten = (ordner, feld) => {
 };
 const inhaltsDaten = { ...frontmatterDaten('blog', 'date'), ...frontmatterDaten('ratgeber', 'datum') };
 
-// Standard = Live-Version für den eigenen Server (waybuild.de, Pfad "/").
+// Standard = Live-Version für den eigenen Server (Hauptdomain webgold.io, Pfad "/"; Jamil 02.12.2026, „5a“).
 // Die GitHub-Pages-VORSCHAU setzt SITE, BASE und PUBLIC_PREVIEW=true im Workflow.
-const site = process.env.SITE ?? 'https://waybuild.de';
+const site = process.env.SITE ?? 'https://webgold.io';
 const base = process.env.BASE ?? '/';
 
 // Weiterleitungsseiten gelöschter Adressen nie in die Sitemap (Jamil, Talk qh87y3sj #5322, Q6/Q7): alte Leistungsseiten
