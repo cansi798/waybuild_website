@@ -1,0 +1,66 @@
+---
+// DESIGNRICHTUNG B „Bold Modern Tech“ (Jamil 02.12.2026: sichtbarer Qualitätssprung, drei Richtungen A–C zur Auswahl).
+// NUR VORSCHAU: noindex, nicht in Sitemap und nicht im Live-Paket (astro.config.mjs + scripts/postbuild.mjs, Commit eae2864).
+// Gleiche Inhalte, Texte und Reihenfolge wie die Startseite (src/pages/index.astro, Stand eae2864): Hero · Leistungen · Zusammenspiel
+// · Starten · Problem · Nach Maß · Erst sehen · Umstieg · Preise · Abschluss. Texte aus denselben Quellen (config/start-6176.ts,
+// config/pakete-abo.ts); wo die Startseite Texte direkt in der Komponente hat (J6Leistungen/J6Kombi/J6Starten), wörtlich übernommen.
+// Neues Aussehen: Komponenten src/components/design-b/, Stil src/styles/design-b/. Keine bestehende Datei geändert.
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import DbHero from '../../components/design-b/DbHero.astro';
+import DbLeistungen from '../../components/design-b/DbLeistungen.astro';
+import DbKombi from '../../components/design-b/DbKombi.astro';
+import DbStarten from '../../components/design-b/DbStarten.astro';
+import DbProblem from '../../components/design-b/DbProblem.astro';
+import DbMass from '../../components/design-b/DbMass.astro';
+import DbErst from '../../components/design-b/DbErst.astro';
+import DbUmstieg from '../../components/design-b/DbUmstieg.astro';
+import DbPreise from '../../components/design-b/DbPreise.astro';
+import DbStart from '../../components/design-b/DbStart.astro';
+import { euro, aboPreisAb } from '../../config/pakete-abo';
+import '../../styles/design-b/design-b.css';
+import archivo from '../../assets/design-b/archivo-latin-wdth-normal.woff2?url';
+
+const titel = 'Designrichtung B – Website-Abo und Web-App';
+const beschreibung = `Vorschau Designrichtung B der webgold Startseite: Website-Abo ab ${euro(aboPreisAb())} im Monat netto, auf Wunsch mit Web-App.`;
+---
+
+<BaseLayout title={titel} description={beschreibung} noindex stapel>
+  <link slot="head" rel="preload" href={archivo} as="font" type="font/woff2" crossorigin />
+  <div class="db">
+    <DbHero />
+    <DbLeistungen />
+    <DbKombi />
+    <DbStarten />
+    <DbProblem />
+    <DbMass />
+    <DbErst />
+    <DbUmstieg />
+    <DbPreise />
+    <DbStart />
+  </div>
+</BaseLayout>
+
+<script>
+  // Designrichtung B: ein gemeinsamer, ruhiger Einblend-Takt für markierte Elemente ([data-db-zeigen]) und die Hero-Parallaxe.
+  // Nur mit Bewegung; ohne JS oder bei reduzierter Bewegung ist alles sofort sichtbar (Grundform im CSS).
+  const ruhig = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const wurzel = document.querySelector<HTMLElement>('.db');
+  if (wurzel && !ruhig && 'IntersectionObserver' in window) {
+    wurzel.classList.add('db--bewegt');
+    const io = new IntersectionObserver((eintraege) => {
+      eintraege.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('ist-da'); io.unobserve(e.target); } });
+    }, { rootMargin: '0px 0px -8% 0px', threshold: 0 });
+    wurzel.querySelectorAll('[data-db-zeigen]').forEach((el) => io.observe(el));
+
+    // Parallaxe der Geräte im Hero: Scroll verschiebt die Ebenen leicht gegeneinander
+    const ebenen = [...wurzel.querySelectorAll<HTMLElement>('[data-db-tiefe]')];
+    let geplant = false;
+    const zeichne = () => {
+      geplant = false;
+      const y = Math.min(scrollY, innerHeight * 1.2);
+      ebenen.forEach((el) => el.style.setProperty('--db-par', `${(y * Number(el.dataset.dbTiefe)).toFixed(1)}px`));
+    };
+    addEventListener('scroll', () => { if (!geplant) { geplant = true; requestAnimationFrame(zeichne); } }, { passive: true });
+    zeichne();
+  }
+</script>
