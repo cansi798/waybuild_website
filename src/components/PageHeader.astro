@@ -19,47 +19,56 @@ const { eyebrow, title, lead, foto, unter } = Astro.props;
 
 <section class="ph">
   <div class="ph__flaechen" aria-hidden="true"><span></span><span></span><span></span></div>
+  <div class="ph__raster-bg" aria-hidden="true"></div>{/* Stil B: feines Raster + Goldlicht (03.12.2026) */}
+  <div class="ph__schein" aria-hidden="true"></div>
   <div class:list={['wrap', { 'ph__raster': foto }]}>
     <div class="ph__text">
       <span class="eyebrow">{eyebrow}</span>
-      <h1 set:html={hl(title)} />{/* ==Wort== = goldener Marker (Jamil #7016, lib/hl.ts) */}
+      <h1 set:html={hl(title)} />{/* ==Wort== = Schlüsselwort (Jamil #7016, lib/hl.ts); Stil B: dunkel mit Gold-Unterstreichung */}
       {unter && <p class="ph__unter">{unter}</p>}{/* Jamil #7120/#7126 b: Unterzeile direkt unter der H1 */}
       {lead && <p class="lead">{lead}</p>}
       <slot />
     </div>
     {foto && <Foto id={foto} loading="eager" sizes="(min-width: 1200px) 460px, (min-width: 900px) 38vw, calc(100vw - 32px)" class="ph__foto" />}
   </div>
+  <div class="ph__horizont" aria-hidden="true"></div>
 </section>
 
 <style>
-  /* Seit 20.11.2026 hell wie der Startseiten-Hero (Jamil Talk qh87y3sj #6521: „Passe alle Unterseiten an Design und Stil der Hauptseite an“,
-     Sicherung Tag vor-unterseiten-20261120): Goldstich #FFFEFB mit zartem Gold-Schimmer oben rechts, Schrift Anthrazit, Eyebrow in Text-Gold,
-     feine Goldlinie unter der Eyebrow. Vorher dunkler Verlauf #EFBF04 → #111827 mit treibenden Farbflächen (Markup .ph__flaechen bleibt, ausgeblendet).
-     Einblenden wie im Hero: Überschrift sofort sichtbar (nur 8 px Gleiten), Text und Knöpfe weich nach; reduced-motion = keine Bewegung. */
+  /* Seit 03.12.2026 im Stil B wie der Hero der Startseite (Jamil, Talk 03.12.2026 21:27: /design-b/ als Vorlage für alle Seiten;
+     Sicherung Tag vor-design-b-start-20261203): Weiß, nach unten in helles Warmgrau, feines Raster, zartes Goldlicht oben rechts,
+     goldene Horizont-Linie unten; Überschrift in Archivo breit und sehr fett, Tinte #0B1120, Kennzeile als Gold-Pille (basis.css .eyebrow).
+     Vorher (20.11.2026, Jamil #6521) Goldstich #FFFEFB mit Gold-Schimmer. Einblenden wie im Hero; reduced-motion = keine Bewegung. */
   .ph {
-    position: relative; overflow: hidden; overflow: clip; contain: paint; isolation: isolate; color: #111827;
-    padding-block: clamp(48px, 8vw, 104px) clamp(44px, 6vw, 80px);
-    background: radial-gradient(90% 80% at 90% 0%, rgb(212 175 55 / 10%) 0%, rgb(212 175 55 / 0) 60%), #FFFEFB;
-    border-bottom: 1px solid #F1ECE0;
+    position: relative; overflow: hidden; overflow: clip; contain: paint; isolation: isolate; color: var(--ink);
+    padding-block: clamp(48px, 7vw, 104px) clamp(56px, 7vw, 104px);
+    background: linear-gradient(180deg, #fff 0%, #fff 55%, var(--creme) 100%);
   }
   .ph__flaechen { display: none; }
+  .ph__raster-bg { position: absolute; inset: 0; z-index: -2;
+    background-image: linear-gradient(rgb(11 17 32 / 5%) 1px, transparent 1px), linear-gradient(90deg, rgb(11 17 32 / 5%) 1px, transparent 1px);
+    background-size: 64px 64px; mask-image: radial-gradient(80% 70% at 75% 30%, #000 10%, transparent 72%); }
+  .ph__schein { position: absolute; z-index: -1; width: 900px; height: 900px; right: -320px; top: -300px; border-radius: 50%; pointer-events: none;
+    background: radial-gradient(circle, rgb(255 216 77 / 38%) 0%, rgb(255 216 77 / 12%) 34%, transparent 64%); }
+  .ph__horizont { position: absolute; left: 0; right: 0; bottom: 0; height: 3px;
+    background: linear-gradient(90deg, transparent 4%, var(--gold) 30%, #FFD84D 60%, transparent 96%); }
   .ph .wrap { position: relative; }
-  .ph .eyebrow { color: #111827; display: inline-flex; align-items: center; gap: 10px; }
-  .ph .eyebrow::before { content: ''; width: 28px; height: 2px; border-radius: 2px; background: #EFBF04; }
-  .ph h1 { color: #111827; font-size: clamp(2.2rem, 1.4rem + 3.4vw, 3.8rem); line-height: 1.06; letter-spacing: -0.035em; max-width: 18ch; text-wrap: balance; }
-  .ph .lead { color: #374151; max-width: 56ch; text-wrap: pretty; }
+  .ph .eyebrow { margin-bottom: 22px; }
+  .ph h1 { color: var(--ink); font-size: clamp(2.3rem, 1.2rem + 4.2vw, 4.4rem); font-stretch: 116%; font-weight: 850; line-height: 1; letter-spacing: -0.035em;
+    max-width: 18ch; text-wrap: balance; overflow-wrap: break-word; hyphens: auto; }
+  .ph .lead { margin-top: 24px; color: var(--ink-soft); max-width: 56ch; text-wrap: pretty; }
   /* Jamil #7120/#7126 b: Unterzeile direkt unter der H1, kräftiger als der Lead */
-  .ph .ph__unter { margin: 10px 0 0; font-size: var(--fs-lead); font-weight: 700; line-height: 1.4; color: #111827; }
-  .ph :global(a:not(.btn)) { color: #111827; text-decoration-color: #EFBF04; text-underline-offset: 4px; }
-  .ph :global(a:not(.btn):hover) { color: #111827; }
-  .ph :global(.btn) { background: #EFBF04; color: #111827; border-color: #EFBF04; box-shadow: 0 16px 32px -18px rgb(140 109 18 / 60%); }
-  .ph :global(.btn:hover) { background: #EFBF04; border-color: #EFBF04; color: #111827; }
-  .ph :global(.btn--ghost) { background: transparent; border-color: #111827; color: #111827; box-shadow: none; }
-  .ph :global(.btn--ghost:hover) { background: #FBF3D5; border-color: #111827; }
-  .ph :global(:focus-visible) { outline-color: #111827; }
+  .ph .ph__unter { margin: 14px 0 0; font-size: var(--fs-lead); font-weight: 700; line-height: 1.4; color: var(--ink); }
+  .ph :global(a:not(.btn)) { color: var(--ink); text-decoration-color: var(--gold); text-decoration-thickness: 3px; text-underline-offset: 5px; font-weight: 700; }
+  .ph :global(a:not(.btn):hover) { color: var(--ink); }
+  .ph :global(.btn) { background: var(--gold); color: #0B1120; border-color: var(--gold); box-shadow: inset 0 -2px 0 rgb(11 17 32 / 12%), 0 12px 28px -12px rgb(176 135 0 / 60%); }
+  .ph :global(.btn:hover) { background: #F5C814; border-color: #F5C814; color: #0B1120; }
+  .ph :global(.btn--ghost) { background: #fff; border-color: var(--ink); color: var(--ink); box-shadow: none; }
+  .ph :global(.btn--ghost:hover) { background: var(--ink); border-color: var(--ink); color: #fff; }
+  .ph :global(:focus-visible) { outline-color: var(--ink); }
   .ph__text { min-width: 0; }
   .ph__raster { display: grid; gap: clamp(24px, 4vw, 56px); align-items: center; }
-  .ph__raster :global(.ph__foto) { border-radius: 24px; overflow: hidden; box-shadow: 0 30px 60px -36px rgb(17 24 39 / 35%); }
+  .ph__raster :global(.ph__foto) { border-radius: 24px; overflow: hidden; border: 1px solid var(--line); box-shadow: var(--shadow-gross); }
   @media (min-width: 900px) { .ph__raster { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); } }
   @media (prefers-reduced-motion: no-preference) {
     .ph h1 { animation: ph-titel 600ms cubic-bezier(0.22, 1, 0.36, 1) both; }
