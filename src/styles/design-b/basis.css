@@ -1,0 +1,128 @@
+/* Stil B „hell“ auf ALLEN Seiten (Jamil, Talk 03.12.2026 21:27: „das bitte als Vorlage nutzen“ – die am 02.12.2026 freigegebene
+   Startseiten-Vorschau /design-b/ ist die Vorlage für die ganze Website; Sicherung Tag vor-design-b-start-20261203).
+   NUR Aussehen, keine Texte/Struktur/Preise (CLAUDE.md Regel 2). Wird in BaseLayout NACH global.css und start-farben.css geladen
+   und stellt die gemeinsamen Grundbausteine um – Farben, Schrift, Abstände, Knöpfe, Karten, Kennzeilen, Schlüsselwörter –, damit
+   jede Seite über die vorhandenen Tokens/Klassen (var(--ink), --creme, --line, --radius, --shadow, --font-head, .btn, .card,
+   .eyebrow, mark.hl) automatisch im Stil B erscheint, ohne Einzel-Hacks je Seite.
+   Werte wie in design-b.css (.db): Tinte #0B1120, Nebentext #4A5568 (7,5 : 1 auf Weiß, 6,9 : 1 auf #F6F5F2), helles Warmgrau
+   #F6F5F2 für jeden zweiten Abschnitt, Rand #E4E2DC, Radius 20 px, weiche Schatten, Überschriften in Archivo (breit), Text in
+   Plus Jakarta Sans. Regel Jamil #7090: Gold nie als Schrift auf Hell – nur Flächen, Linien, Unterstreichungen, Knöpfe mit dunkler
+   Schrift; Goldschrift nur auf dunklem Grund. Überschriften/Lead mit :where() (Bausteine mit eigener Klasse, u. a. .db, behalten Vorrang);
+   Knöpfe, Karten, Kennzeile als einfache Klassen, damit sie die gleichnamigen Grundregeln aus global.css ablösen. */
+@font-face {
+  font-family: 'Archivo DB';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  font-stretch: 62% 125%;
+  src: url('../../assets/design-b/archivo-latin-wdth-normal.woff2') format('woff2-variations');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+html:root, html:root[data-thema] {
+  --ink: #0B1120;
+  --dark: #0B1120;
+  --ink-soft: #4A5568;
+  --creme: #F6F5F2;      /* Stil B: helles Warmgrau im Wechsel mit Weiß (vorher #FFFEFB) */
+  --creme-alt: #F6F5F2;
+  --flaeche: #F6F5F2;
+  --paper-2: #F6F5F2;
+  --line: #E4E2DC;
+  --radius: 20px;
+  --shadow: 0 1px 2px rgb(11 17 32 / 5%), 0 18px 40px -22px rgb(11 17 32 / 22%);
+  --shadow-gross: 0 2px 4px rgb(11 17 32 / 4%), 0 40px 80px -36px rgb(11 17 32 / 30%);
+  --gold-zart: #FFF6D2;
+  --gold-hauch: #FFFBEB;
+  --font-head: 'Archivo DB', 'Plus Jakarta Sans Variable', ui-sans-serif, system-ui, sans-serif;
+}
+body { color: var(--ink); }
+
+/* Überschriften wie B: Archivo, breit (font-stretch), sehr fett, eng gesetzt; lange deutsche Wörter dürfen umbrechen */
+:where(h1, h2) { font-stretch: 112%; font-weight: 800; letter-spacing: -0.025em; line-height: 1.06; overflow-wrap: break-word; hyphens: auto; }
+:where(h3, h4) { font-stretch: 108%; letter-spacing: -0.015em; overflow-wrap: break-word; }
+:where(.lead) { color: var(--ink-soft); line-height: 1.65; text-wrap: pretty; }
+
+/* Kennzeile über Überschriften (.eyebrow) als B-Kennzeichen: Pille mit Goldrand auf zartem Gold, dunkle Schrift, kein Versal-Satz */
+.eyebrow {
+  display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 999px; border: 1px solid rgb(239 191 4 / 70%);
+  background: var(--gold-zart); color: var(--ink); font-weight: 700; letter-spacing: 0; text-transform: none; line-height: 1.3;
+}
+.eyebrow::before { content: none; }
+.section--dark .eyebrow { color: var(--ink); }
+
+/* Schlüsselwörter: auf Hell dunkel mit breiter goldener Unterstreichung (wie .db-hell mark.hl), auf Dunkel Goldschrift */
+mark.hl {
+  color: inherit; padding-inline: 0.04em;
+  background: linear-gradient(transparent 66%, rgb(239 191 4 / 70%) 66%, rgb(239 191 4 / 70%) 94%, transparent 94%);
+  -webkit-box-decoration-break: clone; box-decoration-break: clone;
+}
+:where(.section--dark, .fkontakt) mark.hl { color: var(--gold); background: none; }
+
+/* Knöpfe wie B: Pille, Schrift Plus Jakarta Sans fett; Gold mit weichem Goldschatten, Nebenwege dunkel bzw. weiß mit dunklem Rand */
+html:root :is(.btn, button) { font-family: var(--font-body); }
+.btn { font-weight: 700; line-height: 1.2; transition: transform 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease; }
+.btn--primary { background: var(--gold); border-color: var(--gold); color: #0B1120;
+  box-shadow: inset 0 -2px 0 rgb(11 17 32 / 12%), 0 12px 28px -12px rgb(176 135 0 / 60%); }
+.btn--primary:hover { transform: translateY(-2px); background: #F5C814; border-color: #F5C814;
+  box-shadow: inset 0 -2px 0 rgb(11 17 32 / 12%), 0 18px 34px -12px rgb(176 135 0 / 70%); }
+.btn--ghost { background: #fff; border-color: var(--ink); color: var(--ink); }
+.btn--ghost:hover { background: var(--ink); color: #fff; }
+.btn--dark { background: #0B1120; color: #fff; }
+.btn--dark:hover { background: #1C2740; }
+.section--dark .btn--ghost { background: transparent; border-color: rgb(255 255 255 / 70%); color: #fff; }
+
+/* Karten wie B: Weiß, feiner warmer Rand, 20 px Radius, weicher Schatten */
+.card { background: #fff; border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); }
+a.card:hover { transform: translateY(-4px); box-shadow: var(--shadow-gross); border-color: var(--gold); }
+
+/* Links im Text: dunkel mit Gold-Unterstreichung (B .db-link) */
+html a:not(.btn) { text-underline-offset: 4px; }
+
+/* Abschnitte im Wechsel Weiß / helles Warmgrau, großzügige Abstände wie B (.db-sec) */
+.section { padding-block: clamp(64px, 9vw, 128px); }
+.section-head .lead { margin-top: 16px; }
+.rule::after { width: 64px; height: 3px; background: linear-gradient(90deg, var(--gold), #FFD84D); }
+
+/* Brotkrumen über dem Seitenkopf: weiß wie der Kopf in B */
+body:has(.ph) .crumbs { background: #fff; border-bottom-color: var(--line); }
+
+/* Schriftskala: H2 eine Stufe kräftiger wie in B (.db-h2), zentral über die Variable (Regel Jamil #7027: Skala nur hier ändern) */
+html:root { --fs-h2: clamp(1.9rem, 1.05rem + 3vw, 3.2rem); }
+
+/* ---------- Bausteine der Unterseiten (startneu/ .sn-*, start-neu.css) im Stil B ---------- */
+html:root .sn { --sn-hauch: var(--gold-zart); --sn-linie: var(--line); --sn-linie-t: #EADBA6; --sn-sand: var(--creme);
+  --sn-schatten: 0 1px 2px rgb(11 17 32 / 5%), 0 18px 40px -22px rgb(11 17 32 / 22%); }
+html:root .sn-h2 { font-weight: 800; font-stretch: 112%; letter-spacing: -0.025em; line-height: 1.04; }
+html:root :is(.sn-h3, .sn-h4) { font-stretch: 108%; font-weight: 750; letter-spacing: -0.015em; }
+html:root .sn-lead { color: var(--ink-soft); }
+html:root .sn-kenn { display: inline-flex; justify-self: start; width: fit-content; padding: 6px 14px; border-radius: 999px; border: 1px solid rgb(239 191 4 / 70%);
+  background: var(--gold-zart); color: var(--ink); font-weight: 700; font-size: var(--fs-small); line-height: 1.3; }
+html:root .sn-kopf--mitte .sn-kenn { justify-self: center; }
+html:root .sn-btn { background: var(--gold); color: #0B1120; border-color: var(--gold); font-weight: 700;
+  box-shadow: inset 0 -2px 0 rgb(11 17 32 / 12%), 0 12px 28px -12px rgb(176 135 0 / 60%); }
+html:root .sn-btn:hover { background: #F5C814; border-color: #F5C814; color: #0B1120; box-shadow: inset 0 -2px 0 rgb(11 17 32 / 12%), 0 18px 34px -12px rgb(176 135 0 / 70%); }
+html:root :is(.sn-btn--hell, .sn-btn--rand) { background: #fff; color: var(--ink); border: 1.5px solid var(--ink); box-shadow: none; }
+html:root :is(.sn-btn--hell, .sn-btn--rand):hover { background: var(--ink); color: #fff; border-color: var(--ink); }
+html:root .sn-link { font-weight: 700; text-decoration: none; background: linear-gradient(var(--gold), var(--gold)) 0 100% / 100% 3px no-repeat; min-height: 0; padding-bottom: 3px; }
+html:root .sn-link:hover { text-decoration: none; gap: 12px; }
+
+/* Abschluss der Unterseiten (SnAbschluss, #kontakt-start) = die eine dunkle Band wie der Abschluss der Startseite (.dbx) */
+html:root .sn-abschluss { position: relative; overflow: hidden; isolation: isolate; color: #E8ECF3;
+  background: radial-gradient(120% 80% at 50% 0%, #131C2E 0%, #0B1120 60%); }
+html:root .sn-abschluss::before { content: ''; position: absolute; z-index: -1; width: 900px; height: 900px; left: -300px; top: -300px; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(circle, rgb(239 191 4 / 16%) 0%, rgb(239 191 4 / 5%) 35%, transparent 65%); }
+html:root .sn-abschluss .sn-h2 { color: #fff; font-size: clamp(2.2rem, 1rem + 4.4vw, 4.4rem); }
+html:root .sn-abschluss :is(.sn-lead, .sn-handlung__oder) { color: #A7B1C2; }
+html:root .sn-abschluss :is(.sn-abschluss__vorschau, .sn-claim, .sn-handlung__oder a) { color: #fff; }
+html:root .sn-abschluss :focus-visible { outline-color: var(--gold); }
+
+/* Fußzeile: Spaltenköpfe in der Textschrift (nicht Archivo), wie in B */
+html:root .footer :is(h2, h3) { font-family: var(--font-body); font-stretch: 100%; letter-spacing: 0.12em; }
+
+/* Schmale Bildschirme: breite Archivo-Schnitte etwas schmaler, damit lange deutsche Wörter (z. B. „Datenschutzerklärung“) nicht mitten im Wort brechen */
+@media (max-width: 599px) {
+  html:root :where(h1, h2) { font-stretch: 104%; }
+  html:root :is(.sn-h2, .ph h1) { font-stretch: 104%; }
+}
+html:root .prose h1 { font-size: clamp(1.45rem, 0.3rem + 6vw, 3.3rem); }
+@media (max-width: 599px) { html:root .prose h1 { font-stretch: 100%; letter-spacing: -0.03em; } }

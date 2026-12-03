@@ -27,22 +27,27 @@ import Icon from './Icon.astro';
 </section>
 
 <style>
-  /* Seit 20.11.2026 hell wie die Abschluss-Box der Startseite (Jamil #6515/#6521): Goldstich #FFFEFB, feine Goldlinie oben,
-     Schrift Anthrazit, Hauptknopf Gold mit dunkler Schrift, Nebenknöpfe mit Anthrazit-Rand. Vorher weiße Schrift auf dunkler/goldener Fläche. */
-  .fkontakt { padding-block: clamp(56px, 8vw, 96px); background: #FFFEFB; color: #111827; }
-  .fkontakt :global(.accent) { color: #111827; }
-  .fkontakt__inner { display: grid; justify-items: center; text-align: center; gap: 12px; }
-  .fkontakt__inner h2, .fkontakt__inner h3, .fkontakt__inner p { margin: 0; color: #111827; }
-  .fkontakt__inner .fkontakt__sub { font-family: var(--font-head); font-weight: 650; font-size: 1.2rem; color: #374151; }
-  .fkontakt__inner .fkontakt__text { color: #4B5563; max-width: 46rem; }
-  .fkontakt__head { margin-top: 24px !important; font-size: 1.35rem; }
-  .fkontakt__actions { display: grid; gap: 10px; width: 100%; max-width: 22rem; margin-top: 6px; }
+  /* Seit 03.12.2026 im Stil B (Jamil, Talk 03.12.2026 21:27: /design-b/ als Vorlage): die einzige dunkle Band der Seite wie der Abschluss
+     der Startseite – Tinte #0B1120 mit weichem Goldlicht, Schrift Weiß/#A7B1C2 (8,4 : 1), Schlüsselwort in Gold (auf Dunkel erlaubt, #7090),
+     ein Gold-Knopf als Haupthandlung, Nebenwege mit hellem Rand. Inhalt unverändert. Vorher (20.11.2026, #6515/#6521) hell #FFFEFB. */
+  .fkontakt { position: relative; overflow: hidden; isolation: isolate; padding-block: clamp(72px, 10vw, 140px); color: #fff;
+    background: radial-gradient(120% 80% at 50% 0%, #131C2E 0%, #0B1120 60%); }
+  .fkontakt::before { content: ''; position: absolute; z-index: -1; width: 900px; height: 900px; left: -300px; top: -300px; border-radius: 50%; pointer-events: none;
+    background: radial-gradient(circle, rgb(239 191 4 / 16%) 0%, rgb(239 191 4 / 5%) 35%, transparent 65%); }
+  .fkontakt :global(.accent) { color: var(--gold); }
+  .fkontakt__inner { display: grid; justify-items: center; text-align: center; gap: 14px; }
+  .fkontakt__inner h2, .fkontakt__inner h3, .fkontakt__inner p { margin: 0; color: #fff; }
+  .fkontakt__inner h2 { font-size: clamp(2.2rem, 1rem + 4.4vw, 4.4rem); font-stretch: 112%; line-height: 1.04; max-width: 20ch; }
+  .fkontakt__inner .fkontakt__sub { font-family: var(--font-head); font-stretch: 108%; font-weight: 700; font-size: 1.2rem; color: #E8ECF3; }
+  .fkontakt__inner .fkontakt__text { color: #A7B1C2; max-width: 46rem; }
+  .fkontakt__head { margin-top: 28px !important; font-size: 1.35rem; }
+  .fkontakt__actions { display: grid; gap: 10px; width: 100%; max-width: 22rem; margin-top: 10px; }
   @media (min-width: 960px) { .fkontakt__actions { grid-template-columns: auto auto; justify-content: center; max-width: 48rem; } .fkontakt__actions .btn { white-space: nowrap; } }
   .fkontakt__actions .btn { justify-content: center; padding: 0.7em 1.4em; font-size: 0.95rem; gap: 8px; }
-  .fkontakt__actions .btn--primary { background: #EFBF04; border-color: #EFBF04; color: #111827; box-shadow: 0 16px 32px -18px rgb(140 109 18 / 60%); }
-  .fkontakt__actions .btn--primary:hover { background: #EFBF04; border-color: #EFBF04; }
-  .fkontakt__ghost { background: #FFFFFF; border-color: #111827; color: #111827; }
-  .fkontakt__ghost:hover { background: #FBF3D5; border-color: #111827; }
-  .fkontakt__inner .fkontakt__zeiten { color: #4B5563; font-size: 0.9rem; margin-top: 4px !important; }
-  .fkontakt :global(:focus-visible) { outline-color: #EFBF04; }
+  .fkontakt__actions .btn--primary { background: var(--gold); border-color: var(--gold); color: #0B1120; box-shadow: inset 0 -2px 0 rgb(11 17 32 / 12%), 0 12px 28px -12px rgb(239 191 4 / 45%); }
+  .fkontakt__actions .btn--primary:hover { background: #F5C814; border-color: #F5C814; }
+  .fkontakt__ghost { background: transparent; border-color: rgb(255 255 255 / 55%); color: #fff; }
+  .fkontakt__ghost:hover { background: #fff; border-color: #fff; color: #0B1120; }
+  .fkontakt__inner .fkontakt__zeiten { color: #A7B1C2; font-size: 0.9rem; margin-top: 6px !important; }
+  .fkontakt :global(:focus-visible) { outline-color: var(--gold); }
 </style>

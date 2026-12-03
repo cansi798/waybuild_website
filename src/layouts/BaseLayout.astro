@@ -3,6 +3,8 @@ import { OG_BILD, OG_BILD_ALT, HERO_STIL } from '../config/site'; // Vorschaubil
 import jakartaLatin from '@fontsource-variable/plus-jakarta-sans/files/plus-jakarta-sans-latin-wght-normal.woff2?url'; // Schrift-Preload auch auf Unterseiten gegen CLS (Jamil #6521)
 import '../styles/global.css';
 import '../styles/start-farben.css'; // QA #5952: Farben + Schrift der Startseite auf allen Seiten (Jamil #5955)
+import '../styles/design-b/basis.css'; // Stil B „hell“ auf allen Seiten (Jamil, Talk 03.12.2026 21:27: /design-b/ als Vorlage)
+import archivo from '../assets/design-b/archivo-latin-wdth-normal.woff2?url'; // Überschriften-Schrift Stil B, Preload gegen CLS
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import Breadcrumbs from '../components/Breadcrumbs.astro';
@@ -119,7 +121,7 @@ const jsonLd = [organization, website, ...(breadcrumbSchema ? [breadcrumbSchema]
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
     <meta name="robots" content={IS_PREVIEW ? 'noindex, nofollow' : noindex ? 'noindex, follow' : 'index, follow, max-image-preview:large, max-snippet:-1'} />
-    <meta name="theme-color" content="#111827" />
+    <meta name="theme-color" content="#0B1120" />
     <link rel="icon" href={href('/favicon.ico')} sizes="any" />
     <link rel="icon" href={href('/icon-192.png')} type="image/png" sizes="192x192" />
     <link rel="apple-touch-icon" href={href('/apple-touch-icon.png')} />
@@ -143,6 +145,7 @@ const jsonLd = [organization, website, ...(breadcrumbSchema ? [breadcrumbSchema]
     {jsonLd.map((obj) => <script type="application/ld+json" set:html={JSON.stringify(obj)} />)}
     {/* Schrift früh laden, damit der Hero beim Schriftwechsel nicht springt (CLS, 19.11.2026); Seiten setzen das über den Slot „head“ */}
     {thema !== 'besucherreise' && <link rel="preload" href={jakartaLatin} as="font" type="font/woff2" crossorigin />}
+    <link rel="preload" href={archivo} as="font" type="font/woff2" crossorigin />
     <slot name="head" />
   </head>
   <body>

@@ -21,8 +21,8 @@ Bei Widerspruch gilt immer der Code in `src/config/` (Preise NIE hier fest pfleg
 
 - Name: webgold (Logo `public/logo-webgold.svg`, negativ `public/logo-webgold-negativ.svg`).
 - Slogan: „Menschliche Beratung. KI-gestützte Umsetzung. Kontinuierliche Verbesserung.“
-- Startseiten-Aussage (H1): „Gefunden werden. Einfacher arbeiten.“
-- Social-Vorschaubild: `OG_BILD` in `src/config/site.ts` (derzeit `public/og-webgold-20261122-weiss.png`).
+- Startseiten-Aussage (H1): „Gefunden werden. Kunden gewinnen.“ (seit 03.12.2026, Startseite = Designrichtung B, Jamil)
+- Social-Vorschaubild: `OG_BILD` in `src/config/site.ts` (derzeit `public/og-webgold-20261203-designb.png`).
 
 ## Zielgruppe
 

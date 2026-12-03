@@ -5,15 +5,7 @@
    Schrift; Gold-Schrift nur in der dunklen Abschluss-Band. Schrift: Archivo (variabel, Breite 62–125 %, OFL, aus
    @fontsource-variable/archivo 5.3.0, selbst gehostet) für Überschriften, Plus Jakarta Sans (wie die Seite) für Text.
    Kontraste: #4A5568 auf Weiß 7,5 : 1, auf #F6F5F2 6,9 : 1; #A7B1C2 auf #0B1120 8,4 : 1. */
-@font-face {
-  font-family: 'Archivo DB';
-  font-style: normal;
-  font-display: swap;
-  font-weight: 100 900;
-  font-stretch: 62% 125%;
-  src: url('../../assets/design-b/archivo-latin-wdth-normal.woff2') format('woff2-variations');
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-}
+/* @font-face „Archivo DB“ seit 03.12.2026 in basis.css (alle Seiten). */
 
 .db {
   --db-ink: #0B1120;

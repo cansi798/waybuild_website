@@ -2,6 +2,7 @@
 // Abschluss der Startseite (Jamil Talk qh87y3sj #5855, 14.11.2026): Überschrift, Text und ein Knopf „Kostenlose Beratung
 // vereinbaren“ (gleiches Ziel wie der Hero-Knopf), darunter WhatsApp als Alternative und der Claim. Ersetzt auf der Startseite
 // SnHandlung (Ablauf in sechs Schritten), die Komponente bleibt für spätere Nutzung erhalten. Anker #kontakt-start.
+// Seit 03.12.2026 im Stil B die dunkle Abschluss-Band wie auf der Startseite (section--dark, Farben in styles/design-b/basis.css; Inhalt unverändert).
 import { hl } from '../../lib/hl';
 import Icon from '../Icon.astro';
 import { ABSCHLUSS_KNOPF } from '../../config/variante';
@@ -14,7 +15,7 @@ import { VORSCHAU, ZAHLUNGS_ZUSATZ } from '../../config/vorschau';
 const kontakt = href(`/kontakt/?paket=${encodeURIComponent(ANLIEGEN.erstberatung.paket)}`);
 ---
 
-<section class="section sn sn-abschluss" id="kontakt-start" aria-labelledby="sn-abschluss-h">
+<section class="section section--dark sn sn-abschluss" id="kontakt-start" aria-labelledby="sn-abschluss-h">
   <div class="wrap sn-abschluss__innen">
     <h2 id="sn-abschluss-h" class="sn-h2 sn-h2--gross" set:html={hl(T.titel)}></h2>
     <p class="sn-lead sn-abschluss__text">{T.text}</p>

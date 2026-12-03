@@ -6,7 +6,7 @@
 // Hero · Problem → Lösung · Was Sie bekommen · Änderungen per Nachricht · So läuft es ab · Beispiele · Preise (nur Website-Pakete)
 // · Fragen · Team/Kontakt · Abschluss mit Formularen (+ eine kleine Zeile zur individuellen Software).
 // Alle Texte mit Herkunft ([Seite] / [NEU]) in src/components/design-b/texte.ts; Preise nur aus config/pakete-abo.ts.
-// Die Startseite (src/pages/index.astro) bleibt unverändert.
+// Seit 03.12.2026 ist diese Fassung die Startseite (src/pages/index.astro, Jamil Talk 03.12.2026 21:27); diese Vorschau bleibt bestehen.
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import DbHero from '../../components/design-b/DbHero.astro';
 import DbProblem from '../../components/design-b/DbProblem.astro';
@@ -20,14 +20,12 @@ import DbTeam from '../../components/design-b/DbTeam.astro';
 import DbStart from '../../components/design-b/DbStart.astro';
 import { euro, aboPreisAb } from '../../config/pakete-abo';
 import '../../styles/design-b/design-b.css';
-import archivo from '../../assets/design-b/archivo-latin-wdth-normal.woff2?url';
 
 const titel = 'Designrichtung B – Ihre Website im Monatsabo';
 const beschreibung = `Vorschau Designrichtung B: professionelle Website mit Hosting, Sicherheit und Betreuung ab ${euro(aboPreisAb())} im Monat netto, ohne Einrichtungskosten.`;
 ---
 
 <BaseLayout title={titel} description={beschreibung} noindex stapel>
-  <link slot="head" rel="preload" href={archivo} as="font" type="font/woff2" crossorigin />
   <div class="db">
     <DbHero />
     <DbProblem />

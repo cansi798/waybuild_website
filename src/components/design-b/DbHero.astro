@@ -29,7 +29,7 @@ const vorne = ref('referenzen/bauwelt'), hinten = ref('referenzen/funkelfilm');
         <a class="db-btn db-btn--gold db-btn--gross" href="#kontakt-start">{T.knopf}<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" /></svg></a>
       </div>
       {ALT_ZEIGEN.heroSchnell && (
-        <form class="db-schnell" id="hero-schnell" action={`${href('/design-b/')}#start-schnell`} method="get" data-js7 data-betreff={JS.schnell.betreff} data-weg="schnell"
+        <form class="db-schnell" id="hero-schnell" action={`${Astro.url.pathname}#start-schnell`} method="get" data-js7 data-betreff={JS.schnell.betreff} data-weg="schnell"
           data-endpoint={endpoint} data-key={formKey} data-mailto={company.email} data-thanks={href('/danke/')} novalidate aria-label={HS.formular}>
           <div class="db-schnell__zeile">
             <input class="db-schnell__url" name="website_url" type="text" inputmode="url" autocomplete="url" placeholder={HS.platzhalter} aria-label={HS.label} required data-art="url" />
