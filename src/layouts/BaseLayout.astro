@@ -205,7 +205,8 @@ const jsonLd = [organization, website, ...(breadcrumbSchema ? [breadcrumbSchema]
           _paq.push(['enableHeartBeatTimer', 15]);
           _paq.push(['trackPageView']);
           _paq.push(['enableLinkTracking']);
-          function ereignis(kat, aktion, name) { _paq.push(['trackEvent', kat, aktion, name || location.pathname]); }
+          // window._paq statt der lokalen Variable: matomo.js ersetzt das Array nach dem Laden (Fix 05.12.2026, Ereignisse kamen sonst nicht an)
+          function ereignis(kat, aktion, name) { window._paq.push(['trackEvent', kat, aktion, name || location.pathname]); }
           document.addEventListener('click', function (e) {
             var a = e.target.closest && e.target.closest('a[href]');
             if (!a) return;
