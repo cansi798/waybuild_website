@@ -424,7 +424,7 @@ const ROH: Branche[] = [
     webApp: 'Projektraum für Pläne und Abstimmungen mit Bauherren',
     fragen: [
       { frage: 'Wird die Seite mit vielen großen Projektbildern nicht langsam?', antwort: 'Wir bereiten Ihre Bilder für jedes Gerät passend auf. So bleiben die Projekte scharf und die Seite lädt trotzdem zügig.' },
-      { frage: 'Müssen Kammer und Berufsbezeichnung auf die Website?', antwort: 'Für Architekten und Ingenieure gelten berufsrechtliche Angaben im Impressum. Wir binden sie technisch ein, den Inhalt prüfen Sie oder Ihre Kammer.' },
+      { frage: 'Müssen Kammer und Berufsbezeichnung auf die Website?', antwort: 'Wer Mitglied einer Architekten- oder Ingenieurkammer ist, muss Kammer, Berufsbezeichnung und Berufsregeln im Impressum nennen. Wir binden die Angaben technisch ein, den Inhalt verantworten Sie. Rechtsberatung übernehmen wir nicht.' },
       { frage: 'Wie kommen neue Projekte auf die Website?', antwort: 'Sie schicken uns Fotos und ein paar Sätze zum Projekt, wir stellen es online.' },
     ],
     schritt: 'Ihre Projekte verdienen ==eine Bühne==.',
@@ -454,8 +454,8 @@ const ROH: Branche[] = [
     ],
     webApp: 'Reservieren und abholen als Web-App',
     fragen: [
-      { frage: 'Brauche ich einen Online-Shop?', antwort: 'Nicht unbedingt. Viele Läden zeigen ausgewählte Produkte und lassen Kunden anfragen oder reservieren. Einen Online-Shop enthalten die Website-Pakete nicht; was für Sie sinnvoll ist, klären wir in der Erstberatung.' },
-      { frage: 'Wie halte ich Öffnungszeiten und Aktionen aktuell?', antwort: 'Sie schicken uns Änderungen per Nachricht, wir pflegen sie auf der Website. Auf Wunsch richten wir auch Ihr Google-Profil ein, damit die Zeiten dort ebenfalls stimmen.' },
+      { frage: 'Brauche ich einen Online-Shop?', antwort: 'Nicht unbedingt. Viele Läden zeigen ausgewählte Produkte und lassen Kunden anfragen. Einen Online-Shop bieten wir nicht an.' }, // Rechtsprüfung 05.12.2026: wie NICHT_ANGEBOTEN in pakete-abo.ts
+      { frage: 'Wie halte ich Öffnungszeiten und Aktionen aktuell?', antwort: 'Sie schicken uns Änderungen per Nachricht, wir pflegen sie auf der Website. Ihr Google-Profil richten wir zum Start ein; im Paket {PLUS} halten wir auch dort die Zeiten aktuell.' }, // Rechtsprüfung 05.12.2026: Profilpflege nur im Paket Plus
       { frage: 'Lohnt sich eine Website für einen kleinen Laden?', antwort: 'Ja, wenn Kunden Sie vorab online prüfen: Öffnungszeiten, Sortiment, Anfahrt. Ihre Website beantwortet diese Fragen und zeigt, was Sie besonders macht, etwa die Beratung vor Ort.' },
     ],
     schritt: 'Online gefunden. ==Im Laden gekauft==.',
@@ -469,25 +469,25 @@ const ROH: Branche[] = [
     icon: 'compass',
     motiv: 'terminbuchung',
     seoTitle: 'Website für Berater, Coaches und Dienstleister',
-    description: 'Website für Berater, Coaches und Dienstleister im Abo: Expertise klar zeigen, Vertrauen aufbauen, Erstgespräch online anfragen oder buchen. Fester Monatspreis.',
+    description: 'Website für Berater, Coaches und Dienstleister im Abo: Expertise klar zeigen, Vertrauen aufbauen, Erstgespräch einfach online anfragen. Fester Monatspreis.',
     h1: 'Die Website für ==Berater==',
     unter: 'Ihre Kunden kaufen Vertrauen, lange bevor sie Sie treffen.',
     schmerz: [
       { icon: 'user', titel: 'Ihr LinkedIn-Profil wirkt stärker als Ihre Website.', wende: 'Eine Website, die Ihre Expertise auf den Punkt bringt.' },
-      { icon: 'calendar', titel: 'Termine für Erstgespräche gehen per Mail hin und her.', wende: 'Erstgespräche online anfragen oder direkt buchen.' },
+      { icon: 'calendar', titel: 'Termine für Erstgespräche gehen per Mail hin und her.', wende: 'Erstgespräche kommen als klare Online-Anfrage an.' },
       { icon: 'frage', titel: 'Interessenten verstehen Ihr Angebot nicht auf Anhieb.', wende: 'Klare Angebote und Abläufe, verständlich erklärt.' },
     ],
     tut: [
       { icon: 'user', titel: 'Sie als Person' },
       { icon: 'target', titel: 'Angebote klar' },
-      { icon: 'calendar', titel: 'Erstgespräch buchen' },
+      { icon: 'calendar', titel: 'Erstgespräch anfragen' },
       { icon: 'book', titel: 'Fachbeiträge' },
     ],
     webApp: 'Kundenportal für Unterlagen und Termine',
     fragen: [
-      { frage: 'Können Interessenten ein Erstgespräch direkt über die Website buchen?', antwort: 'Ja. Auf Wunsch binden wir eine Online-Terminbuchung ein: Interessenten wählen einen freien Termin, Sie bekommen die Buchung per E-Mail.' },
-      { frage: 'Ich bin selbstständig. Passt ein Website-Abo dann überhaupt?', antwort: 'Ja. Das Website-Abo passt auch für Selbstständige und kleine Teams. Sie bekommen dieselbe Betreuung, mit so vielen Seiten, wie Sie wirklich brauchen.' },
-      { frage: 'Können Sie Fachbeiträge oder einen Blog einrichten?', antwort: 'Ja. Fachbeiträge zeigen Ihre Expertise zu den Themen, nach denen Ihre Kunden suchen. Die Inhalte liefern Sie, auf Wunsch unterstützen wir Sie beim Schreiben.' },
+      { frage: 'Können Interessenten ein Erstgespräch direkt über die Website buchen?', antwort: 'Ja, als Zusatz. Im Website-Paket enthalten ist eine Anfrage für das Erstgespräch. Eine Online-Terminbuchung ist nicht enthalten: Wir binden Ihr vorhandenes Buchungssystem ein oder machen Ihnen ein eigenes Angebot.' }, // Rechtsprüfung 05.12.2026: Terminbuchung nur auf Anfrage (leistungen/terminbuchung.md)
+      { frage: 'Ich bin selbstständig. Passt ein Website-Abo dann überhaupt?', antwort: 'Ja. Das Website-Abo passt auch für Selbstständige und kleine Teams. Sie bekommen dieselbe Betreuung, mit so vielen Seiten, wie Sie wirklich brauchen (bis zu {SEITEN}).' },
+      { frage: 'Ich bin Versicherungs- oder Finanzmakler. Was ist mit Pflichtangaben?', antwort: 'Für Ihren Beruf gelten besondere Pflichtangaben, etwa die Erstinformation. Wir binden die Angaben technisch ein, den Inhalt verantworten Sie. Rechtsberatung übernehmen wir nicht.' }, // Rechtsprüfung 05.12.2026 (vorher Blog-Frage)
     ],
     schritt: 'Ihre Expertise. ==Auf den Punkt==.',
   },

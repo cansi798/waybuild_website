@@ -4,10 +4,10 @@
 title: 'Baukasten, Agentur oder Website-Abo?'
 description: 'Website für kleine Unternehmen: Homepage-Baukasten, Webdesign-Agentur oder Website-Abo? Aufwand, Kosten und für wen sich welcher Weg lohnt, kurz erklärt.'
 kurz:
-  - 'Baukasten: günstiger Start, aber Sie bauen, schreiben und pflegen alles selbst.'
+  - 'Baukasten: günstiger Start, aber Sie bauen, schreiben und pflegen in der Regel alles selbst.'
   - 'Agentur: individuell und professionell, dafür hohe Einmalkosten und Pflege oft extra.'
   - 'Website-Abo: professionell erstellt und laufend gepflegt, zum festen Monatspreis statt Einmalpreis.'
-  - 'Wer wenig Zeit hat und planbare Kosten möchte, fährt mit einem Abo meist am entspanntesten.'
+  - 'Wer wenig Zeit hat und planbare Kosten möchte, für den ist ein Abo oft eine gute Wahl.'
 datum: 2026-12-05
 leistung: website
 ---
@@ -29,7 +29,7 @@ Welcher Weg passt, hängt weniger vom Geld ab als von einer Frage: **Wer kümmer
 | Wer baut die Website? | Sie selbst | die Agentur | der Anbieter |
 | Kosten zum Start | gering | hoch (Einmalpreis) | je nach Anbieter gering bis keine |
 | Laufende Kosten | Monatsgebühr des Baukastens | Hosting, Wartung, Änderungen oft extra | fester Monatspreis, Pflege enthalten |
-| Ihr Zeitaufwand | hoch: Texte, Bilder, Technik, Updates | mittel: Abstimmung, später Pflege organisieren | gering: Inhalte liefern, Änderungen per Nachricht |
+| Ihr Zeitaufwand | hoch: Texte, Bilder, Gestaltung, Einstellungen | mittel: Abstimmung, später Pflege organisieren | gering: Inhalte liefern, Änderungen per Nachricht |
 | Design | Vorlagen | individuell | professionell, je nach Anbieter individuell |
 | Technik und Sicherheit | teils beim Baukasten, Einstellungen bei Ihnen | nach Übergabe meist bei Ihnen | beim Anbieter |
 
@@ -41,7 +41,7 @@ Für eine einmalig gekaufte Website nennen Marktübersichten für kleine Betrieb
 - Ihr Budget ist sehr knapp und die Website soll nur das Nötigste zeigen.
 - Sie sind bereit, Texte, Bilder, rechtliche Pflichtseiten und Updates selbst im Blick zu behalten.
 
-Der Haken: Die Zeit, die Sie in den Baukasten stecken, fehlt im Tagesgeschäft. Und eine selbst gebaute Seite wirkt schnell nach Vorlage.
+Der Haken: Die Zeit, die Sie in den Baukasten stecken, fehlt im Tagesgeschäft. Und Sie arbeiten im Rahmen der Vorlagen des Baukastens.
 
 ## Wann passt eine Agentur?
 

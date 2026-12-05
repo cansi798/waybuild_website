@@ -32,3 +32,11 @@
 - Release: GitHub-Push (403, Anmeldung nötig) → FTPS-Deploy über Actions; danach IndexNow für die 5 neuen URLs + Search Console „Indexierung beantragen“.
 - Rechtlich prüfen lassen wie die übrigen Texte (Anwalt, Punkt 5 der Erinnerungsliste).
 - Rollback: Commit zurücknehmen (`git revert`), keine Weiterleitungen nötig, da nur neue URLs hinzukamen.
+
+## Nachtrag (gleicher Tag, mehrere Agenten)
+
+- **Rechtsprüfung** der neuen Texte (UWG/MarkenG/Berufsrecht/Faktenbindung an pakete-abo.ts und AGB): 9 Funde, alle behoben – u. a. Online-Terminbuchung bei Beratern nur als Zusatz (nicht im Paket), Online-Shop „bieten wir nicht an“ (NICHT_ANGEBOTEN), Google-Profilpflege nur im Paket Plus, Kammer-/Makler-Pflichtangaben ohne Rechtsberatung, Ratgeber-Vergleich sachlich (UWG § 6), Verlängerung um 12 Monate bei der Preisfrage.
+- **Neuer Ratgeber** /ratgeber/website-wartung-kosten/ (G3), Marktpreise mit Quellen (Dr. Web 2026, Hostinger 2026), webgold-Aussagen nur aus betreuung.md, site.ts, pakete-abo.ts, AGB.
+- **K6:** /website-fuer/* leiten jetzt auf die passende /branchen/<slug>/ (vorher /leistungen/). Datei: src/pages/website-fuer/[...pfad].astro.
+- **G7:** /beispiele/ verlinkt Bauwelt → /branchen/handwerk/, Destar → /branchen/kfz-werkstaetten/ (REFERENZEN[].brancheSlug in src/config/startseite.ts).
+- Prüfung: check 0/0, Build ok (PowerShell), SEO-Check keine Probleme in 83 Seiten.

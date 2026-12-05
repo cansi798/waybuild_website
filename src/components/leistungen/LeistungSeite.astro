@@ -24,7 +24,7 @@ import LsFragen from './LsFragen.astro';
 import { SCHRITT_SATZ } from '../../config/naechster-schritt';
 import { LEISTUNG_FOTO } from '../../config/bilder';
 import { gruppeById, LEISTUNGEN_META, ICONS, type LeistungNeu } from '../../config/leistungen-neu';
-import { ABO_PAKETE, EINMALIG_DAZU, KOMPLETTPAKET, euro, gesamtZeile, komplettPreis, komplettEinrichtung, LAUFZEIT_HINWEIS, LAUFZEIT_MONATE } from '../../config/pakete-abo';
+import { ABO_PAKETE, EINMALIG_DAZU, KOMPLETTPAKET, euro, gesamtZeile, komplettPreis, komplettEinrichtung, LAUFZEIT_HINWEIS, LAUFZEIT_MONATE, VERLAENGERUNG_MONATE } from '../../config/pakete-abo';
 import { ANLIEGEN } from '../../config/startseite';
 import { HERO_KNOPF } from '../../config/variante';
 import type { IconName } from '../../config/site';
@@ -69,7 +69,7 @@ const preis = d.komplett
 const aufAnfrage = preis.betrag === 'Auf Anfrage';
 const preisZeile = aufAnfrage ? 'Preis auf Anfrage' : `${preis.betrag} ${preis.einheit}`;
 // Platzhalter {preis} in Fragen/Antworten (SEO 05.12.2026): Ab-Preis aus pakete-abo.ts statt eingetippter Zahl
-const platzhalter = (t: string) => t.replace(/\{preis\}/g, preisZeile).replace(/\{laufzeit\}/g, String(LAUFZEIT_MONATE));
+const platzhalter = (t: string) => t.replace(/\{preis\}/g, preisZeile).replace(/\{laufzeit\}/g, String(LAUFZEIT_MONATE)).replace(/\{verlaengerung\}/g, String(VERLAENGERUNG_MONATE));
 const fragen = d.fragen.slice(0, 4).map((f) => ({ frage: platzhalter(f.frage), antwort: platzhalter(f.antwort) }));
 
 const schema = [

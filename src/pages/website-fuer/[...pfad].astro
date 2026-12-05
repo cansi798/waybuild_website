@@ -1,12 +1,33 @@
 ---
 // Die Branchenseiten /website-fuer/ sind gelöscht (Jamil, Talk qh87y3sj #5322, Q7). Ihre alten Adressen (Übersicht und
-// sechs Branchen) sind kleine Weiterleitungsseiten auf /leistungen/, damit Links von außen nicht ins Leere zeigen.
+// sechs Branchen) sind kleine Weiterleitungsseiten, damit Links von außen nicht ins Leere zeigen.
+// SEO 05.12.2026 (K6 in docs/seo/2026-11-30/research-keywords.md): Ziel ist jetzt die passende neue Branchenseite
+// /branchen/<slug>/ (Übersicht → /branchen/), vorher führten alle Adressen auf /leistungen/ („Leistungen“).
+// Slugs und Namen aus src/config/branchen.ts; fehlt ein Slug dort, geht es auf die Übersicht /branchen/.
 import Weiterleitung from '../../components/Weiterleitung.astro';
+import { brancheBySlug } from '../../config/branchen';
 
 export function getStaticPaths() {
-  const alteBranchen = ['handwerker', 'arztpraxen', 'gastronomie', 'kanzleien', 'immobilienmakler', 'friseure-kosmetik'];
-  return [{ params: { pfad: undefined } }, ...alteBranchen.map((pfad) => ({ params: { pfad } }))];
+  /** alte Adresse → Slug der neuen Branchenseite */
+  const alteBranchen: Record<string, string> = {
+    handwerker: 'handwerk',
+    arztpraxen: 'praxen',
+    gastronomie: 'gastronomie-hotels',
+    kanzleien: 'kanzleien-steuerberater',
+    immobilienmakler: 'immobilienmakler',
+    'friseure-kosmetik': 'friseure-kosmetik',
+  };
+  const uebersicht = { ziel: '/branchen/', name: 'Branchen' };
+  return [
+    { params: { pfad: undefined }, props: uebersicht },
+    ...Object.entries(alteBranchen).map(([pfad, slug]) => {
+      const b = brancheBySlug(slug);
+      return { params: { pfad }, props: b ? { ziel: `/branchen/${b.slug}/`, name: b.name } : uebersicht };
+    }),
+  ];
 }
+
+const { ziel, name } = Astro.props as { ziel: string; name: string };
 ---
 
-<Weiterleitung ziel="/leistungen/" name="Leistungen" />
+<Weiterleitung ziel={ziel} name={name} />

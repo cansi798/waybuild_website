@@ -12,7 +12,7 @@ fragen:
   # SEO/KI-Suche 05.12.2026: Fragen so formuliert, wie Leute bei Google und ChatGPT fragen. {preis} = Ab-Preis aus pakete-abo.ts
   # (ersetzt LeistungSeite.astro). Vorher: „Wie viele Seiten bekomme ich?“ und „Muss ich mich selbst um die Technik kümmern?“ (jetzt in Frage 1).
   - frage: "Was kostet es, eine Website erstellen zu lassen?"
-    antwort: "Bei webgold zahlen Sie keinen Einmalpreis, sondern einen festen Monatspreis: {preis}, ohne Einrichtungskosten, bei {laufzeit} Monaten Mindestlaufzeit. Darin sind bis zu 15 Seiten, Hosting in Deutschland, Updates und Sicherungen enthalten. Um die Technik müssen Sie sich nicht kümmern."
+    antwort: "Bei webgold zahlen Sie keinen Einmalpreis, sondern einen festen Monatspreis: {preis}, ohne Einrichtungskosten, bei {laufzeit} Monaten Mindestlaufzeit, danach Verlängerung um je {verlaengerung} Monate. Darin sind bis zu 15 Seiten, Hosting in Deutschland, Updates und Sicherungen enthalten. Um die Technik müssen Sie sich nicht kümmern."
   - frage: "Kann ich meine Website mieten statt kaufen?"
     antwort: "Ja, genau so funktioniert das Website-Abo: Sie mieten Ihre Firmenwebsite zum festen Monatspreis, wir erstellen und pflegen sie. Die Domain läuft auf Ihren Namen. Einen ausführlichen Vergleich finden Sie im Ratgeber „Website mieten oder kaufen“."
   - frage: "Wann ist meine Website online?"

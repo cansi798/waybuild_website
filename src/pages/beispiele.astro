@@ -16,6 +16,7 @@ import NaechsterSchritt from '../components/NaechsterSchritt.astro'; // 30.11.20
 import { SCHRITT_SATZ } from '../config/naechster-schritt';
 import { REFERENZ_BEREICHE } from '../config/referenzen';
 import { REFERENZEN } from '../config/startseite';
+import { brancheBySlug } from '../config/branchen';
 import { href } from '../lib/paths';
 import '../styles/start-neu.css';
 import '../styles/seite-rhythmus.css';
@@ -75,6 +76,10 @@ const fakten: { icon: IconName; t: string }[] = [
                 </dl>
                 {r.status === 'online' && r.url && (
                   <a class="sn-link" href={r.url} target="_blank" rel="noopener">Website ansehen: {r.urlText ?? r.url}<span class="sr-only"> (öffnet in neuem Tab)</span> <Icon name="arrow" size={18} /></a>
+                )}
+                {/* SEO G7 (05.12.2026): Projekt → passende Branchenseite (REFERENZEN[].brancheSlug, Name aus config/branchen.ts) */}
+                {r.brancheSlug && brancheBySlug(r.brancheSlug) && (
+                  <a class="sn-link" href={href(`/branchen/${r.brancheSlug}/`)}>Mehr zur Branche {brancheBySlug(r.brancheSlug)!.name} <Icon name="arrow" size={18} /></a>
                 )}
               </div>
             </li>

@@ -56,6 +56,8 @@ export const HERO = {
  *  bild = Bildschirmfoto der Kunden-Startseite (1440 × 900, 08.11.2026) unter src/assets/bilder/referenzen/.
  *  Ohne name/bild wird die Karte anonym mit stilisierter Vorschau (motiv) gezeigt. */
 export type Referenz = { name?: string; url?: string; urlText?: string; bild?: string; branche: string; ort?: string; status: 'online' | 'vorschau'; motiv: string; ausgang: string; gemacht: string; ergebnis?: string;
+  /** Slug der passenden Branchenseite /branchen/<slug>/ (src/config/branchen.ts); /beispiele/ verlinkt dorthin (SEO G7, 05.12.2026) */
+  brancheSlug?: string;
   /** Echtes, freigegebenes Kundenzitat (Jamil #6055 Fr. 4/5). Leer lassen, bis es vorliegt – NIE erfinden. */
   zitat?: { text: string; person: string } };
 export const REFERENZEN = {
@@ -66,11 +68,12 @@ export const REFERENZEN = {
   messung: 'Gemessen am 08.11.2026 mit Google Lighthouse, einem kostenlosen Prüfwerkzeug von Google, in der Handy-Einstellung. Jeweils der mittlere von drei Durchläufen. Leistung und Barrierefreiheit werden von 0 bis 100 bewertet.',
   liste: [
     { name: 'Bauwelt Handwerk', branche: 'Badsanierung und Sanierung', ort: 'Norderstedt', status: 'online', motiv: 'bad', bild: 'referenzen/bauwelt',
-      url: 'https://www.bauwelt-handwerk.de/', urlText: 'bauwelt-handwerk.de',
+      url: 'https://www.bauwelt-handwerk.de/', urlText: 'bauwelt-handwerk.de', brancheSlug: 'handwerk', // G7, 05.12.2026
       ausgang: 'Gesucht war ein Auftritt, der Leistungen, Preise und Ablauf einer Badsanierung verständlich zeigt.',
       gemacht: 'Website mit Kostenrechner, Anfrage für den Vor-Ort-Termin und Leistungsseiten, online unter eigener Domain.',
       ergebnis: 'Google Lighthouse am Handy: Leistung 93, Lighthouse-Wert Barrierefreiheit 100 von 100 (automatische Prüfung).' },
     { name: 'Destar Lackdoktor', branche: 'Autolackiererei, Meisterbetrieb', ort: 'Norderstedt', status: 'vorschau', motiv: 'lack', bild: 'referenzen/destar',
+      brancheSlug: 'kfz-werkstaetten', // G7, 05.12.2026
       ausgang: 'Die bisherige Website sollte modernisiert werden, mit den vorhandenen Inhalten.',
       gemacht: 'Neue Website mit „Schaden melden“ in drei Schritten, per WhatsApp oder E-Mail.',
       ergebnis: 'Datenmenge der Startseite von 1,7 MB auf 0,18 MB gesenkt. Hauptinhalt am Handy nach 1,8 statt 11,1 Sekunden sichtbar (alte Website gegen Vorschau).' },
