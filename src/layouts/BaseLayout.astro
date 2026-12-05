@@ -188,6 +188,63 @@ const jsonLd = [organization, website, ...(breadcrumbSchema ? [breadcrumbSchema]
     {/* Schrift früh laden, damit der Hero beim Schriftwechsel nicht springt (CLS, 19.11.2026); Seiten setzen das über den Slot „head“ */}
     {thema !== 'besucherreise' && <link rel="preload" href={jakartaLatin} as="font" type="font/woff2" crossorigin />}
     <slot name="head" />
+    {/* Matomo (selbst gehostet unter webgold.io/software, Site-ID 1), nur im Live-Build. Ohne Cookies (disableCookies),
+        Do-Not-Track wird beachtet, Widerspruch über den Knopf in der Datenschutzerklärung (localStorage „wg-matomo-aus“).
+        Bei Änderungen Abschnitt „Reichweitenmessung mit Matomo“ in src/pages/datenschutz.astro anpassen. */}
+    {/* Zusätzlich als Ereignisse (Matomo → Verhalten → Ereignisse): Kontakt-Klicks (Telefon/E-Mail/WhatsApp/Anfrage-Links),
+        Formular begonnen/abgeschickt (Formular-ID), Scrolltiefe 25/50/75/100 %. 404-Aufrufe landen unter dem Seitentitel „404/…“.
+        Abschluss = Aufruf von /danke/ bzw. /en/thanks/ → in Matomo als Ziel anlegen. */}
+    {!IS_PREVIEW && (
+      <script is:inline define:vars={{ ist404 }}>
+        (function () {
+          try { if (localStorage.getItem('wg-matomo-aus') === '1') return; } catch (e) {}
+          var _paq = (window._paq = window._paq || []);
+          _paq.push(['disableCookies']);
+          _paq.push(['setDoNotTrack', true]);
+          if (ist404) _paq.push(['setDocumentTitle', '404/URL = ' + encodeURIComponent(location.pathname + location.search) + '/From = ' + encodeURIComponent(document.referrer)]);
+          _paq.push(['enableHeartBeatTimer', 15]);
+          _paq.push(['trackPageView']);
+          _paq.push(['enableLinkTracking']);
+          function ereignis(kat, aktion, name) { _paq.push(['trackEvent', kat, aktion, name || location.pathname]); }
+          document.addEventListener('click', function (e) {
+            var a = e.target.closest && e.target.closest('a[href]');
+            if (!a) return;
+            var h = a.getAttribute('href') || '';
+            var text = (a.textContent || '').trim().slice(0, 60);
+            if (h.indexOf('tel:') === 0) ereignis('Kontakt', 'Telefon', location.pathname);
+            else if (h.indexOf('mailto:') === 0) ereignis('Kontakt', 'E-Mail', location.pathname);
+            else if (/wa\.me|whatsapp/i.test(h)) ereignis('Kontakt', 'WhatsApp', location.pathname);
+            else if (/\/(kontakt|contact)\//.test(h)) ereignis('Anfrage-Link', location.pathname, text);
+          }, true);
+          var begonnen = {};
+          document.addEventListener('focusin', function (e) {
+            var f = e.target.form;
+            if (!f || begonnen[f.id || 'ohne-id']) return;
+            begonnen[f.id || 'ohne-id'] = 1;
+            ereignis('Formular', 'begonnen', (f.id || 'ohne-id') + ' ' + location.pathname);
+          }, true);
+          document.addEventListener('submit', function (e) {
+            ereignis('Formular', 'abgeschickt', (e.target.id || 'ohne-id') + ' ' + location.pathname);
+          }, true);
+          var stufen = [25, 50, 75, 100], erreicht = 0;
+          window.addEventListener('scroll', function () {
+            var hoehe = document.documentElement.scrollHeight - innerHeight;
+            var prozent = hoehe > 0 ? (scrollY / hoehe) * 100 : 100;
+            while (erreicht < stufen.length && prozent >= stufen[erreicht] - 1) {
+              ereignis('Scrolltiefe', stufen[erreicht] + ' %', location.pathname);
+              erreicht++;
+            }
+          }, { passive: true });
+          var u = 'https://webgold.io/software/';
+          _paq.push(['setTrackerUrl', u + 'matomo.php']);
+          _paq.push(['setSiteId', '1']);
+          var g = document.createElement('script');
+          g.async = true;
+          g.src = u + 'matomo.js';
+          document.head.appendChild(g);
+        })();
+      </script>
+    )}
   </head>
   <body>
     <a class="skip-link" href="#main">{en ? UI_EN.skip : 'Zum Inhalt springen'}</a>

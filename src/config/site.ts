@@ -39,7 +39,7 @@ export const company = {
 };
 
 /** Belegbare Vertrauens-Fakten (Jamil #6055 Fr. 11: Gründungsjahr 2026, 5 betreute Websites, keine Tracking-Cookies). Keine IHK-Angabe (nicht bestätigt).
- *  Websites-Zahl bei neuen Kunden hier anpassen. „Keine Tracking-Cookies“ stimmt: die Seite setzt keine Cookies und lädt keine Analyse-Dienste. */
+ *  Websites-Zahl bei neuen Kunden hier anpassen. „Keine Tracking-Cookies“ stimmt: die Seite setzt keine Cookies; Matomo läuft selbst gehostet ohne Cookies (05.12.2026). */
 export const BETREUTE_WEBSITES = 5;
 export const FAKTEN = [
   { wert: company.foundingYear, text: 'gegründet' },

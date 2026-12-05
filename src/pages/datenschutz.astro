@@ -5,7 +5,7 @@ import { IS_PREVIEW } from '../lib/env';
 import Val from '../components/Val.astro';
 import Hint from '../components/Hint.astro';
 // Abmahn-Check 30.11.2026 (Art. 13 DSGVO): nur Dienste, die wirklich genutzt werden. Geprüft per grep in src/ und dist/:
-// keine Cookies, kein localStorage, kein Tracking/Analytics, keine externen Schriften/CDNs/Embeds, kein Web3Forms mehr.
+// keine Cookies, localStorage nur nach Matomo-Widerspruch, Matomo selbst gehostet ohne Cookies (Abschnitt 3a, 05.12.2026), keine externen Schriften/CDNs/Embeds, kein Web3Forms mehr.
 // Genutzt: Hosting ALL-INKL (Logfiles), eigenes Formular-Skript server/anfrage.php (IP nur als Hash), sessionStorage für die
 // Personalisierung auf /beispiele/ und die Übergabe an /kontakt/, WhatsApp nur per Link (wa.me).
 // Speicherdauer des IP-Hashs: anfrage.php löscht die Dateien nach 24 Stunden (Zeile „älter als 24 Stunden“); bei Änderung hier anpassen.
@@ -35,8 +35,9 @@ import Hint from '../components/Hint.astro';
 
       <h2>2. Das Wichtigste in Kürze</h2>
       <p>
-        Diese Website setzt keine Cookies, nutzt kein Tracking und keine Analyse-Tools und lädt beim Aufruf keine Inhalte
-        von anderen Anbietern. Auch die Schriftarten liegen auf unserem eigenen Server. Daten gehen nur dann an andere
+        Diese Website setzt keine Cookies und lädt beim Aufruf keine Inhalte von anderen Anbietern.{!IS_PREVIEW && <> Für
+        eine anonyme Besucherstatistik nutzen wir Matomo auf unserem eigenen Server, ohne Cookies und mit gekürzter
+        IP-Adresse (Abschnitt 3a).</>} Auch die Schriftarten liegen auf unserem eigenen Server. Daten gehen nur dann an andere
         Anbieter, wenn Sie selbst aktiv werden, zum Beispiel wenn Sie auf einen WhatsApp-Link tippen (Abschnitt 6).
       </p>
 
@@ -63,6 +64,53 @@ import Hint from '../components/Hint.astro';
             Logfiles werden nach 7 Tagen automatisch gelöscht. Eine Zusammenführung mit anderen Daten
             findet nicht statt.
           </p>
+        </>
+      )}
+
+      {!IS_PREVIEW && (
+        <>
+          <h2>3a. Reichweitenmessung mit Matomo</h2>
+          <p>
+            Um zu sehen, welche Seiten gelesen werden und wie wir die Website verbessern können, nutzen wir die
+            Open-Source-Software Matomo. Matomo läuft auf unserem eigenen Server bei unserem Hoster (Abschnitt 3); die
+            Daten gehen an keinen anderen Anbieter. Matomo setzt keine Cookies und legt nichts auf Ihrem Gerät ab.
+          </p>
+          <p>
+            Verarbeitet werden: aufgerufene Seiten und Zeitpunkt, Verweildauer, wie weit Sie eine Seite scrollen, die
+            zuvor besuchte Seite (Referrer), angeklickte Links und Downloads, Klicks auf Telefon, E-Mail, WhatsApp und
+            Anfrage-Links, ob ein Formular begonnen und abgeschickt wurde (ohne Ihre Eingaben), Browser, Betriebssystem, Gerätetyp, Bildschirmauflösung, Sprache und ungefähre Region. Die
+            IP-Adresse wird vor dem Speichern gekürzt, sodass wir Sie nicht identifizieren können. Wir führen die
+            Daten nicht mit anderen Daten zusammen. Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO; unser berechtigtes
+            Interesse ist eine anonyme Statistik, um unser Angebot zu verbessern.
+          </p>
+          <p>
+            Wenn Ihr Browser „Do Not Track“ sendet, wird nichts erfasst. Sie können der Messung außerdem hier
+            widersprechen; Ihr Browser merkt sich das dann im lokalen Speicher (localStorage) unter „wg-matomo-aus“.
+          </p>
+          <p>
+            <button type="button" class="btn btn--ghost btn--sm" id="matomo-widerspruch">Statistik für mich abschalten</button>
+            <span id="matomo-status" role="status" aria-live="polite"></span>
+          </p>
+          <script is:inline>
+            (function () {
+              var knopf = document.getElementById('matomo-widerspruch');
+              var status = document.getElementById('matomo-status');
+              if (!knopf || !status) return;
+              function aus() { try { return localStorage.getItem('wg-matomo-aus') === '1'; } catch (e) { return false; } }
+              function zeigen() {
+                knopf.textContent = aus() ? 'Statistik für mich wieder einschalten' : 'Statistik für mich abschalten';
+                status.textContent = aus() ? ' Aktuell: Sie werden nicht erfasst.' : ' Aktuell: anonyme Statistik aktiv.';
+              }
+              knopf.addEventListener('click', function () {
+                try {
+                  if (aus()) localStorage.removeItem('wg-matomo-aus');
+                  else localStorage.setItem('wg-matomo-aus', '1');
+                } catch (e) {}
+                zeigen();
+              });
+              zeigen();
+            })();
+          </script>
         </>
       )}
 
