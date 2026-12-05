@@ -509,7 +509,8 @@ export const J_PREISE = {
   // KISS 30.11.2026 (vorher: PREIS_WERT + ' Alle Pakete sind monatlich planbar, flexibel kombinierbar – und Sie entscheiden erst, nachdem Sie unsere kostenlose Vorschau gesehen haben.')
   // 30.11.2026 (Software jetzt mit einmaliger Einrichtung, KOMPLETTPAKET.einrichtung): „keine Einrichtungsgebühr“ nur für Websites.
   // vorher: 'Fester Monatspreis, keine Einrichtungsgebühr. Sie entscheiden erst nach der kostenlosen Vorschau.'
-  unter: 'Websites ohne Einrichtungsgebühr. Sie entscheiden erst nach der kostenlosen Vorschau.',
+  // SEO 05.12.2026 (Lücke G1 „Website mieten“, research-keywords.md); vorher 'Websites ohne Einrichtungsgebühr. Sie entscheiden erst nach der kostenlosen Vorschau.'
+  unter: 'Website mieten statt kaufen: Wir erstellen Ihre Firmenwebsite ohne Einrichtungsgebühr. Sie entscheiden erst nach der kostenlosen Vorschau.',
   rolle: { basis: 'Basis', plus: 'Beliebt', software: 'Erweiterung / Maßarbeit' }, // UI-Befund 5c: nur EINE Empfehlung (Plakette)
   badge: { plus: 'Empfehlung', software: '+ Kombinierbar oder einzeln' },
   alles: 'Alles aus dem Profi-Website-Paket',

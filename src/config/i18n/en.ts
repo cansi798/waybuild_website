@@ -412,6 +412,11 @@ export const BRANCHEN_EN = {
     { slug: 'fitness-studios', icon: 'zap' as const, name: 'Gyms and health studios', kurz: 'Class timetable online, trial sessions on request, memberships explained.' },
     { slug: 'pflegedienste', icon: 'users' as const, name: 'Care and social services', kurz: 'Services in plain language, enquiries from relatives, a careers page.' },
     { slug: 'industrie-mittelstand', icon: 'cpu' as const, name: 'Industry and SMEs', kurz: 'Careers page, product catalogue, dealer and customer portal as a web app.' },
+    // 05.12.2026: neue Branchen wie in src/config/branchen.ts
+    { slug: 'reinigung', icon: 'refresh' as const, name: 'Cleaning and facility services', kurz: 'Clear services, quote requests with floor area, your service area visible.' },
+    { slug: 'architektur-ingenieure', icon: 'layers' as const, name: 'Architects and engineers', kurz: 'Show projects large, explain your services, enquiries with key facts.' },
+    { slug: 'einzelhandel', icon: 'cart' as const, name: 'Retail and local shops', kurz: 'Opening hours up to date, show your range, bring customers into the shop.' },
+    { slug: 'beratung-dienstleister', icon: 'compass' as const, name: 'Consultants and service providers', kurz: 'Show your expertise, build trust, book first meetings online.' },
   ],
 };
 

@@ -5,14 +5,16 @@ menuTitel: "Website"
 unterzeile: "Agentur-Qualität im Monatsabo" # Jamil #7120/#7126 b (fester Wortlaut)
 gruppe: gefunden
 station: aufmerksamkeit
-kurz: "Wir erstellen Ihre Homepage mit bis zu 15 Seiten für Handy, Tablet und PC und betreuen sie danach." # SEO 30.11.2026 (vorher „Eine Website mit bis zu 15 Seiten, für Handy, Tablet und PC, von uns betreut.“)
-description: "Website erstellen lassen mit webgold: bis zu 15 Seiten, für Handy, Tablet und PC. Hosting in Deutschland, Updates und Sicherungen im Monatspreis."
+kurz: "Wir erstellen Ihre Homepage oder Firmenwebsite mit bis zu 15 Seiten und betreuen sie danach." # SEO 05.12.2026: + Firmenwebsite (30.11.: Homepage; davor „Eine Website mit bis zu 15 Seiten, für Handy, Tablet und PC, von uns betreut.“)
+description: "Website oder Homepage erstellen lassen für kleine und mittlere Unternehmen: bis zu 15 Seiten, Hosting in Deutschland, Pflege im festen Monatspreis." # SEO 05.12.2026
 paket: "im Paket Profi-Website"
 fragen:
-  - frage: "Wie viele Seiten bekomme ich?"
-    antwort: "Bis zu 15 Seiten sind im Monatspreis enthalten. Wir legen gemeinsam mit Ihnen fest, welche Seiten Ihre Kunden wirklich brauchen."
-  - frage: "Muss ich mich selbst um die Technik kümmern?"
-    antwort: "Nein. Hosting in Deutschland, Updates und Sicherungen übernehmen wir. Das ist im Monatspreis enthalten."
+  # SEO/KI-Suche 05.12.2026: Fragen so formuliert, wie Leute bei Google und ChatGPT fragen. {preis} = Ab-Preis aus pakete-abo.ts
+  # (ersetzt LeistungSeite.astro). Vorher: „Wie viele Seiten bekomme ich?“ und „Muss ich mich selbst um die Technik kümmern?“ (jetzt in Frage 1).
+  - frage: "Was kostet es, eine Website erstellen zu lassen?"
+    antwort: "Bei webgold zahlen Sie keinen Einmalpreis, sondern einen festen Monatspreis: {preis}, ohne Einrichtungskosten, bei {laufzeit} Monaten Mindestlaufzeit. Darin sind bis zu 15 Seiten, Hosting in Deutschland, Updates und Sicherungen enthalten. Um die Technik müssen Sie sich nicht kümmern."
+  - frage: "Kann ich meine Website mieten statt kaufen?"
+    antwort: "Ja, genau so funktioniert das Website-Abo: Sie mieten Ihre Firmenwebsite zum festen Monatspreis, wir erstellen und pflegen sie. Die Domain läuft auf Ihren Namen. Einen ausführlichen Vergleich finden Sie im Ratgeber „Website mieten oder kaufen“."
   - frage: "Wann ist meine Website online?"
     antwort: "In der Regel 14 Tage, nachdem Ihre Inhalte bei uns sind. Vorher sehen Sie den Entwurf und geben ihn frei."
   - frage: "Kann ich meine bestehende Domain behalten?"
